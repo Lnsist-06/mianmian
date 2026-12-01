@@ -1519,7 +1519,7 @@ var spots=[];                  // 扔在地上的脏东西残留 {x,y,scene,room
 var npcLitterTimer=16;         // v245：等商铺街路人出现后，由他随手丢塑料瓶
 var throwAnim=null;            // 扔东西的抛物动画 {t,dur,emoji,x0,y0,x1,y1}
 var streetWalkers=null;        // v245：商铺街路人（固定 2 个，会到处走并串场景）
-var hasBroom=false, hasWasher=false, hasBasin=false, hasTrash=false, hasPan=false;
+var hasBroom=false, hasWasher=false, hasBasin=false, hasTrash=false, hasPan=false, hasPot=false;
 var washerStyle=0, washerOldOwned=false, washerCuteOwned=false;  // 洗衣机款式：0 经典冷蓝灰 / 1 奶油陶瓷；两台可分别买、切换
 var lampStyle=0, lampFlowerOwned=false;  // 路灯：0 旧路灯 / 1 小花路灯，初始旧路灯
 var curtainStyle=0, curtainPinkOwned=true, curtainBearOwned=false;  // 窗帘款式：0 草莓粉 / 1 小熊；初始粉帘
@@ -4966,7 +4966,7 @@ function collectOwned(key,id){
   if(key==='cloth') return !!ownedCloth[id];
   if(key==='furn'){
     return ({
-      hoe:hasHoe, can:hasCan, broom:hasBroom, pan:hasPan,
+      hoe:hasHoe, can:hasCan, broom:hasBroom, pan:hasPan, pot:hasPot,
       rod:bag.some(function(b){return b&&b.tool==='rod';}),
       camera:hasCamera,
       umbrella:bag.some(function(b){return b&&b.tool==='umbrella';}),
@@ -5058,7 +5058,7 @@ function adminCollectAll(){
     }
   }
   collected.cloth=collected.cloth||{};
-  hasHoe=hasCan=hasBroom=hasWasher=hasBasin=hasTrash=hasPan=hasHanger=true; broomStored=true;
+  hasHoe=hasCan=hasBroom=hasWasher=hasBasin=hasTrash=hasPan=hasPot=hasHanger=true; broomStored=true;
   hasBasinOld=true; hasBasinCute=true; basinStyle=1;
   /* 农具必须有实物在背包里才选得中，全图鉴时一并塞进背包 */
   adminGiveTool('hoe','锄头');
@@ -5173,7 +5173,7 @@ function collectSaveData(withPhotos){
       bag:bag, bagMax:bagMax, bagTier:bagTier, bagStyle:bagStyle, hasBackpack:hasBackpack,
       layout:S.layout, displayItems:displayItems, fridge:fridge, hasFridge:hasFridge, hasBearBed:hasBearBed, hasBearNight:hasBearNight, hasCreamSink:hasCreamSink, hasBearWardrobe:hasBearWardrobe, hasBearShelf:hasBearShelf, hasBearRug:hasBearRug, hasBearPlant:hasBearPlant, hasBearTub:hasBearTub, hasBearLamp:hasBearLamp, hasBearClock:hasBearClock, hasBearToilet:hasBearToilet, bearLampOn:bearLampOn, medBox:medBox, hasMedBox:hasMedBox, rackDishes:rackDishes, rackTools:rackTools, nightstand:nightstand, nightLight:nightLight, bathLightOn:bathLightOn, collectLightOn:collectLightOn, toiletPoop:toiletPoop?1:0, deliveryAtDoor:deliveryAtDoor||null, restockParcels:restockParcels, restockDay:restockDay, stallOpen:stallOpen?1:0, stallSlots:(stallOpen&&stallSlots.some(function(x){return x;}))?stallSlots:null, bankBal:Math.round(bankBal), lastInterest:lastInterest, stockHold:stockHold, stockPrices:STOCKS.map(function(s2){return s2.price;}), stockDay:stockDay,
       floorDirt:Math.round(floorDirt), clothDirty:Math.round(clothDirty), clothDirt:clothDirt, wetCloth:Math.round(wetCloth), cold:cold, coldT:Math.round(coldT), fever:fever, heatstroke:heatstroke, feverT:Math.round(feverT), heatT:Math.round(heatT), fatigue:Math.round(fatigue), affinity:affinity, hasHeater:hasHeater, heaterOn:heaterOn, heaterSet:heaterSet, hasAC:hasAC, acOn:acOn, acSet:acSet, roomTemp:Math.round(roomTemp*10)/10, vomits:vomits, spots:spots, trashPosPages:trashPosPages, homeTrashPos:homeTrashPos,
-      hasBroom:hasBroom, hasWasher:hasWasher, washerStyle:washerStyle, washerOldOwned:washerOldOwned, washerCuteOwned:washerCuteOwned, v238ApplianceOldDone:true, v688BasinUp:true, lampStyle:lampStyle, lampFlowerOwned:lampFlowerOwned, curtainStyle:curtainStyle, curtainPinkOwned:curtainPinkOwned, curtainBearOwned:curtainBearOwned, v238CurtainPinkDone:true, hasBasin:hasBasin, basinStyle:basinStyle, hasBasinOld:hasBasinOld, hasBasinCute:hasBasinCute, hasTrash:hasTrash, hasPan:hasPan, soap:soap, detergent:detergent, broomStored:broomStored, toiletSet:toiletSet,
+      hasBroom:hasBroom, hasWasher:hasWasher, washerStyle:washerStyle, washerOldOwned:washerOldOwned, washerCuteOwned:washerCuteOwned, v238ApplianceOldDone:true, v688BasinUp:true, lampStyle:lampStyle, lampFlowerOwned:lampFlowerOwned, curtainStyle:curtainStyle, curtainPinkOwned:curtainPinkOwned, curtainBearOwned:curtainBearOwned, v238CurtainPinkDone:true, hasBasin:hasBasin, basinStyle:basinStyle, hasBasinOld:hasBasinOld, hasBasinCute:hasBasinCute, hasTrash:hasTrash, hasPan:hasPan, hasPot:hasPot, soap:soap, detergent:detergent, broomStored:broomStored, toiletSet:toiletSet,
       petFollow:pets.map(function(p){return !!p.follow;}),
       petRoom:pets.map(function(p){return p.room;}),
       petScene:pets.map(function(p){return p.scene;}),
@@ -7082,7 +7082,7 @@ function loadGame(){
       if(washerOldOwned) washerStyle=0;
       if(hasBasinOld) basinStyle=0;
     }
-    hasTrash=!!d.hasTrash; hasPan=!!d.hasPan;
+    hasTrash=!!d.hasTrash; hasPan=!!d.hasPan; hasPot=!!d.hasPot;
     soap=d.soap||0; detergent=d.detergent||0; broomStored=!!d.broomStored; toiletSet=!!d.toiletSet;
     bagMax=d.bagMax||2; if(bagMax>9) bagMax=9; hasBackpack=!!d.hasBackpack;
     bag=bag.filter(function(it){ return !(it&&it.tool==='basket'); });  /* v632：菜篮子不再扩容，老档里的菜篮子清掉 */
@@ -7299,6 +7299,7 @@ var goods=[
   {name:'白瓷碗', price:10, emoji:'', dish:true, desc:'盛菜用的小碗'},
   {name:'小盘子', price:10, emoji:'', dish:true, desc:'好看的小碟子'},
   {name:'平底锅', price:18, emoji:'', pan:true, desc:'煎蛋必备'},
+  {name:'汤锅', price:26, emoji:'', pot:true, desc:'煮汤炖菜的深锅，摆在灶台左边'},
   {name:'雨伞',   price:30, emoji:'', umbrella:true, desc:'拿手上挡雨'},
   {name:'小熊雨伞', price:36, emoji:'', umbrellaBear:true, desc:'伞面是小熊脸，拿手上挡雨'},
   {name:'肥皂',   price:2,  emoji:'', soap:true, desc:'洗衣用肥皂'},
@@ -7831,7 +7832,18 @@ var cookRecipes=[
   {id:'orangeJuice', name:'鲜榨橘汁', emoji:'', val:42, dish:'白瓷碗', desc:'2 个橘子 + 1 只碗，现榨的酸甜橘汁，饱腹 +42', need:{orange:2,dish:1}},
   {id:'pumpkinSoup', name:'南瓜浓汤', emoji:'', val:66, dish:'白瓷碗', desc:'1 个南瓜 + 1 只碗，绵密香甜，饱腹 +66', need:{pumpkin:1,dish:1}},
   {id:'potatoStew', name:'土豆炖胡萝卜', emoji:'', val:68, dish:'白瓷碗', desc:'1 个土豆 + 1 根胡萝卜 + 1 只碗，炖得软烂，饱腹 +68', need:{potato:1,carrot:1,dish:1}},
-  {id:'cucumberSalad', name:'凉拌黄瓜', emoji:'', val:44, dish:'小盘子', desc:'1 根黄瓜 + 1 只盘子，爽脆开胃，饱腹 +44', need:{cucumber:1,dish:1}}
+  {id:'cucumberSalad', name:'凉拌黄瓜', emoji:'', val:44, dish:'小盘子', desc:'1 根黄瓜 + 1 只盘子，爽脆开胃，饱腹 +44', need:{cucumber:1,dish:1}},
+  /* v930：汤锅专属——没有汤锅就做不了，都要一只碗 */
+  {id:'tomatoPotSoup', name:'番茄浓汤', emoji:'', val:58, dish:'白瓷碗', desc:'2 颗番茄 + 汤锅 + 1 只碗，熬得浓稠酸甜，饱腹 +58', need:{tomato:2,pot:true,dish:1}},
+  {id:'potatoTomatoSoup', name:'土豆番茄汤', emoji:'', val:64, dish:'白瓷碗', desc:'1 个土豆 + 1 颗番茄 + 汤锅 + 1 只碗，绵软酸甜，饱腹 +64', need:{potato:1,tomato:1,pot:true,dish:1}},
+  {id:'cabbageTofuSoup', name:'白菜豆腐汤', emoji:'', val:56, dish:'白瓷碗', desc:'1 棵白菜 + 1 块豆腐 + 汤锅 + 1 只碗，清清爽爽，饱腹 +56', need:{cabbage:1,tofu:1,pot:true,dish:1}},
+  {id:'shrimpVegSoup', name:'虾仁蔬菜汤', emoji:'', val:62, dish:'白瓷碗', desc:'1 只小河虾 + 1 棵白菜 + 汤锅 + 1 只碗，鲜甜暖身，饱腹 +62', need:{shrimp:1,cabbage:1,pot:true,dish:1}},
+  {id:'pumpkinPotatoSoup', name:'南瓜土豆汤', emoji:'', val:74, dish:'白瓷碗', desc:'1 个南瓜 + 1 个土豆 + 汤锅 + 1 只碗，绵密顶饱，饱腹 +74', need:{pumpkin:1,potato:1,pot:true,dish:1}},
+  {id:'fishTofuSoup', name:'鱼块豆腐汤', emoji:'', val:66, dish:'白瓷碗', desc:'1 块鱼块 + 1 块豆腐 + 汤锅 + 1 只碗，奶白鲜香，饱腹 +66', need:{fish:1,tofu:1,pot:true,dish:1}},
+  {id:'tomatoEggPotSoup', name:'番茄蛋汤', emoji:'', val:58, dish:'白瓷碗', desc:'1 颗番茄 + 1 枚鸡蛋 + 汤锅 + 1 只碗，酸甜开胃，饱腹 +58', need:{tomato:1,egg:1,pot:true,dish:1}},
+  {id:'appleSweetSoup', name:'苹果甜汤', emoji:'', val:48, dish:'白瓷碗', desc:'1 个苹果 + 汤锅 + 1 只碗，煮得软软的糖水，饱腹 +48', need:{apple:1,pot:true,dish:1}},
+  {id:'carrotPotatoSoup', name:'胡萝卜土豆汤', emoji:'', val:60, dish:'白瓷碗', desc:'1 根胡萝卜 + 1 个土豆 + 汤锅 + 1 只碗，家常暖汤，饱腹 +60', need:{carrot:1,potato:1,pot:true,dish:1}},
+  {id:'cabbageNoodlePot', name:'白菜汤面', emoji:'', val:60, dish:'白瓷碗', desc:'1 棵白菜 + 1 包挂面 + 汤锅 + 1 只碗，汤鲜面滑，饱腹 +60', need:{cabbage:1,noodle:1,pot:true,dish:1}}
 ];
 var petGoods=[
   {id:'cat',   name:'橘猫', price:60, desc:'懒洋洋地在屋里闲逛'},
@@ -11738,7 +11750,7 @@ cv.addEventListener('pointerdown',function(e){
         return;
       }
       if(hit(UI.adminFurn,uiP)){
-        hasBroom=true; broomStored=true; hasWasher=true; washerOldOwned=true; washerCuteOwned=true; washerStyle=1; curtainPinkOwned=true; curtainBearOwned=true; curtainStyle=1; hasBasin=true; hasBasinOld=true; hasBasinCute=true; basinStyle=1; hasHanger=true; hasTrash=true; hasPan=true;
+        hasBroom=true; broomStored=true; hasWasher=true; washerOldOwned=true; washerCuteOwned=true; washerStyle=1; curtainPinkOwned=true; curtainBearOwned=true; curtainStyle=1; hasBasin=true; hasBasinOld=true; hasBasinCute=true; basinStyle=1; hasHanger=true; hasTrash=true; hasPan=true; hasPot=true;
         toiletSet=true; hasHeater=true; hasAC=true; hasFridge=true; hasMedBox=true;
         toast('所有家具都解锁啦～'); sChime(); return;
       }
@@ -12166,7 +12178,7 @@ function startGame(){
     scene='inside'; indoorRoom='main'; outRoom='main'; shopPage=0;
     player.x=700; player.y=580; player.dir=1; player.moving=false;
     gold=52; hunger=100; mood=100; bladder=0; clean=100; seedCarrot=0; seedTomato=0; hasHoe=false; hasCan=false; canAmt=9; petFood=0; petFed=100; bowlFood=0; ownedToys=0; hasYarn=false; hasRod=false; hasPetBed=false; hasLitterBox=false; litterAmt=0; hasHeater=false; heaterOn=false; heaterSet=30; hasAC=false; acOn=false; acSet=16; roomTemp=18; poopCooldown=0; poopBags=0;
-    floorDirt=0; clothDirty=0; clothDirt={}; wetCloth=0; cold=false; coldT=0; fever=false; heatstroke=false; feverT=0; heatT=0; fatigue=0; fatigueWarn=0; affinity={}; vomits=[]; spots=[]; throwAnim=null; streetWalkers=null; hasBroom=false; hasWasher=false; washerStyle=0; washerOldOwned=false; washerCuteOwned=false; lampStyle=0; lampFlowerOwned=false; curtainStyle=0; curtainPinkOwned=true; curtainBearOwned=false; hasBasin=false; basinStyle=0; hasBasinOld=false; hasBasinCute=false; hasTrash=false; hasPan=false; soap=0; detergent=0; broomStored=false; toiletSet=false;
+    floorDirt=0; clothDirty=0; clothDirt={}; wetCloth=0; cold=false; coldT=0; fever=false; heatstroke=false; feverT=0; heatT=0; fatigue=0; fatigueWarn=0; affinity={}; vomits=[]; spots=[]; throwAnim=null; streetWalkers=null; hasBroom=false; hasWasher=false; washerStyle=0; washerOldOwned=false; washerCuteOwned=false; lampStyle=0; lampFlowerOwned=false; curtainStyle=0; curtainPinkOwned=true; curtainBearOwned=false; hasBasin=false; basinStyle=0; hasBasinOld=false; hasBasinCute=false; hasTrash=false; hasPan=false; hasPot=false; soap=0; detergent=0; broomStored=false; toiletSet=false;
     playerName='绵绵';
     pajAutoHome=null; worn={hat:false,scarf:false,coat:false,glasses:false,shoes:false,pajBlue:false,pajPink:false,tee:false,shorts:false,umbrellaHat:false, bearUmbrellaHat:false,navy:false,berry:false,cream:false,lavender:false,lime:false,olive:false, bearHat:false, gauge:false}; ownedCloth={};
     plots=(function(){ var a=[]; for(var i=0;i<12;i++) a.push({state:0,growth:0,crop:'carrot',watered:false,fert:false}); return a; })();
@@ -13647,6 +13659,7 @@ function canCook(recipe){
   var EXTRA_NEED={apple:'苹果',orange:'橘子',cucumber:'黄瓜',pumpkin:'南瓜',potato:'土豆'};
   for(var ek in EXTRA_NEED){ if(need[ek] && bagFoodCount(EXTRA_NEED[ek])<need[ek]) return false; }
   if(need.pan && !hasPan) return false;
+  if(need.pot && !hasPot) return false;
   var extraSum=0; for(var ek2 in EXTRA_NEED){ extraSum+=(need[ek2]||0); }
   var finalCount=bag.length-(need.carrot||0)-(need.noodle||0)-(need.egg||0)-(need.fish||0)-(need.shrimp||0)-(need.tomato||0)-(need.cabbage||0)-(need.dish||0)-(need.tofu||0)-(need.fishName?1:0)-extraSum+1;
   return finalCount<=bagMax;
@@ -13686,6 +13699,8 @@ function consumeCookIngredients(recipe){
 function cookRecipe(recipe){
   var needPan=(recipe.need||{}).pan;
   if(needPan && !hasPan && !adminUnlimited){ toast('需要平底锅'); sClick(); return; }
+  var needPot=(recipe.need||{}).pot;
+  if(needPot && !hasPot && !adminUnlimited){ toast('需要汤锅，先去小商店买一口'); sClick(); return; }
   if(!canCook(recipe)){
     if(bagCount()>=bagMax) toast('背包满啦，先吃掉一些再做饭');
     else toast('食材不够');
@@ -13759,7 +13774,7 @@ function rowDisabled(info,row){
     if(row.id==='litter') return (!adminUnlimited&&gold<row.price);
     return petMaxed(row.id)||(!adminUnlimited&&gold<row.price);
   }
-  return ((row.tool&&hasHoe)||(row.water&&hasCan)||(row.bag&&row.bagTier!==bagTier+1)||(row.broom&&hasBroom)||(row.umbrella&&bag.some(function(b){return b.tool==='umbrella';}))||(row.umbrellaBear&&bag.some(function(b){return b.tool==='bearUmbrella';}))||(row.heater&&hasHeater)||(row.aircon&&hasAC)||false||(row.basin&&hasBasin)||(row.hanger&&hasHanger)||(row.trashCan&&hasTrash)||(row.toiletSet&&toiletSet)||(row.pan&&hasPan)||(row.rod&&bag.some(function(b){return b.tool==='rod';}))||(row.camera&&hasCamera)||(row.fridge&&hasFridge)||(row.medbox&&hasMedBox)||(row.bearBed&&hasBearBed)||(row.bearNight&&hasBearNight)||(row.creamSink&&hasCreamSink)||(row.bearWardrobe&&hasBearWardrobe)||(row.bearShelf&&hasBearShelf)||(row.bearRug&&hasBearRug)||(row.bearPlant&&hasBearPlant)||(row.bearTub&&hasBearTub)||(row.bearLamp&&hasBearLamp)||(row.bearClock&&hasBearClock)||(row.bearToilet&&hasBearToilet)||(row.thermometer&&ownedThermo()))||(!adminUnlimited&&gold<row.price);
+  return ((row.tool&&hasHoe)||(row.water&&hasCan)||(row.bag&&row.bagTier!==bagTier+1)||(row.broom&&hasBroom)||(row.umbrella&&bag.some(function(b){return b.tool==='umbrella';}))||(row.umbrellaBear&&bag.some(function(b){return b.tool==='bearUmbrella';}))||(row.heater&&hasHeater)||(row.aircon&&hasAC)||false||(row.basin&&hasBasin)||(row.hanger&&hasHanger)||(row.trashCan&&hasTrash)||(row.toiletSet&&toiletSet)||(row.pan&&hasPan)||(row.pot&&hasPot)||(row.rod&&bag.some(function(b){return b.tool==='rod';}))||(row.camera&&hasCamera)||(row.fridge&&hasFridge)||(row.medbox&&hasMedBox)||(row.bearBed&&hasBearBed)||(row.bearNight&&hasBearNight)||(row.creamSink&&hasCreamSink)||(row.bearWardrobe&&hasBearWardrobe)||(row.bearShelf&&hasBearShelf)||(row.bearRug&&hasBearRug)||(row.bearPlant&&hasBearPlant)||(row.bearTub&&hasBearTub)||(row.bearLamp&&hasBearLamp)||(row.bearClock&&hasBearClock)||(row.bearToilet&&hasBearToilet)||(row.thermometer&&ownedThermo()))||(!adminUnlimited&&gold<row.price);
 
 }
 
@@ -13850,6 +13865,7 @@ function handlePanelClick(p){
         if(info.kind==='cook'){
           var _cr=info.rows[g];
           if((_cr.need||{}).pan && !hasPan){ toast('需要平底锅'); }
+          if((_cr.need||{}).pot && !hasPot){ toast('需要汤锅'); }
           else { toast('食材不够'); }
           sClick();
         }
@@ -14385,6 +14401,10 @@ function buyRow(info,i){
       if(hasPan||(!adminUnlimited&&gold<row.price)) return;
       if(!adminUnlimited) gold-=row.price; hasPan=true;
       toast('平底锅摆进厨房啦，现在可以做煎蛋'); sCoin();
+    } else if(row.pot){
+      if(hasPot||(!adminUnlimited&&gold<row.price)) return;
+      if(!adminUnlimited) gold-=row.price; hasPot=true;
+      toast('汤锅摆到灶台左边啦，现在能煮汤炖菜'); sCoin(); saveGame();
     } else if(row.hanger){
       if(hasHanger||(!adminUnlimited&&gold<row.price)) return;
       if(!adminUnlimited) gold-=row.price; hasHanger=true;
@@ -15170,7 +15190,7 @@ function coverSeasonFromSave(){
     hasHoe=!!(d&&d.hasHoe);
     hasCan=!!(d&&d.hasCan);
     hasBroom=!!(d&&d.hasBroom);
-    hasPan=!!(d&&d.hasPan);
+    hasPan=!!(d&&d.hasPan); hasPot=!!(d&&d.hasPot);
     hasCamera=!!(d&&d.hasCamera);
     diary=(d&&d.diary)||[];
     for(var di=0;di<diary.length;di++){ if(!diary[di].log) diary[di].log=[{t:'—',txt:diary[di].text||''}]; }
@@ -17272,7 +17292,7 @@ function drawCover(t){
   })();
   /* v805：封面右下角版本号角标，两边核对版本用（最后画，不被场景盖住） */
   try{ ctx.save(); ctx.textAlign='right'; ctx.font='700 34.3px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v929',W-14,H-10); ctx.restore(); }catch(e){}
+    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v930',W-14,H-10); ctx.restore(); }catch(e){}
 }
 
 function drawBigTree(t){
@@ -21635,6 +21655,32 @@ function drawKitchen(){
     ell(606,448,17,7,'#F4FAFC',null);                                    // 锅面
     bearPawAt(606,449,6,'rgba(90,115,125,0.35)',null);                   // 锅心小爪印
   }
+  /* v930：汤锅——摆灶台左边的台面上，煮汤时掀盖冒热气 */
+  if(hasPot){
+    var ptx=497, pty=457;
+    var _pCooking=!!(actionAnim&&actionAnim.type==='cook'&&actionAnim.recipe&&(actionAnim.recipe.need||{}).pot);
+    ell(ptx,pty+8,20,5,'rgba(120,90,60,0.14)',null);
+    rrect(ptx-25,pty-3,9,5.5,2.6,'#E9AFC0',null);
+    rrect(ptx+16,pty-3,9,5.5,2.6,'#E9AFC0',null);
+    ctx.fillStyle='#DCE9E2';
+    ctx.beginPath();
+    ctx.moveTo(ptx-16,pty-3); ctx.quadraticCurveTo(ptx-20,pty+9,ptx-11,pty+12);
+    ctx.lineTo(ptx+11,pty+12); ctx.quadraticCurveTo(ptx+20,pty+9,ptx+16,pty-3);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle='rgba(90,120,110,0.45)'; ctx.lineWidth=1.8; ctx.stroke();
+    ell(ptx,pty-3,16,6,'#F4FAF7','rgba(90,120,110,0.45)',1.8);
+    ell(ptx,pty-2,12,4,_pCooking?'#F2B36F':'#EFC98E',null);
+    bearPawAt(ptx,pty-2,5,'rgba(120,100,70,0.3)',null);
+    if(!_pCooking){
+      ell(ptx,pty-9,15,5.5,'#F0C3CF','rgba(150,95,115,0.4)',1.4);
+      circ(ptx,pty-14,3.2,'#E9AFC0','rgba(150,95,115,0.4)',1.2);
+    } else {
+      for(var ps=0;ps<3;ps++){
+        var psx=ptx+Math.sin(time*2+ps)*4, psy=pty-11-ps*7-Math.sin(time*3+ps*1.4)*3;
+        circ(psx,psy,4-ps*0.8,'rgba(255,255,255,0.75)',null);
+      }
+    }
+  }
   /* 做饭时：灶眼冒小火苗和热气 */
   if(actionAnim&&actionAnim.type==='cook'){
     var fl=Math.sin(time*10)*0.5+0.5;
@@ -21683,17 +21729,17 @@ function drawKitchen(){
   (function(){
     var rx=712, baseY=452;
     /* v927：自己的碗碟 + 对面的一起摆；件数多了按实际数量把木托加长、碗盘均分，不再只有 4 个槽 */
-    var _rdList=rackDishes.slice(0,12);
+    var _rdList=rackDishes.slice(0,4);
     var _pp926d=rtPeerPropsNow();
     if(_pp926d&&_pp926d.rackDishes){
-      for(var _rp926=0;_rp926<_pp926d.rackDishes.length&&_rdList.length<12;_rp926++) _rdList.push(_pp926d.rackDishes[_rp926]);
+      for(var _rp926=0;_rp926<_pp926d.rackDishes.length&&_rdList.length<4;_rp926++) _rdList.push(_pp926d.rackDishes[_rp926]);
     }
-    var _dn927=_rdList.length, rw=Math.min(124, 88+Math.max(0,_dn927-4)*12);
+    var _dn927=_rdList.length, rw=88;   /* v930：固定宽度，不再跟着件数变长 */
     ctx.fillStyle='#D9AE72'; rrect(rx,baseY-6,rw,6,4); ctx.fill();   // 后沿挡条
     ctx.fillStyle='#C99B5E'; rrect(rx,baseY,rw,10,6); ctx.fill();
     bearPawAt(rx+rw/2,baseY+4,7,'rgba(126,88,50,0.42)',null);
     ctx.strokeStyle='rgba(126,88,50,0.4)'; ctx.lineWidth=1.6; rrect(rx,baseY,rw,10,6); ctx.stroke();
-    var _cnt927=Math.max(_dn927,4);
+    var _cnt927=4;
     for(var s=0;s<_cnt927;s++){
       var sx=rx+rw*(s+0.5)/_cnt927;
       ctx.fillStyle='rgba(126,88,50,0.18)'; rrect(sx-1,baseY-12,3,12,2); ctx.fill();
@@ -27476,7 +27522,7 @@ function drawPanel(){
       else if(row.bagTier===bagTier+1) label=row.price+'¥';
       else label='未解锁';
     }
-    else { if((row.tool&&hasHoe)||(row.water&&hasCan)||(row.bag&&bagTier>=row.bagTier)||(row.broom&&hasBroom)||(row.umbrella&&bag.some(function(b){return b.tool==='umbrella';}))||(row.umbrellaBear&&bag.some(function(b){return b.tool==='bearUmbrella';}))||(row.heater&&hasHeater)||(row.aircon&&hasAC)||false||(row.basin&&hasBasin)||(row.hanger&&hasHanger)||(row.trashCan&&hasTrash)||(row.toiletSet&&toiletSet)||(row.pan&&hasPan)||(row.rod&&bag.some(function(b){return b.tool==='rod';}))||(row.camera&&hasCamera)||(row.fridge&&hasFridge)||(row.medbox&&hasMedBox)||(row.bearBed&&hasBearBed)||(row.bearNight&&hasBearNight)||(row.creamSink&&hasCreamSink)||(row.bearWardrobe&&hasBearWardrobe)||(row.bearShelf&&hasBearShelf)||(row.bearRug&&hasBearRug)||(row.bearPlant&&hasBearPlant)||(row.bearTub&&hasBearTub)||(row.bearLamp&&hasBearLamp)||(row.bearClock&&hasBearClock)||(row.bearToilet&&hasBearToilet)) label='已购'; }
+    else { if((row.tool&&hasHoe)||(row.water&&hasCan)||(row.bag&&bagTier>=row.bagTier)||(row.broom&&hasBroom)||(row.umbrella&&bag.some(function(b){return b.tool==='umbrella';}))||(row.umbrellaBear&&bag.some(function(b){return b.tool==='bearUmbrella';}))||(row.heater&&hasHeater)||(row.aircon&&hasAC)||false||(row.basin&&hasBasin)||(row.hanger&&hasHanger)||(row.trashCan&&hasTrash)||(row.toiletSet&&toiletSet)||(row.pan&&hasPan)||(row.pot&&hasPot)||(row.rod&&bag.some(function(b){return b.tool==='rod';}))||(row.camera&&hasCamera)||(row.fridge&&hasFridge)||(row.medbox&&hasMedBox)||(row.bearBed&&hasBearBed)||(row.bearNight&&hasBearNight)||(row.creamSink&&hasCreamSink)||(row.bearWardrobe&&hasBearWardrobe)||(row.bearShelf&&hasBearShelf)||(row.bearRug&&hasBearRug)||(row.bearPlant&&hasBearPlant)||(row.bearTub&&hasBearTub)||(row.bearLamp&&hasBearLamp)||(row.bearClock&&hasBearClock)||(row.bearToilet&&hasBearToilet)) label='已购'; }
     if(info.kind==='cloth'&&!info.home&&!row.bag&&!row.freeTreat){
       var pr={x:r.x+r.w-190,y:r.y+9,w:54,h:r.h-18};
       var isPrev=previewWorn&&previewWorn[row.id];
@@ -30868,7 +30914,7 @@ function update(dt){
           else if(settingsSel===1){ setAdminFullHP(!adminFullHP); toast(adminFullHP?'状态锁定全满：饱腹/心情/干净/想上厕所/困倦 都不再消耗':'已关掉：状态照常消耗，从满值开始掉'); sChime(); }
           else if(settingsSel===2){ setAdminUnlimited(!adminUnlimited); toast(adminUnlimited?'已开启：无限制':'已关闭：正常条件'); }
           else if(settingsSel===3){ adminImmune=!adminImmune; S.adminImmune=adminImmune; saveSettings(); if(adminImmune){ cold=false; fever=false; heatstroke=false; coldT=0; feverT=0; heatT=0; } toast(adminImmune?'已开启：不会生病':'已关闭：正常生病'); }
-          else if(settingsSel===4){ hasBroom=true; broomStored=true; hasWasher=true; washerOldOwned=true; washerCuteOwned=true; washerStyle=1; curtainPinkOwned=true; curtainBearOwned=true; curtainStyle=1; hasBasin=true; hasBasinOld=true; hasBasinCute=true; basinStyle=1; hasHanger=true; hasTrash=true; hasPan=true; toiletSet=true; hasHeater=true; hasAC=true; hasFridge=true; hasMedBox=true; hasBearBed=true; hasBearNight=true; hasCreamSink=true; hasBearWardrobe=true; hasBearShelf=true; hasBearRug=true; hasBearPlant=true; hasBearTub=true; hasBearLamp=true; hasBearClock=true; hasBearToilet=true; toast('所有家具都解锁啦～'); sChime(); }
+          else if(settingsSel===4){ hasBroom=true; broomStored=true; hasWasher=true; washerOldOwned=true; washerCuteOwned=true; washerStyle=1; curtainPinkOwned=true; curtainBearOwned=true; curtainStyle=1; hasBasin=true; hasBasinOld=true; hasBasinCute=true; basinStyle=1; hasHanger=true; hasTrash=true; hasPan=true; hasPot=true; toiletSet=true; hasHeater=true; hasAC=true; hasFridge=true; hasMedBox=true; hasBearBed=true; hasBearNight=true; hasCreamSink=true; hasBearWardrobe=true; hasBearShelf=true; hasBearRug=true; hasBearPlant=true; hasBearTub=true; hasBearLamp=true; hasBearClock=true; hasBearToilet=true; toast('所有家具都解锁啦～'); sChime(); }
           else if(settingsSel===5){ adminCollectAll(); toast('全图鉴点亮啦～锄头、水壶、扫把、手机也放进背包了'); sChime(); }
           else if(settingsSel===6){ openPlayerAdmin(); }
         }
