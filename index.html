@@ -17292,7 +17292,7 @@ function drawCover(t){
   })();
   /* v805：封面右下角版本号角标，两边核对版本用（最后画，不被场景盖住） */
   try{ ctx.save(); ctx.textAlign='right'; ctx.font='700 34.3px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v930',W-14,H-10); ctx.restore(); }catch(e){}
+    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v932',W-14,H-10); ctx.restore(); }catch(e){}
 }
 
 function drawBigTree(t){
@@ -18220,6 +18220,57 @@ function drawRackGarment(id,gx,top,halfW,wetMix){
   }
   ctx.restore();
 }
+/* v932：厨房 / 卫生间 / 收藏室的专属地毯（主屋旧地毯另有绘制） */
+function drawRoomFloorRugs(){
+  if(indoorRoom==='kitchen'){
+    var kcx=642, kcy=650, krx=250, kry=54;
+    ell(kcx,kcy,krx,kry,'#F3DFC0','rgba(160,112,72,0.3)',3);
+    ell(kcx,kcy,krx*0.89,kry*0.84,'#FBF1DE','rgba(190,150,110,0.24)',2);
+    /* 棋盘格：呼应厨房地砖 */
+    ctx.save();
+    ctx.beginPath(); ctx.ellipse(kcx,kcy,krx*0.89,kry*0.84,0,0,Math.PI*2); ctx.clip();
+    for(var gk=-6;gk<=6;gk++){
+      for(var gr=-4;gr<=4;gr++){
+        if((gk+gr)%2!==0) continue;
+        ctx.fillStyle='rgba(213,164,110,0.26)';
+        ctx.fillRect(kcx+gk*40-20,kcy+gr*19-9.5,40,19);
+      }
+    }
+    ctx.restore();
+    ctx.strokeStyle='rgba(198,150,102,0.45)'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.ellipse(kcx,kcy,krx*0.62,kry*0.58,0,0,Math.PI*2); ctx.stroke();
+    bearPawAt(kcx,kcy+6,24,'rgba(198,150,102,0.45)',null);
+  } else if(indoorRoom==='bath'){
+    var bcx=470, bcy=632, brx=166, bry=40;
+    ell(bcx,bcy,brx,bry,'#F5DFE6','rgba(180,110,132,0.42)',2.8);
+    ell(bcx,bcy,brx*0.9,bry*0.86,'#FBEDF1','rgba(200,150,165,0.28)',2);
+    /* 泡泡纹：洗澡房间的小泡泡 */
+    var bub=[[-96,-14,13],[-58,10,10],[10,-20,14],[64,-6,11],[104,12,9],[-16,18,8]];
+    for(var bi2=0;bi2<bub.length;bi2++){
+      var bb=bub[bi2];
+      circ(bcx+bb[0],bcy+bb[1],bb[2],'rgba(255,255,255,0.85)','rgba(200,140,160,0.45)',1.4);
+    }
+    bearPawAt(bcx,bcy+4,18,'rgba(200,140,160,0.45)',null);
+  }
+}
+/* v932：露台编织草席地毯（贴着木地板，带一圈草编纹） */
+function drawBalconyRug(){
+  var cx=640, cy=648, rx=232, ry=52;
+  ell(cx,cy,rx,ry,'#F4E4C0','rgba(150,110,66,0.45)',2.8);
+  ell(cx,cy,rx*0.92,ry*0.88,'#E5CD9F','rgba(150,115,70,0.25)',2);
+  /* 草编横纹 */
+  ctx.save();
+  ctx.beginPath(); ctx.ellipse(cx,cy,rx*0.92,ry*0.88,0,0,Math.PI*2); ctx.clip();
+  ctx.strokeStyle='rgba(160,125,80,0.28)'; ctx.lineWidth=2;
+  for(var bl=-5;bl<=5;bl++){
+    ctx.beginPath(); ctx.moveTo(cx-rx,cy+bl*10); ctx.lineTo(cx+rx,cy+bl*10); ctx.stroke();
+  }
+  ctx.restore();
+  /* 两侧小绿叶，呼应露台的绿植 */
+  ell(cx-154,cy-6,15,7,'rgba(120,180,120,0.5)',null);
+  ell(cx+154,cy-4,15,7,'rgba(120,180,120,0.5)',null);
+  bearPawAt(cx,cy+4,20,'rgba(160,125,80,0.4)',null);
+}
 function drawInside(t){
   /* v902：宽屏时把房门弧框向两侧各扩 VDX，家变长 */
   /* v905：拱框整体推到画布外，整块屏幕都是房间（上米白墙 + 下木地板），四边不再有棕色边 */
@@ -18239,6 +18290,7 @@ function drawInside(t){
   ctx.save(); archPath(ARCH.x,ARCH.y,ARCH.w,ARCH.h,ARCH.r); ctx.clip();
 
   drawRoomShell();
+  drawRoomFloorRugs();   /* v932：厨房/卫生间/收藏室铺毯 */
 
   if(indoorRoom==='main'){
     ctx.fillStyle='#A97444'; rrect(-10-VDX,FLOOR_Y-16,VW+20,24,8); ctx.fill();
@@ -21125,6 +21177,7 @@ function drawBalcony(t){
   ctx.strokeStyle='rgba(126,88,50,0.22)';
   var ROWS=5, rh=238/ROWS;
   for(var ri=1;ri<ROWS;ri++){ var ry=482+ri*rh; ctx.beginPath(); ctx.moveTo(0,ry); ctx.lineTo(W,ry); ctx.stroke(); }
+  drawBalconyRug();   /* v932：露台草席毯 */
   /* 落地晾衣架：两根立柱立在地面，带外撇底脚，顶部一根横杆 */
   var rackL=440, rackR=840, rackTop=408, rackFoot=558;   /* v730：晾衣杆缩短160px */
   ctx.strokeStyle='#8A6440'; ctx.lineWidth=6; ctx.lineCap='round';
@@ -21655,36 +21708,38 @@ function drawKitchen(){
     ell(606,448,17,7,'#F4FAFC',null);                                    // 锅面
     bearPawAt(606,449,6,'rgba(90,115,125,0.35)',null);                   // 锅心小爪印
   }
-  /* v930：汤锅——摆灶台左边的台面上，煮汤时掀盖冒热气 */
+  /* v932：汤锅挪到左边灶眼正中（圆盘上），整口锅放大一圈 */
   if(hasPot){
-    var ptx=497, pty=457;
+    var ptx=532, pty=452;
     var _pCooking=!!(actionAnim&&actionAnim.type==='cook'&&actionAnim.recipe&&(actionAnim.recipe.need||{}).pot);
-    ell(ptx,pty+8,20,5,'rgba(120,90,60,0.14)',null);
-    rrect(ptx-25,pty-3,9,5.5,2.6,'#E9AFC0',null);
-    rrect(ptx+16,pty-3,9,5.5,2.6,'#E9AFC0',null);
+    ell(ptx,pty+11,31,8,'rgba(120,90,60,0.16)',null);
+    rrect(ptx-42,pty-6,14,8.5,3.4,'#E9AFC0','rgba(150,95,115,0.4)',1.2);
+    rrect(ptx+28,pty-6,14,8.5,3.4,'#E9AFC0','rgba(150,95,115,0.4)',1.2);
     ctx.fillStyle='#DCE9E2';
     ctx.beginPath();
-    ctx.moveTo(ptx-16,pty-3); ctx.quadraticCurveTo(ptx-20,pty+9,ptx-11,pty+12);
-    ctx.lineTo(ptx+11,pty+12); ctx.quadraticCurveTo(ptx+20,pty+9,ptx+16,pty-3);
+    ctx.moveTo(ptx-27,pty-6); ctx.quadraticCurveTo(ptx-33,pty+8,ptx-18,pty+13);
+    ctx.lineTo(ptx+18,pty+13); ctx.quadraticCurveTo(ptx+33,pty+8,ptx+27,pty-6);
     ctx.closePath(); ctx.fill();
-    ctx.strokeStyle='rgba(90,120,110,0.45)'; ctx.lineWidth=1.8; ctx.stroke();
-    ell(ptx,pty-3,16,6,'#F4FAF7','rgba(90,120,110,0.45)',1.8);
-    ell(ptx,pty-2,12,4,_pCooking?'#F2B36F':'#EFC98E',null);
-    bearPawAt(ptx,pty-2,5,'rgba(120,100,70,0.3)',null);
+    ctx.strokeStyle='rgba(90,120,110,0.45)'; ctx.lineWidth=2; ctx.stroke();
+    ell(ptx,pty-6,27,10,'#F4FAF7','rgba(90,120,110,0.45)',2);
+    ell(ptx,pty-5,21,7,_pCooking?'#F2B36F':'#EFC98E',null);
+    bearPawAt(ptx,pty-5,8.5,'rgba(120,100,70,0.3)',null);
     if(!_pCooking){
-      ell(ptx,pty-9,15,5.5,'#F0C3CF','rgba(150,95,115,0.4)',1.4);
-      circ(ptx,pty-14,3.2,'#E9AFC0','rgba(150,95,115,0.4)',1.2);
+      ell(ptx,pty-15,26,9,'#F0C3CF','rgba(150,95,115,0.4)',1.6);
+      ell(ptx,pty-16,19,4.8,'#F7D7E1',null);
+      circ(ptx,pty-23,5,'#E9AFC0','rgba(150,95,115,0.4)',1.4);
     } else {
       for(var ps=0;ps<3;ps++){
-        var psx=ptx+Math.sin(time*2+ps)*4, psy=pty-11-ps*7-Math.sin(time*3+ps*1.4)*3;
-        circ(psx,psy,4-ps*0.8,'rgba(255,255,255,0.75)',null);
+        var psx=ptx+Math.sin(time*2+ps)*6, psy=pty-18-ps*9-Math.sin(time*3+ps*1.4)*4;
+        circ(psx,psy,5.4-ps*1.1,'rgba(255,255,255,0.75)',null);
       }
     }
   }
-  /* 做饭时：灶眼冒小火苗和热气 */
+    /* 做饭时：灶眼冒小火苗和热气 */
   if(actionAnim&&actionAnim.type==='cook'){
     var fl=Math.sin(time*10)*0.5+0.5;
     for(var fb=0;fb<2;fb++){
+      if(fb===0&&hasPot) continue;   /* v932：左灶眼放着汤锅，火苗让位 */
       var bx=fb?606:532, by=455;
       circ(bx,by,26,'rgba(255,196,110,0.22)',null);
       /* 火苗：水滴形的小火舌，左右轻微摆动 */
@@ -29719,7 +29774,7 @@ function drawGameHUD(t,dt){
     ctx.fillStyle='rgba(60,40,24,0.42)'; rrect(_locX,26,_locW,56,28); ctx.fill();
     ctx.strokeStyle='rgba(255,244,222,0.55)'; ctx.lineWidth=2; rrect(_locX,26,_locW,56,28); ctx.stroke();
     ctx.font='700 46.8px "Douyin Sans","PingFang SC",sans-serif'; ctx.textAlign='center';
-    ctx.fillStyle='#FFF6E6'; ctx.fillText(_locTxt,W/2,62); ctx.textAlign='left';
+    ctx.fillStyle='#FFF6E6'; ctx.fillText(_locTxt,W/2,79);   /* v932：字往中间压 7px，看着更居中 */ ctx.textAlign='left';
   }
   if(jobSession){
     var jrem=Math.max(0,Math.ceil(jobSession.timer));
@@ -30068,19 +30123,20 @@ function drawToast(t){
   var _modal=!!(panel||dialog||petPanel||fridgeOpen||mapOpen||achOpen||albumOpen||collectionOpen||diaryOpen||musicOpen||mini.open||sinkStage||cutStage||state==='settings');
   /* v869：对话打开时，提示条原来贴在屏幕最顶，会盖住"主屋/厨房"地点胶囊；下移到胶囊下方 */
   var _talk=!!dialog && !panel && !petPanel && !fridgeOpen && !albumOpen && !collectionOpen && !diaryOpen && !musicOpen && !mapOpen && !achOpen && !sinkStage && !cutStage && state!=='settings';
-  var _fs=_modal?18:22, _th=_modal?38:52, _ty=_talk?100:(_modal?9:150), _py=_talk?124:(_modal?32:183);
+  /* v931：提示条整体放大——字更大、气泡更高，长句下限也抬高，不让人看不清 */
+  var _fs=_modal?22:30, _th=_modal?44:62, _ty=_talk?100:(_modal?9:146), _py=_talk?141:(_modal?38:187);
   ctx.save();
   ctx.globalAlpha=Math.min(1,toastTimer);
   var _fsx=_fs, _avail=W-60;
   ctx.font='700 '+_fsx+'px "Douyin Sans","PingFang SC",sans-serif';
   /* v867：提示太长时先缩字号再截断，绝不让文字顶出屏幕右边被切掉 */
-  while(_fsx>14 && ctx.measureText(toastMsg).width>_avail){ _fsx--; ctx.font='700 '+_fsx+'px "Douyin Sans","PingFang SC",sans-serif'; }
+  while(_fsx>18 && ctx.measureText(toastMsg).width>_avail){ _fsx--; ctx.font='700 '+_fsx+'px "Douyin Sans","PingFang SC",sans-serif'; }
   var _tmsg=toastMsg;
   if(ctx.measureText(_tmsg).width>_avail){
     while(_tmsg.length>4 && ctx.measureText(_tmsg+'…').width>_avail) _tmsg=_tmsg.slice(0,-1);
     _tmsg=_tmsg+'…';
   }
-  var tw=Math.min(W-36,ctx.measureText(_tmsg).width+(_modal?36:44));
+  var tw=Math.min(W-36,ctx.measureText(_tmsg).width+(_modal?44:56));
   ctx.fillStyle='rgba(40,26,14,0.84)';
   rrect(W/2-tw/2,_ty,tw,_th,_th/2); ctx.fill();
   ctx.strokeStyle='rgba(200,160,110,0.6)'; ctx.lineWidth=2;
