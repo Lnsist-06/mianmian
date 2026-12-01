@@ -102,7 +102,7 @@
   #cloud-hint{flex:0 0 auto;min-height:18px;padding-top:8px;font:18.7px "Douyin Sans","PingFang SC",sans-serif;color:#9A7A58}
   /* v608：管理员·玩家资料（云端码列表 / 查看修改 / 置顶 / 删除） */
   #players-root{position:fixed;inset:0;z-index:72;display:none;align-items:center;justify-content:center;
-    background:rgba(30,20,12,0.74);touch-action:none}
+    background:rgba(30,20,12,0.74);touch-action:auto}   /* v933：原来是 none，安卓上把里面列表的滑动一起掐死了 */
   #players-root.open{display:flex}
   body.force-landscape #players-root{position:fixed;inset:auto;top:50%;left:50%;
     width:100vh;height:100vw;transform:translate(-50%,-50%) rotate(90deg)}
@@ -162,7 +162,7 @@
   #pl-detail-title{flex:1;min-width:0;font:800 25px "Douyin Sans","PingFang SC",sans-serif;color:#5A3F25;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #pl-detail-sum{flex:0 0 auto;font:600 13px/1.5 "Douyin Sans","PingFang SC",sans-serif;color:#9A7A58;margin:6px 0}
-  #pl-detail-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding-right:3px}
+  #pl-detail-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding-right:3px;-webkit-overflow-scrolling:touch}
   #pl-detail-body::-webkit-scrollbar{width:7px}
   #pl-detail-body::-webkit-scrollbar-thumb{background:rgba(160,124,86,0.4);border-radius:6px}
   .pl-sec-title{font:800 20.3px "Douyin Sans","PingFang SC",sans-serif;color:#9A5B2A;margin:10px 0 6px;padding-left:8px;
@@ -17292,7 +17292,7 @@ function drawCover(t){
   })();
   /* v805：封面右下角版本号角标，两边核对版本用（最后画，不被场景盖住） */
   try{ ctx.save(); ctx.textAlign='right'; ctx.font='700 34.3px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v932',W-14,H-10); ctx.restore(); }catch(e){}
+    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v933',W-14,H-10); ctx.restore(); }catch(e){}
 }
 
 function drawBigTree(t){
@@ -18023,6 +18023,23 @@ function activateEntryRug(to){
   sDoorCreak(); sClick();
 }
 
+/* v933：店铺内室地毯——按每家店的配色走，干净利落不抢货架 */
+function drawShopFloorRug(si){
+  var cx=640, cy=642, rx=232, ry=46;
+  ell(cx,cy,rx,ry,'#EBD7B2','rgba(150,110,68,0.34)',2.6);
+  ell(cx,cy,rx*0.9,ry*0.84,'rgba(255,249,236,0.72)',null);
+  /* 内圈用店铺主色描一道，和招牌呼应 */
+  ctx.strokeStyle=si.accent||'rgba(190,150,100,0.5)'; ctx.globalAlpha=0.55; ctx.lineWidth=3;
+  ctx.beginPath(); ctx.ellipse(cx,cy,rx*0.72,ry*0.66,0,0,Math.PI*2); ctx.stroke();
+  ctx.globalAlpha=1;
+  /* 两道浅浅的编织纹 */
+  ctx.strokeStyle='rgba(170,130,86,0.22)'; ctx.lineWidth=1.6;
+  for(var rl=-2;rl<=2;rl++){
+    if(!rl) continue;
+    ctx.beginPath(); ctx.ellipse(cx,cy+rl*9,rx*0.84,ry*0.5,0,0,Math.PI*2); ctx.stroke();
+  }
+  bearPawAt(cx,cy+2,16,'rgba(170,130,86,0.4)',null);
+}
 function drawRoomShell(){
   if(indoorRoom==='balcony') return;   // 露台露天，不画墙壁和地砖
   if(indoorRoom==='collect'){ drawCollectionShell(); return; }
@@ -18042,6 +18059,7 @@ function drawRoomShell(){
     /* 横向砖缝，地面不再是一整片色块 */
     ctx.strokeStyle='rgba(70,48,32,0.10)';
     for(var sgy=FLOOR_Y+58;sgy<H;sgy+=62){ ctx.beginPath(); ctx.moveTo(0,sgy); ctx.lineTo(W,sgy); ctx.stroke(); }
+    drawShopFloorRug(si);   /* v933：每间店铺也铺一块符合本店配色的地毯 */
     return;
   }
   if(indoorRoom==='main'){
@@ -19057,7 +19075,8 @@ function drawNightstand(){
 }
 
 function drawPlant(t){
-  if(hasBearPlant){ drawPlantBear(t); } else { drawPlantOld(t); }
+  var pp=fpos.plant||{x:580,y:470};
+  drawCutePot(pp.x, pp.y, 1.0, {ph:1.2});   /* v933：主屋这盆也换成同一套立体画法 */
 }
 
 function drawPlantBear(t){
@@ -20272,11 +20291,7 @@ function drawShopInterior(room,t){
   ctx.fillStyle='#C98A54'; rrect(458,378,20,18,4); ctx.fill();
   ell(468,372,7,9,'#7FB66A',null); ell(460,374,5,7,'#6FA85A',null); ell(476,374,5,7,'#6FA85A',null);
   circ(818,384,9,'#F2E2B8','#A8844E',1.5); ctx.fillStyle='#A8844E'; ctx.fillRect(815,375,6,4);
-  function potPlant(x,y){
-    ctx.fillStyle='#B97C48'; rrect(x-14,y-22,28,22,6); ctx.fill();
-    ctx.strokeStyle='rgba(90,55,30,0.4)'; ctx.lineWidth=1.6; rrect(x-14,y-22,28,22,6); ctx.stroke();
-    ell(x-8,y-28,7,10,'#6FA85A',null); ell(x+8,y-28,7,10,'#6FA85A',null); circ(x,y-32,8,'#7FB66A',null);
-  }
+  function potPlant(x,y){ drawCutePot(x,y,0.85,{ph:x*0.01}); }   /* v933：跟街边同一套配色 */
   potPlant(150,640); potPlant(1130,640);
   drawBunting(300,150,470,156); drawBunting(810,156,980,150);
 
@@ -21199,15 +21214,7 @@ function drawBalcony(t){
   /* v634：去掉杆上的小夹子，晾衣杆保持干净 */
 
   /* 两侧盆栽（不挡中间门洞） */
-  function balconyPot(px,py){
-    var sway=Math.sin(t*1.4+px*0.01)*3;
-    ctx.fillStyle='#B98A5C'; rrect(px-20,py-26,40,30,7); ctx.fill();
-    if(hasBearPlant) bearPawAt(px,py-11,7,'rgba(126,88,50,0.5)',null);
-    ctx.strokeStyle='rgba(126,88,50,0.4)'; ctx.lineWidth=1.6;
-    rrect(px-20,py-26,40,30,7); ctx.stroke();
-    ell(px-10+sway,py-34,11,10,'#74BD66',null); ell(px+10-sway,py-34,11,10,'#5FA854',null);
-    ell(px+sway*0.5,py-40,12,11,'#6BB85E',null);
-  }
+  function balconyPot(px,py){ drawCutePot(px,py,1.25,{ph:px*0.01}); }   /* v933：左右两株同一套绿，只差一点摇摆相位 */
   balconyPot(120,540); balconyPot(1160,540);
 
   /* 右侧洗衣篮，交代阳台的用途 */
@@ -21861,32 +21868,8 @@ function drawKitchen(){
   ctx.restore();   /* v520 水槽整体上移结束 */
 
 
-  /* 左墙角小绿植：放回地面，花盆底贴地 */
-  (function(){
-    var px=310, py=520, k=0.7;
-    ell(px,py+4,24,6,'rgba(90,70,50,0.25)',null);   // 落地接触阴影
-    ctx.save(); ctx.translate(px,py); ctx.scale(k,k);
-    ctx.fillStyle='#D98C6A';
-    ctx.beginPath();
-    ctx.moveTo(-28,-42); ctx.lineTo(28,-42); ctx.lineTo(20,0); ctx.lineTo(-20,0);
-    ctx.closePath(); ctx.fill();
-    ctx.strokeStyle='rgba(150,90,60,0.5)'; ctx.lineWidth=2.5/k; ctx.stroke();
-    ctx.fillStyle='#C97856'; rrect(-32,-52,64,14,5); ctx.fill();
-    if(hasBearPlant) bearPawAt(0,-22,11,'rgba(150,90,60,0.55)',null);
-    var soil=-46;
-    ctx.lineCap='round'; ctx.strokeStyle='#5E9A63'; ctx.lineWidth=5/k;
-    ctx.beginPath(); ctx.moveTo(0,soil); ctx.lineTo(0,soil-56); ctx.stroke();
-    ctx.lineWidth=3.5/k;
-    var branches=[[-26,soil-34],[-12,soil-52],[14,soil-56],[28,soil-38]];
-    for(var b=0;b<branches.length;b++){ ctx.beginPath(); ctx.moveTo(0,soil-18); ctx.lineTo(branches[b][0],branches[b][1]); ctx.stroke(); }
-    var leaves=[[-26,soil-38,-0.6],[28,soil-42,0.6],[-12,soil-56,-0.25],[14,soil-60,0.3],[0,soil-62,0.05]];
-    for(var li=0;li<leaves.length;li++){
-      ctx.save(); ctx.translate(leaves[li][0],leaves[li][1]); ctx.rotate(leaves[li][2]);
-      ell(0,0,15,26,li%2?'#8ED69A':'#7FCB8C','rgba(80,130,84,0.35)',2);
-      ctx.restore();
-    }
-    ctx.restore();
-  })();
+  /* v933：左墙角小绿植，跟别的盆栽同一套画法 */
+  drawCutePot(310,520,0.82,{ph:3});
 
   if(hasTrash) drawHomeTrash();
 }
@@ -22379,6 +22362,18 @@ function drawCelestial(t){
     glow.addColorStop(1,'rgba(255,236,150,0)');
     circ(px,py,80,glow,null);
     circ(px,py,30,'#FFE07A','rgba(240,190,80,0.7)',3);
+    /* v933：太阳的可爱表情——亮眼睛 + 腮红 + 小笑嘴 */
+    circ(px-9,py-4,3.4,'#7A4A1C',null,0);
+    circ(px+9,py-4,3.4,'#7A4A1C',null,0);
+    circ(px-9.9,py-5.1,1.2,'#FFFDF4',null,0);
+    circ(px+8.1,py-5.1,1.2,'#FFFDF4',null,0);
+    ctx.globalAlpha=0.5*(1-(typeof nightFactor==='function'?nightFactor():0));
+    ell(px-16,py+3,4.6,2.6,'#FFAFC2',null);
+    ell(px+16,py+3,4.6,2.6,'#FFAFC2',null);
+    ctx.globalAlpha=1-(typeof nightFactor==='function'?nightFactor():0);
+    ctx.strokeStyle='#8A5420'; ctx.lineWidth=2; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(px-4.4,py+5); ctx.quadraticCurveTo(px,py+9.4,px+4.4,py+5); ctx.stroke();
+    ctx.globalAlpha=1;
     // 光芒
     ctx.strokeStyle='rgba(255,220,120,0.8)'; ctx.lineWidth=3;
     for(var r=0;r<8;r++){
@@ -24423,12 +24418,56 @@ function drawItemIcon(item,x,y,s,noBoost){
     ctx.fillStyle='#C95A46'; ctx.font='800 14px "Douyin Sans","PingFang SC",sans-serif'; ctx.textAlign='center'; ctx.fillText('饿',0,9);
     ctx.restore(); return;
   }
-  /* v859：脏盘子 / 湿衣服 专属手绘图标（物品栏 + 拿在手上通用） */
+  /* v933：碗碟图标还原——干净的白瓷碗 / 小盘子各有各的样子，脏的再另外挂污渍 */
   if(item.kind==='dish'){
+    var _dishSrc=item.cleanOf||item.name||'小盘子';
+    var _isBowl=_dishSrc.indexOf('碗')>=0;
+    var _dirty=!!item.dirty;
     ctx.save(); ctx.translate(x,y); ctx.scale(s,s);
-    ell(0,2,15,11,'#EDEDE6','#B9B4A8',2);
-    ell(0,1,9,6,'#F8F8F2',null);
-    ell(-4,2,3.5,2.2,'#B98F5E',null); ell(5,-1,2.6,1.8,'#8FA05A',null); ell(1,4,2,1.4,'#C97A5A',null);
+    if(_isBowl){
+      /* 碗底投影 + 碗足 */
+      ell(0,13,11,3.4,'rgba(96,86,64,0.16)',null);
+      ell(0,11,6,2.4,'#E6EDEF',null);
+      /* 碗身：上宽下收的陶瓷碗，左边受光 */
+      var _bg=ctx.createLinearGradient(-12,0,12,0);
+      if(_dirty){ _bg.addColorStop(0,'#EFEDE4'); _bg.addColorStop(0.5,'#DED9CB'); _bg.addColorStop(1,'#C6BFB0'); }
+      else { _bg.addColorStop(0,'#FFFFFF'); _bg.addColorStop(0.55,'#F3F7F8'); _bg.addColorStop(1,'#DDE7EB'); }
+      ctx.fillStyle=_bg;
+      ctx.beginPath();
+      ctx.moveTo(-11.5,-5); ctx.quadraticCurveTo(-10,10,-6,12.4);
+      ctx.lineTo(6,12.4); ctx.quadraticCurveTo(10,10,11.5,-5);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle='rgba(132,150,158,0.55)'; ctx.lineWidth=1.6; ctx.stroke();
+      /* 碗口 */
+      ell(0,-5,11.5,4.4,_dirty?'#F2F0E8':'#FFFFFF','rgba(132,150,158,0.55)',1.6);
+      ell(0,-4.6,8.4,2.8,_dirty?'#DCD5C4':'#F7FAFB',null);
+      /* 干净的碗：内壁一道高光 */
+      if(!_dirty){
+        ell(-1.4,-6,5.2,1.5,'rgba(255,255,255,0.85)',null);
+        ctx.strokeStyle='rgba(255,255,255,0.8)'; ctx.lineWidth=1.2;
+        ctx.beginPath(); ctx.arc(-1,1,8,Math.PI*0.62,Math.PI*0.92); ctx.stroke();
+      }
+    } else {
+      /* 小盘子：扁圆碟 + 内圈 */
+      ell(0,10,13,3.4,'rgba(96,86,64,0.16)',null);
+      var _pg=ctx.createLinearGradient(-15,0,15,0);
+      if(_dirty){ _pg.addColorStop(0,'#F0EEE4'); _pg.addColorStop(0.6,'#DED8C8'); _pg.addColorStop(1,'#C8C0AE'); }
+      else { _pg.addColorStop(0,'#FFFFFF'); _pg.addColorStop(0.6,'#F2F7F8'); _pg.addColorStop(1,'#DAE5EA'); }
+      ell(0,1,14.4,7.6,_pg,'rgba(132,150,158,0.55)',1.8);
+      ell(0,-0.2,1.8,5.4,'#F5F9FA',null);   /* 中线高光 */
+      ell(0,0.6,9.4,4.4,_dirty?'#DDD6C6':'#F8FBFC','rgba(150,168,176,0.35)',1.3);
+      ell(0,1.2,13.6,6.6,null,'rgba(255,255,255,0.6)',1.2);
+    }
+    /* 脏的：酱油渍 + 碎屑 + 一点灰色污痕 */
+    if(_dirty){
+      ell(-4,2,3.6,2.2,'rgba(150,104,60,0.75)',null);
+      ell(5,-1,2.6,1.7,'rgba(120,140,70,0.7)',null);
+      ell(1,5,2,1.3,'rgba(190,90,70,0.6)',null);
+      circ(-6,-2,0.9,'rgba(140,120,80,0.6)',null);
+      circ(7,4,0.8,'rgba(140,120,80,0.6)',null);
+      ctx.strokeStyle='rgba(120,105,80,0.35)'; ctx.lineWidth=1.4;
+      ctx.beginPath(); ctx.moveTo(-8,-3); ctx.lineTo(-5,1); ctx.stroke();
+    }
     ctx.restore(); return;
   }
   if(item.kind==='wetCloth'){
@@ -24705,12 +24744,79 @@ function drawStoreWindow(x,y,w,h,glass){
     circ(gx,gy,5,goods[gi%goods.length],null);
   }
 }
-/* 外景店铺：墙脚小盆栽 */
-function drawStorePlant(x,y,leafCol){
-  ctx.fillStyle='#C98A54'; rrect(x-9,y-14,18,14,3); ctx.fill();
-  ctx.strokeStyle='rgba(90,55,30,0.4)'; ctx.lineWidth=1.2; rrect(x-9,y-14,18,14,3); ctx.stroke();
-  ell(x-4,y-18,5,7,leafCol,null); ell(x+4,y-18,5,7,leafCol,null); circ(x,y-20,5,leafCol,null);
+/* v933：统一配色的小盆栽——陶盆有厚度和渐变，叶子分层带明暗，整体轻微摇摆 */
+function drawCutePot(cx,baseY,s,opt){
+  s=s||1; opt=opt||{};
+  var swing=Math.sin((typeof time==='number'?time:0)*1.1+(opt.ph||0))*0.05;
+  var L1=opt.leaf1||'#97DE9E', L2=opt.leaf2||'#78CB86', L3=opt.leaf3||'#58AD69';
+  ctx.save();
+  ctx.translate(cx,baseY); ctx.scale(s,s);
+  /* 落地阴影 */
+  ell(0,3,26,7,'rgba(96,74,48,0.20)',null);
+  /* 陶盆：上宽下收，左右明暗分明 */
+  var pg=ctx.createLinearGradient(-28,0,28,0);
+  pg.addColorStop(0,'#E0A57C'); pg.addColorStop(0.35,'#D18F62'); pg.addColorStop(1,'#B4734A');
+  ctx.fillStyle=pg;
+  ctx.beginPath(); ctx.moveTo(-21,-30); ctx.lineTo(21,-30); ctx.lineTo(15,0); ctx.lineTo(-15,0); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle='rgba(140,86,50,0.45)'; ctx.lineWidth=2; ctx.stroke();
+  /* 盆口厚边 + 高光 */
+  var rg=ctx.createLinearGradient(0,-38,0,-28);
+  rg.addColorStop(0,'#EDB891'); rg.addColorStop(1,'#C2814F');
+  ell(0,-32,25,7,rg,'rgba(140,86,50,0.45)',2);
+  ctx.fillStyle='rgba(255,240,215,0.55)'; rrect(-17,-36,10,3,1.5,'rgba(255,240,215,0.55)',null,0);
+  /* 盆身小爪印（统一的小标记） */
+  bearPawAt(0,-16,7,'rgba(140,86,50,0.35)',null);
+  /* 盆土 */
+  ell(0,-33,20,5,'#5A4230',null);
+  ell(0,-34,17,3.4,'#6B5140',null);
+  /* 枝干 */
+  ctx.lineCap='round';
+  ctx.strokeStyle='#4E8A55'; ctx.lineWidth=4;
+  ctx.beginPath(); ctx.moveTo(0,-34); ctx.quadraticCurveTo(swing*20,-50,swing*26,-64); ctx.stroke();
+  ctx.lineWidth=3;
+  ctx.beginPath(); ctx.moveTo(0,-40); ctx.quadraticCurveTo(-16,-52,-24,-62); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(0,-42); ctx.quadraticCurveTo(16,-54,22,-64); ctx.stroke();
+  /* 叶子：一片片带渐变和描边，朝向不同才有立体感 */
+  var LEAVES=[
+    [ -4,-86, -0.22, 14, 22, 0],
+    [ 18,-78,  0.36, 13, 20, 1],
+    [-20,-75, -0.48, 13, 19, 1],
+    [ 28,-62,  0.60, 12, 18, 0],
+    [-29,-58, -0.50, 12, 17, 0],
+    [  5,-62,  0.10, 12, 17, 1],
+    [ -9,-47, -0.14, 10, 14, 0],
+    [ 19,-43,  0.36,  9, 13, 1]
+  ];
+  for(var i=0;i<LEAVES.length;i++){
+    var lf=LEAVES[i];
+    ctx.save();
+    ctx.translate(lf[0],lf[1]); ctx.rotate(lf[2]+swing);
+    var lg=ctx.createLinearGradient(-lf[3],0,lf[3],0);
+    lg.addColorStop(0,'#9BDC9E');
+    lg.addColorStop(0.45,lf[5]?L1:L2);
+    lg.addColorStop(1,L3);
+    ell(0,0,lf[3],lf[4],lg,'rgba(58,104,66,0.45)',1.8);
+    /* 叶脉 + 高光 */
+    ctx.strokeStyle='rgba(240,255,240,0.55)'; ctx.lineWidth=1.3;
+    ctx.beginPath(); ctx.moveTo(0,-lf[4]+3); ctx.lineTo(0,lf[4]-3); ctx.stroke();
+    ctx.fillStyle='rgba(255,255,255,0.22)';
+    ell(-lf[3]*0.35,-lf[4]*0.30,lf[3]*0.34,lf[4]*0.30,'rgba(255,255,255,0.22)',null);
+    ctx.restore();
+  }
+  /* 两朵小白花，让绿植也有一点可爱的小点缀 */
+  if(opt.flower!==false){
+    [[-14,-84],[18,-80]].forEach(function(f){
+      circ(f[0],f[1],4.6,'#FFF7E8','rgba(214,170,120,0.5)',1.2);
+      circ(f[0],f[1],1.9,'#F2C46A',null,0);
+    });
+  }
+  ctx.restore();
 }
+/* v933：老接口保留，街边店铺墙脚的盆栽统一走新画法 */
+function drawStorePlant(x,y,leafCol){
+  drawCutePot(x,y,0.62,{leaf1:'#97DE9E',leaf2:'#78CB86',leaf3:'#58AD69',flower:false});
+}
+
 
 /* 头顶对话气泡 */
 function drawBubble(x,y,text,sc){
@@ -32174,11 +32280,16 @@ function drawDreamLight(t){
   var nf=nightFactor();
   /* 自动分档：连续掉帧降一档，稳定高帧再升回来，避免低端机被光影拖卡 */
   if(fpsEMA>0){
-    if(fpsEMA<38){ dqLow++; dqHigh=0; if(dqLow>24&&dqLv>0){ dqLv--; dqLow=0; } }
-    else if(fpsEMA>52){ dqHigh++; dqLow=0; if(dqHigh>150&&dqLv<2){ dqLv++; dqHigh=0; } }
+    /* v933：阈值拉开 + 计数加长，避免在 38/52 边缘来回跳档（阳光一闪一闪的元凶） */
+    if(fpsEMA<33){ dqLow++; dqHigh=0; if(dqLow>60&&dqLv>0){ dqLv--; dqLow=0; } }
+    else if(fpsEMA>56){ dqHigh++; dqLow=0; if(dqHigh>240&&dqLv<2){ dqLv++; dqHigh=0; } }
     else { dqLow=Math.max(0,dqLow-2); }
   }
   if(dqLv<=0) return;
+  /* v933：画质档位切换时不要硬闪，用一帧一帧补的软过渡，光影不会一跳一跳 */
+  if(typeof window.dqFadeK!=='number') window.dqFadeK=1;
+  window.dqFadeK+=(((dqLv>=2)?1:0.30)-window.dqFadeK)*0.045;
+  var dqFadeK=window.dqFadeK;
   var lowQ=(dqLv<2);                               /* 一档：关泛光/光柱/光斑/微尘，只留柔光与暗角 */
   var warm=1-nf*0.70;                              /* 越晚越冷 */
   var dusk=Math.max(0,1-Math.abs(nf-0.55)/0.55);   /* 黄昏/清晨的橘色高光 */
@@ -32219,12 +32330,12 @@ function drawDreamLight(t){
     dreamGlow(A.x,A.y,A.r*pulse, 255,238,196, (0.013+0.040*nf)*roomK);   /* v923：白天也留一层极淡天光，画面更通透 */
 
     /* v923：窗口辉光——窗玻璃前那层被打透的雾 */
-    if(!lowQ && warm>0.30) dreamGlow(A.x, A.y, A.r*1.18, 255,242,216, (0.026+0.026*warm)*(1-0.45*dusk)*roomK);
+    if(warm>0.30) dreamGlow(A.x, A.y, A.r*1.18, 255,242,216, (0.026+0.026*warm)*(1-0.45*dusk)*roomK*dqFadeK);   /* v933：不再随画质档硬关 */
 
     /* 2) 斜光柱：主屋/厨房/阳台有窗，落在地板上一束一束 */
-    if(!lowQ&&warm>0.35&&(indoorRoom==='main'||indoorRoom==='balcony'||indoorRoom==='kitchen')){
+    if(warm>0.35&&(indoorRoom==='main'||indoorRoom==='balcony'||indoorRoom==='kitchen')){
       var sw=Math.sin(t*0.45)*16;
-      var a0=(0.250+0.050*warm)*(1-0.32*dusk)*Math.min(1,warm*1.4)*Math.max(0.35,nf*0.58+0.35);   /* v883：白天光柱压暗 */
+      var a0=(0.250+0.050*warm)*(1-0.32*dusk)*Math.min(1,warm*1.4)*Math.max(0.35,nf*0.58+0.35)*dqFadeK;   /* v883：白天光柱压暗；v933：跟画质档软过渡，不再闪 */
       /* 光柱用正片叠底式上色（不是叠亮），墙和地板才会真的被染成暖光 */
       ctx.globalCompositeOperation='lighter';
       dreamShaft(A.x+40+sw, A.y-30, A.x-190+sw*1.6, FLOOR_Y+96, 120, 300, 255,244,220, a0);
