@@ -2359,6 +2359,7 @@ function stallPlaceFromBag(bi){
   if(fs<0){ toast('摊上 5 个格子都满啦'); sDuang(); return true; }
   stallSlots[fs]=bag.splice(bi,1)[0];
   stallSlots[fs].price=Math.ceil(stallMkt(stallSlots[fs].name,stallSlots[fs].val)*1.2);
+  if(p2Sel===bi) p2Sel=-1; else if(p2Sel>bi) p2Sel--;   /* v964：2P 上架后黄框别悬在空格上 */
   selBag=-1;
   toast('「'+stallSlots[fs].name+'」上架，定价 ¥'+stallSlots[fs].price+'（市场价 ¥'+stallMkt(stallSlots[fs].name,stallSlots[fs].val)+'，点摊位上的它可改价）');
   sClick(); saveGame(); return true;
@@ -12697,8 +12698,9 @@ function tryInteract(){
   if(nearestPoop()){ pickPoop(); return; }
   var di=fromP2?p2Sel:selBag;
   if(di>=0&&bag[di]&&(bag[di].kind==='bottle'||bag[di].kind==='waste')){
-    if(fromP2){ toast('二号兔拿着垃圾呢，走到垃圾桶旁边再扔掉吧'); return; }
-    discardSelectedWaste(); return;
+    if(fromP2 && nearPoint && nearPoint.type==='homeTrash'){ /* v964：二号兔站在厨房垃圾桶边就地扔掉，往下走扔垃圾分支 */ }
+    else if(fromP2){ toast('二号兔拿着垃圾呢，走到垃圾桶旁边再扔掉吧'); return; }
+    else { discardSelectedWaste(); return; }
   }
   var ei=fromP2?p2HeldEdible():heldEdible();
   /* 靠近灶台时优先开做饭面板，不要先把手上食物吃掉 */
@@ -12734,7 +12736,8 @@ function tryInteract(){
       if(fi<0){ openDialog(visitor.name,['来串门啦，家里有没有好吃的招待一下呀？','（背包里放一份食物就能招待邻居）']); break; }
       var fed=bag.splice(fi,1)[0];
       var gift=visitor.kind==='cat'?20:(8+Math.floor(Math.random()*8));
-      gold+=gift; mood=Math.min(100,mood+10);
+      gold+=gift;
+      if(fromP2) p2.mood=Math.min(100,p2.mood+10); else mood=Math.min(100,mood+10);   /* v964：谁招待邻居，心情给谁 */
       /* 只有用盘子/碗做的菜才回一只脏盘；面包、蔬果等生食点心不用还餐具 */
       var noPlate=!fed.dish;
       var dishBack=false;
@@ -12845,7 +12848,8 @@ function tryInteract(){
       auctionSeatInteract(); break;
     case 'arcadeMachine': {
       var ag=arcadeGoods.find(function(g){return g.id===pt.game;});
-      if(ag) playArcade(ag);
+      if(ag) playArcade(ag, fromP2);   /* v964 */
+
       break;
     }
     case 'wardrobe': WEAR_WHO=fromP2?'p2':null; openPanel('wardrobe'); panelSel=0; p1WardSel=0; p2WardSel=0; break;   /* v843：谁开衣柜就换谁的衣服 */
@@ -12897,7 +12901,7 @@ function tryInteract(){
       break;
     }
     case 'heater': {
-      if(!hasHeater){ openDialog(playerName,['墙边还空着，去商店买一台暖气装上吧～']); break; }
+      if(!hasHeater){ openDialog(fromP2?p2Name():playerName,['墙边还空着，去商店买一台暖气装上吧～']); break; }   /* v964 */
       if(!heaterOn){ heaterOn=true; heaterSet=30; }
       else if(heaterSet===30){ heaterSet=28; }
       else if(heaterSet===28){ heaterSet=32; }
@@ -12906,7 +12910,7 @@ function tryInteract(){
       break;
     }
     case 'aircon': {
-      if(!hasAC){ openDialog(playerName,['墙上还空着，去商店买一台立体空调装上吧～']); break; }
+      if(!hasAC){ openDialog(fromP2?p2Name():playerName,['墙上还空着，去商店买一台立体空调装上吧～']); break; }   /* v964 */
       if(!acOn){ acOn=true; acSet=16; }
       else if(acSet===16){ acSet=20; }
       else if(acSet===20){ acSet=24; }
@@ -13161,6 +13165,7 @@ function tryInteract(){
       toast(adminUnlimited?'衣服放进滚筒，看着它转一会儿，马上就好～':'衣服放进滚筒，洗衣机开始洗啦～'); sChime();
       break;
     case 'cutFish': {
+      if(fromP2){ openDialog(p2Name(),[p2Name()+'不太会使刀呢，切鱼还是让绵绵来吧～']); break; }   /* v964：2P 点砧板不再把绵绵拽到砧板 */
       var fi=-1;
       for(var ci=0;ci<bag.length;ci++){ if(bag[ci].fish&&!bag[ci].fishCut){ fi=ci; break; } }
       if(fi<0 && !adminUnlimited){ openDialog(playerName,['砧板上还空空的，背包里没有生鱼，先去公园湖边钓一条回来吧～']); break; }
@@ -13197,7 +13202,7 @@ function tryInteract(){
           toast('背包满啦，先腾出格子再取回碗碟');
         }
       } else {
-        openDialog(playerName,['碗碟架空空的，把背包里洗干净的碗和盘子放上来收好吧～']);
+        openDialog(fromP2?p2Name():playerName,['碗碟架空空的，把背包里洗干净的碗和盘子放上来收好吧～']);   /* v964 */
       }
       break;
     }
@@ -13223,7 +13228,7 @@ function tryInteract(){
           toast('背包满啦，先腾出格子再取回农具');
         }
       } else {
-        openDialog(playerName,['农具架空空的，把背包里的锄头或洒水壶放上来吧～']);
+        openDialog(fromP2?p2Name():playerName,['农具架空空的，把背包里的锄头或洒水壶放上来吧～']);   /* v964 */
       }
       break;
     }
@@ -13234,12 +13239,13 @@ function tryInteract(){
       break;
     }
     case 'homeTrash': {
-      var wi=-1;
+      var wi=-1, _hSel=fromP2?p2Sel:selBag;   /* v964：2P 扔垃圾按它自己选中的那格 */
       for(var wi2=0;wi2<bag.length;wi2++){ if(bag[wi2].kind==='waste'||bag[wi2].kind==='bottle'||bag[wi2].kind==='charcoal'){ wi=wi2; break; } }
-      if(selBag>=0 && bag[selBag] && (bag[selBag].kind==='waste'||bag[selBag].kind==='bottle'||bag[selBag].kind==='charcoal')) wi=selBag;
-      if(wi<0){ openDialog(playerName,['厨房垃圾桶空空的，背包里没有便便、烂食物或空瓶子可以扔哦～']); break; }
+      if(_hSel>=0 && bag[_hSel] && (bag[_hSel].kind==='waste'||bag[_hSel].kind==='bottle'||bag[_hSel].kind==='charcoal')) wi=_hSel;
+      if(wi<0){ openDialog(fromP2?p2Name():playerName,['厨房垃圾桶空空的，背包里没有便便、烂食物或空瓶子可以扔哦～']); break; }
       var discarded=bag.splice(wi,1)[0];
-      if(selBag===wi) selBag=-1; else if(selBag>wi) selBag--;
+      if(fromP2){ if(p2Sel===wi) p2Sel=-1; else if(p2Sel>wi) p2Sel--; }
+      else { if(selBag===wi) selBag=-1; else if(selBag>wi) selBag--; }
       toast('把 '+discarded.name+' 丢进厨房垃圾桶啦'); sChime(); saveGame();
       break;
     }
@@ -13316,7 +13322,7 @@ function tryInteract(){
     case 'petPet': petOnlyPet(pt.pet, fromP2?'p2':null); break;   /* v963：2P 摸宠物，宠物跑到二号兔身边 */
     case 'petFollow': togglePetFollow(pt.pet); break;
     case 'map': mapOpen=true; sClick(); break;
-    case 'farm': { var pi=nearestPlot(); if(pi>=0) farmAction(pi); break; }
+    case 'farm': { var pi=nearestPlot(fromP2); if(pi>=0) farmAction(pi, fromP2); break; }   /* v964：2P 下地 */
     case 'well': {
       if(hasCan){
         if(canAmt>=9){ toast('水壶还是满的，不用再接啦'); sClick(); }
@@ -13680,10 +13686,11 @@ function petName(p){
 function syncCanAmt(){
   for(var i=0;i<bag.length;i++){ if(bag[i].tool==='can') bag[i].amt=canAmt; }
 }
-function nearestPlot(){
+function nearestPlot(fromP2){
   var best=-1, bd=1e9;
+  var _nx=fromP2&&p2?p2.x:player.x, _ny=fromP2&&p2?p2.y:player.y;
   for(var i=0;i<plots.length;i++){ var r=plotRect(i), cx=r.x+r.w/2, cy=r.y+r.h/2;
-    var d=Math.sqrt((cx-player.x)*(cx-player.x)+(cy-player.y)*(cy-player.y));
+    var d=Math.sqrt((cx-_nx)*(cx-_nx)+(cy-_ny)*(cy-_ny));
     if(d<bd){bd=d;best=i;} }
   return best;
 }
@@ -14164,11 +14171,13 @@ function openMini(id){
   mini.hoopX=640; mini.hoopDir=1; mini.ballY=560; mini.ballState='idle'; mini.ballX=640;
   sChime();
 }
-function playArcade(row){
+var miniWho=null;   /* v964：这局小游戏是谁在玩 */
+function playArcade(row, fromP2){
   if(!phoneArcadeFreeToday()){
     if(gold<2){ toast('金币不够啦，玩一局要 2 金币'); sClick(); return; }
     gold-=2; saveGame();
   }
+  miniWho=fromP2?'p2':null;
   openMini(row.id);
 }
 
@@ -14195,10 +14204,11 @@ function closeMini(){
   if(mini.score>=100){ unlockPhoto('mini'); unlockAch('mini'); }
   var moodGain=Math.min(18, Math.floor(mini.score/4));
   var coinGain=Math.min(15, Math.floor(mini.score/10));   // 单局金币封顶，防止刷钱破坏平衡
-  mood=Math.min(100,mood+moodGain);
+  if(miniWho==='p2') p2.mood=Math.min(100,p2.mood+moodGain); else mood=Math.min(100,mood+moodGain);   /* v964：2P 玩的小游戏加它自己的心情 */
+
   if(coinGain>0) gold+=coinGain;
   if(mini.open) toast('得分 '+Math.floor(mini.score)+(coinGain>0?'，赚了 '+coinGain+' 金币':''));
-  mini.open=false; mini.id=null;
+  mini.open=false; mini.id=null; miniWho=null;
   saveGame();
 }
 function miniControl(dt){
@@ -15119,27 +15129,32 @@ function plotRect(i){
   /* v650：菜地扩成 12 格（4×3），整体仍留在水井右侧的菜地木框里 */
   return { x:660+col*102, y:456+row*56, w:92, h:50 };
 }
-function farmAction(i){
+function farmAction(i, fromP2){
   var pl=plots[i];
-  var sel=selBag>=0&&bag[selBag]?bag[selBag]:null;
+  var _fw=fromP2===true;
+  var _fIdx=_fw?p2Sel:selBag;
+  var sel=_fIdx>=0&&bag[_fIdx]?bag[_fIdx]:null;
   /* 农活必须站在菜地边上（够不着就提示走近） */
   var _pr=plotRect(i);
   var _pcx=_pr.x+_pr.w/2, _pcy=_pr.y+_pr.h/2;
-  var _pdd=Math.sqrt((_pcx-player.x)*(_pcx-player.x)+(_pcy-player.y)*(_pcy-player.y));
+  var _fpx=_fw?p2.x:player.x, _fpy=_fw?p2.y:player.y;
+  var _pdd=Math.sqrt((_pcx-_fpx)*(_pcx-_fpx)+(_pcy-_fpy)*(_pcy-_fpy));
   var FARM_REACH=98;
   if(_pdd>FARM_REACH){ toast('站到菜地边上再动手，离太远可够不着～'); return; }
   if(sel&&sel.kind==='fert'){
     /* 肥料：一格一份，永久让这格生长速度 ×1.5，土地颜色加深 */
     if(pl.fert){ toast('这块地已经施过肥啦，一格一袋就够～'); return; }
     pl.fert=true;
-    bag.splice(selBag,1); selBag=-1;
+    bag.splice(_fIdx,1);
+    if(_fw){ if(p2Sel===_fIdx) p2Sel=-1; else if(p2Sel>_fIdx) p2Sel--; } else selBag=-1;
     toast('撒下肥料，这块地永久长得快 1.5 倍～'); sChime(); saveGame();
     return;
   }
   if(sel&&sel.kind==='waste'){
     if(pl.state!==2){ toast(pl.state===1?'还没播种呢，先播下种子再施肥吧':'这块地还用不上肥料，先开垦播种吧'); return; }
     pl.growth=Math.min(1,pl.growth+0.3);
-    bag.splice(selBag,1); selBag=-1;
+    bag.splice(_fIdx,1);
+    if(_fw){ if(p2Sel===_fIdx) p2Sel=-1; else if(p2Sel>_fIdx) p2Sel--; } else selBag=-1;
     if(pl.growth>=1){ pl.state=3; }
     toast('用粪便给菜地施了肥，土地变肥啦～'); sChime(); saveGame();
     return;
@@ -15148,8 +15163,15 @@ function farmAction(i){
     var selHoe=sel&&sel.tool==='hoe';
     if(!hasHoe||!selHoe){ toast(hasHoe?'先在背包选中锄头，再对准菜地锄地':'需要先去商店买一把锄头'); return; }
     var hr=plotRect(i), hx=hr.x+hr.w/2, hy=hr.y+hr.h/2;
-    pl.state=1; pl.pileT=2.4; toolAnim={type:'hoe',t:0.7,dur:0.7,x:hx,y:hy}; toast('开垦了一块耕地'); sThud();
-    tillCount++; if(tillCount%5===0){ mood=Math.min(100,mood+5); toast('勤劳的绵绵！开满 '+tillCount+' 块地，心情 +5'); sChime(); }
+    pl.state=1; pl.pileT=2.4;
+    if(_fw) p2ToolAnim={type:'hoe',t:0.7,dur:0.7,x:hx,y:hy}; else toolAnim={type:'hoe',t:0.7,dur:0.7,x:hx,y:hy};
+    toast(_fw?'开垦了一块耕地':'开垦了一块耕地'); sThud();
+    tillCount++;
+    if(tillCount%5===0){
+      if(_fw){ p2.mood=Math.min(100,p2.mood+5); toast('二号兔开满 '+tillCount+' 块地，心情 +5'); }
+      else { mood=Math.min(100,mood+5); toast('勤劳的绵绵！开满 '+tillCount+' 块地，心情 +5'); }
+      sChime();
+    }
   } else if(pl.state===1){
     /* 种子改为背包物品：优先用手持选中的那包，否则从背包里随机取一包 */
     var seedCrops=[];
@@ -15165,7 +15187,7 @@ function farmAction(i){
     var seedItem=bag[si];
     seedItem.amt=(seedItem.amt||1)-1;
     if(seedItem.amt<=0){ bag.splice(si,1); }
-    selBag=-1;
+    if(_fw){ if(p2Sel===si) p2Sel=-1; else if(p2Sel>si) p2Sel--; } else selBag=-1;
     pl.state=2; pl.growth=0; pl.crop=crop; pl.watered=false;
     var cropName={carrot:'胡萝卜',tomato:'番茄',cabbage:'白菜',cucumber:'黄瓜',pumpkin:'南瓜',potato:'土豆'}[crop]||'蔬菜';
     toast('种下了'+cropName+'种子'); sClick();
@@ -15177,7 +15199,7 @@ function farmAction(i){
     else {
       var cr=plotRect(i), cx=cr.x+cr.w/2, cy=cr.y+cr.h/2;
       pl.growth=Math.min(1,pl.growth+0.25); canAmt--; syncCanAmt(); pl.watered=true;
-      toolAnim={type:'can',t:0.7,dur:0.7,x:cx,y:cy};
+      if(_fw) p2ToolAnim={type:'can',t:0.7,dur:0.7,x:cx,y:cy}; else toolAnim={type:'can',t:0.7,dur:0.7,x:cx,y:cy};
       toast('浇了浇水，还能浇 '+canAmt+' 次～'); sWater();
     }
   }
@@ -17468,7 +17490,7 @@ function drawCover(t){
   })();
   /* v805：封面右下角版本号角标，两边核对版本用（最后画，不被场景盖住） */
   try{ ctx.save(); ctx.textAlign='right'; ctx.font='700 34.3px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v963',W-14,H-10); ctx.restore(); }catch(e){}
+    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v964',W-14,H-10); ctx.restore(); }catch(e){}
 }
 
 function drawBigTree(t){
