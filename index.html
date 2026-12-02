@@ -2689,7 +2689,17 @@ function phoneTap(pt){
       if(h.kind==='wtab'){ phoneWechatTab=h.data.tab; sClick(); return; }
       if(h.kind==='realCode'){ rtOpenCodeInput(); return; }
       if(h.kind==='rtExit'){ rtLeave(); sClick(); return; }
-      if(h.kind==='rtMode'){ rtSetMode(h.data.m); toast(h.data.m==='lan'?'已切到局域网：填电脑 IP':'已切到樱花远程：填域名:端口'); sClick(); return; }   /* v921 */
+      if(h.kind==='rtMode'){
+        rtSetMode(h.data.m);
+        if(h.data.m==='lan'){
+          /* v940：局域网不用再打 IP 了——地址自动认（本机 127.0.0.1 或你打开游戏的那台机器） */
+          var _c=(rt.code||'8888');
+          rt.code=_c; if(typeof rtSaveCode==='function') rtSaveCode();
+          rtConnect(_c);
+          toast('已开房 · 房间号 '+_c+'（对方打开你的地址就能进来）');
+        } else { toast('已切到樱花远程：填域名:端口'); }
+        sClick(); return;
+      }   /* v921 */
       if(h.kind==='realLan'){ rtOpenLanInput(); return; }   /* v818 */
       if(h.kind==='peer'){ phoneChatPeer=h.data.name; var _pp=rtPeers()[h.data.name]; if(_pp) _pp.unread=0; rtNeedPin=true; phoneApp='realpeer'; sClick(); return; }
       if(h.kind==='peerSend'){ rtOpenPeerInput(phoneChatPeer); return; }
@@ -3030,6 +3040,21 @@ function drawPhoneHome(){
 /* ============ v772：微聊 · 真人玩家（房间码联机聊天） ============ */
 var rtNeedPin=true;
 var rt={client:null,code:'',status:'未连接',msgs:[],unread:0,peerName:'',hudT:0,hudMsg:'',cid:Math.random().toString(36).slice(2,8)};
+/* v940：分享链接「?...&room=1234」自动进房——房主把链接发给对方，对方打开就已经在房里了 */
+rt._fromLink=false;
+try{
+  var _rm=/[?&]room=([0-9]{1,6})/.exec(location.search||location.hash||'');
+  if(_rm){ rt.code=_rm[1]; rt._fromLink=true; if(typeof rtSaveCode==='function') rtSaveCode(); }
+}catch(e){}
+/* v940：从房主分享的链接进来（地址是内网 IP / localhost），直接自动连房，不用手点 */
+if(rt._fromLink){
+  try{
+    var _hnL=location.hostname||'';
+    if(/^(\d{1,3}\.){3}\d{1,3}$/.test(_hnL) || _hnL==='localhost'){
+      setTimeout(function(){ try{ rtConnect(rt.code); toast('已自动进入房间 '+rt.code); }catch(e){} }, 2600);
+    }
+  }catch(e){}
+}
 function rtLoadCode(){ try{ rt.code=localStorage.getItem('MM_RT_CODE')||''; }catch(e){} }
 function rtSaveCode(){ try{ localStorage.setItem('MM_RT_CODE',rt.code); }catch(e){} }
 function rtLoadMqtt(cb){
@@ -3212,6 +3237,11 @@ function rtConnect(code){
     try{
       /* v827：公网 MQTT 已删除——只走自建中转（局域网或 SakuraFrp 穿透），延迟低且稳定 */
       var _lan=rtGetLan();
+      /* v940：地址自动识别——本机 APK 内是 127.0.0.1；对方从「房主IP:8080」打开游戏就用同一台机器，全都不用填 */
+      if(!_lan){
+        var _auto=(location.hostname||'');
+        if(/^(localhost|127\.0\.0\.1|\d{1,3}(\.\d{1,3}){3})$/.test(_auto)) _lan=_auto+':9001';
+      }
       var urls=[];
       if(_lan){
         var _h=_lan.replace(/^wss?:\/\//,'');
@@ -17307,7 +17337,7 @@ function drawCover(t){
   })();
   /* v805：封面右下角版本号角标，两边核对版本用（最后画，不被场景盖住） */
   try{ ctx.save(); ctx.textAlign='right'; ctx.font='700 34.3px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v939',W-14,H-10); ctx.restore(); }catch(e){}
+    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v940',W-14,H-10); ctx.restore(); }catch(e){}
 }
 
 function drawBigTree(t){
