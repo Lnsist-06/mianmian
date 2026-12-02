@@ -12936,17 +12936,19 @@ function tryInteract(){
     }
     case 'lake': {
       if(actionAnim) break;
-      if(isWinter()){ openDialog(playerName,['冬天池塘结了厚厚的冰，鱼都躲在冰底下，钓不了啦～']); sClick(); break; }
-      if(fishCd>0){ openDialog(playerName,['鱼漂还没静下来，稍等一会儿再钓吧～']); sClick(); break; }
-      if(heldTool()!=='rod'){
-        if(!bag.some(function(b){return b.tool==='rod';})){ openDialog(playerName,['还没有鱼竿，去小商店买一根再来钓吧～']); }
-        else { openDialog(playerName,['先在背包里选中鱼竿拿在手上，再来钓鱼吧～']); }
+      var _lkName=fromP2?p2Name():playerName;   /* v960：2P 钓鱼让二号兔自己说话 */
+      if(isWinter()){ openDialog(_lkName,['冬天池塘结了厚厚的冰，鱼都躲在冰底下，钓不了啦～']); sClick(); break; }
+      if(fishCd>0){ openDialog(_lkName,['鱼漂还没静下来，稍等一会儿再钓吧～']); sClick(); break; }
+      if((fromP2?p2HeldTool():heldTool())!=='rod'){   /* v960：2P 看自己手上有没有鱼竿 */
+        if(!bag.some(function(b){return b.tool==='rod';})){ openDialog(_lkName,['还没有鱼竿，去小商店买一根再来钓吧～']); }
+        else { openDialog(_lkName,['先在背包里选中鱼竿拿在手上，再来钓鱼吧～']); }
         sClick(); break;
       }
-      if(bagCount()>=bagMax){ openDialog(playerName,['背包满啦，先吃掉或卖掉一些再钓鱼～']); break; }
-      player.x=300; player.y=630; player.dir=1;
+      if(bagCount()>=bagMax){ openDialog(_lkName,['背包满啦，先吃掉或卖掉一些再钓鱼～']); break; }
+      if(fromP2){ p2.x=300; p2.y=630; p2.dir=1; actionAnim={type:'fish',who:'p2',t:4.2,dur:4.2}; }   /* v960：2P 自己站到塘边下竿 */
+      else { player.x=300; player.y=630; player.dir=1; actionAnim={type:'fish',t:4.2,dur:4.2}; }
       fishCd=3.0;
-      actionAnim={type:'fish',t:4.2,dur:4.2}; sFishCast();
+      sFishCast();
       break;
     }
     case 'dance': {
@@ -17427,7 +17429,7 @@ function drawCover(t){
   })();
   /* v805：封面右下角版本号角标，两边核对版本用（最后画，不被场景盖住） */
   try{ ctx.save(); ctx.textAlign='right'; ctx.font='700 34.3px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v959',W-14,H-10); ctx.restore(); }catch(e){}
+    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v960',W-14,H-10); ctx.restore(); }catch(e){}
 }
 
 function drawBigTree(t){
@@ -31740,6 +31742,7 @@ function update(dt){
         }
       } else if(at==='fish'){
         var fr=Math.random(), caught=null;
+        var _fwho=(actionAnim&&actionAnim.who==='p2')?p2Name():playerName;   /* v960：2P 钓上来的由二号兔报喜 */
         /* v631：背包里有鱼饵就自动用一份，鱼口更好、稀有鱼概率更高 */
         var _bait=null;
         for(var _bi=0;_bi<bag.length;_bi++){ if(bag[_bi].tool==='bait'&&(bag[_bi].uses||0)>0){ _bait=bag[_bi]; break; } }
@@ -31760,12 +31763,12 @@ function update(dt){
         else if(fr<0.92) caught=_pickFish(_mid);
         else caught=_pickFish(_rare);
         if(caught){
-          if(bagCount()<bagMax){ bag.push(caught); openDialog(playerName,['钓到了'+caught.name+'！']); sFishSplash();
+          if(bagCount()<bagMax){ bag.push(caught); openDialog(_fwho,['钓到了'+caught.name+'！']); sFishSplash();
             unlockCollect('fish',caught.name); actStats.fish++; guideAction('fish'); unlockAch('angler');
             addDiary('钓到了'+caught.name);
             if(Object.keys(collected.fish).length>=5) unlockAch('angler2'); }
-          else { openDialog(playerName,['背包满了，'+caught.name+'又跳回水里啦']); sClick(); }
-        } else { openDialog(playerName,['空竿，只钓上来一片水草…']); sClick(); }
+          else { openDialog(_fwho,['背包满了，'+caught.name+'又跳回水里啦']); sClick(); }
+        } else { openDialog(_fwho,['空竿，只钓上来一片水草…']); sClick(); }
         saveGame();
       } else if(at==='arcade'){
         mood=Math.min(100,mood+18);
