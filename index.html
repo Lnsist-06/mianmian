@@ -15882,7 +15882,6 @@ function drawBunny(x,y,s,dir,walkPhase,hop,blinking,wave,actType,jumpH,p2Mode){
     footL={x:-8.5,y:-1.5}; footR={x:8.5,y:-1.5};
     ell(footL.x,footL.y,8.6,5.6,cream,stroke,1.5);
     ell(footR.x,footR.y,8.6,5.6,cream,stroke,1.5);
-    ell(footL.x,footL.y+1.2,4.6,2.4,pink,null); ell(footR.x,footR.y+1.2,4.6,2.4,pink,null);
   } else if(act==='fall'){
     /* 滑倒坐地：双腿向前摊伸，不再是站立迈步 */
     footL={x:-20,y:-2}; footR={x:20,y:-2};
@@ -17308,7 +17307,7 @@ function drawCover(t){
   })();
   /* v805：封面右下角版本号角标，两边核对版本用（最后画，不被场景盖住） */
   try{ ctx.save(); ctx.textAlign='right'; ctx.font='700 34.3px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v938',W-14,H-10); ctx.restore(); }catch(e){}
+    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v939',W-14,H-10); ctx.restore(); }catch(e){}
 }
 
 function drawBigTree(t){
@@ -20383,7 +20382,7 @@ function drawShopInterior(room,t){
   ell(152,500,55,12,'rgba(255,250,238,0.72)',null);
   ctx.fillStyle='rgba(170,130,86,0.45)'; ctx.font='700 18px "Douyin Sans","PingFang SC",sans-serif'; ctx.textAlign='center';
   ctx.fillText('欢迎',152,507); ctx.textAlign='left';
-  /* v938：柜台右边一只橘猫（改成明显是猫：橘色、虎斑、胡须，不再像瘪掉的兔子） */
+  /* v939：柜台右边一只橘猫（改成明显是猫：橘色、虎斑、胡须，不再像瘪掉的兔子） */
   (function(){
     var _cx=1128,_cy=468,_br=Math.sin((t||0)*2.2)*0.03+1;
     ell(_cx,_cy+12,38,10,'rgba(70,46,28,0.13)',null);
