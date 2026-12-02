@@ -12917,22 +12917,31 @@ function tryInteract(){
       openDialog(fromP2?p2Name():pt.name,pt.lines); sChime(); break;   /* v961：2P 散步由二号兔说话 */
 
     case 'sit':
+      if(fromP2){   /* v962：2P 坐长椅，坐的是二号兔、加的是它自己的心情 */
+        p2.x=640; p2.y=572; p2.tx=p2.x; p2.ty=p2.y; p2.moving=false;
+        p2.mood=Math.min(100,p2.mood+10);
+        actionAnim={type:'sit',who:'p2',t:1.6,dur:1.6}; sChime(); break;
+      }
       player.x=640; player.y=572;
       mood=Math.min(100,mood+10);
       actionAnim={type:'sit',t:1.6,dur:1.6}; sChime();
       break;
     case 'beg': {
       if(actionAnim) break;
-      if(isNight()){ openDialog(playerName,['深夜的公园安安静静的，一个人影都没有，明天白天再来逛逛吧～']); break; }
-      if(gold>=5){ openDialog(playerName,['口袋里还有一点点钱，不好意思再开口讨啦～']); break; }
-      var begDirty=(100-clean)/100;   // 身上越脏，越容易博取同情，给得越多
+      var _bgName=fromP2?p2Name():playerName;   /* v962：谁乞讨谁说话 */
+      if(isNight()){ openDialog(_bgName,['深夜的公园安安静静的，一个人影都没有，明天白天再来逛逛吧～']); break; }
+      if(gold>=5){ openDialog(_bgName,['口袋里还有一点点钱，不好意思再开口讨啦～']); break; }
+      var begDirty=(100-(fromP2?(p2.clean==null?100:p2.clean):clean))/100;   /* v962：2P 按自己身上脏度 */
       var bh=hourOfDay();
       var fewPeople=(bh>=7&&bh<9)||(bh>=17&&bh<19);
-      player.x=470; player.y=600;
+      if(fromP2){ p2.x=470; p2.y=600; p2.tx=p2.x; p2.ty=p2.y; p2.moving=false; }   /* v962：2P 站到乞讨点 */
+      else { player.x=470; player.y=600; }
       begDonated=0;
       begGivers=(fewPeople?1:2)+(begDirty>=0.5?1:0);
       begTick=0.8;
-      actionAnim={type:'beg',t:4.2,dur:4.2}; sChime();
+      if(fromP2){ actionAnim={type:'beg',who:'p2',t:4.2,dur:4.2}; }   /* v962 */
+      else { actionAnim={type:'beg',t:4.2,dur:4.2}; }
+      sChime();
       break;
     }
     case 'lake': {
@@ -12955,9 +12964,13 @@ function tryInteract(){
     case 'dance': {
       if(actionAnim) break;
       var dh=hourOfDay();
-      if(!(dh>=15&&dh<21)){ openDialog(playerName,['阿姨们要下午三点到晚上九点才来广场跳舞，这会儿还没人哦～']); break; }
-      player.x=700; player.y=560;
-      actionAnim={type:'dance',t:10,dur:10,beat:0}; sChime();
+      var _dnName=fromP2?p2Name():playerName;   /* v962：2P 跳舞由二号兔说话 */
+      if(!(dh>=15&&dh<21)){ openDialog(_dnName,['阿姨们要下午三点到晚上九点才来广场跳舞，这会儿还没人哦～']); break; }
+      if(fromP2){ p2.x=700; p2.y=560; p2.tx=p2.x; p2.ty=p2.y; p2.moving=false; }   /* v962：2P 自己站到广场 */
+      else { player.x=700; player.y=560; }
+      if(fromP2){ actionAnim={type:'dance',who:'p2',t:10,dur:10,beat:0}; }   /* v962 */
+      else { actionAnim={type:'dance',t:10,dur:10,beat:0}; }
+      sChime();
       break;
     }
     case 'trash': startTrashScavenge(pt); break;
@@ -13082,18 +13095,20 @@ function tryInteract(){
       }
       if(di>=0){
         var dd=bag[di], cleanName=dd.cleanOf||'小盘子';
-        player.x=880; player.y=566;
+        if(fromP2){ p2.x=880; p2.y=566; p2.tx=p2.x; p2.ty=p2.y; p2.moving=false; }   /* v962：2P 洗碗不搬 1P */
+        else { player.x=880; player.y=566; }
         tapOn=false; sinkFill=1; sinkSpill=false;
-        actionAnim={type:'washDish', t:2.2, dur:2.2, dish:{dirtyName:dd.name, cleanName:cleanName, index:di}};
+        actionAnim={type:'washDish', who:fromP2?'p2':undefined, t:2.2, dur:2.2, dish:{dirtyName:dd.name, cleanName:cleanName, index:di}};
         toast('把'+dd.name+'放进水槽搓一搓，马上就洗干净啦'); sWater();
       } else {
         /* 手上没有碗：开关水龙头放水，10 秒放满后自动溢出 */
         var cleanDish=-1;
         for(var cd2=0;cd2<bag.length;cd2++){ if(bag[cd2].kind==='dish'){ cleanDish=cd2; break; } }
         if(cleanDish>=0){
-          player.x=880; player.y=566;
+          if(fromP2){ p2.x=880; p2.y=566; p2.tx=p2.x; p2.ty=p2.y; p2.moving=false; }   /* v962 */
+          else { player.x=880; player.y=566; }
           tapOn=false; sinkFill=1; sinkSpill=false;
-          actionAnim={type:'washDish', t:1.6, dur:1.6, dish:null};
+          actionAnim={type:'washDish', who:fromP2?'p2':undefined, t:1.6, dur:1.6, dish:null};
           toast('这只碗已经干干净净啦，放进水里冲一冲就收起来'); sWater();
         } else if(tapOn){
           tapOn=false; sinkSpill=false;
@@ -13116,16 +13131,18 @@ function tryInteract(){
         toast('把洗好的湿衣服从洗衣机取出来了，去阳台晾吧'); sChime(); saveGame();
         break;
       }
-      if(!adminUnlimited && clothDirty<=2 && !clothesGoods.some(function(r){return worn[r.id]&&r.id!=='gauge';})){
-        openDialog(playerName,['衣服干干净净的，不用机洗啦～']); break;
+      var _wmWorn=fromP2?p2Worn:worn;   /* v962：2P 按洗衣机，洗的是二号兔自己的衣服 */
+      if(!adminUnlimited && clothDirty<=2 && !clothesGoods.some(function(r){return _wmWorn[r.id]&&r.id!=='gauge';})){
+        openDialog(fromP2?p2Name():playerName,['衣服干干净净的，不用机洗啦～']); break;
       }
       if(!adminUnlimited && soap<1 && detergent<1){ toast('洗衣服需要一块肥皂或一袋洗衣粉（/）'); sClick(); break; }
       if(!adminUnlimited){ if(soap>=1) soap-=1; else detergent-=1; }
-      var cycleWorn=Object.assign({},worn);
+      var cycleWorn=Object.assign({},_wmWorn);
       cycleWorn.glasses=false;   // 眼镜不进洗衣机，一直戴在身上
       cycleWorn.gauge=false;     // 气温表不是衣物，不洗、继续戴在身上
-      for(var cwk in worn){ if(cwk==='glasses'||cwk==='gauge') continue; worn[cwk]=false; }
-      player.x=844; player.y=628;   // 站到洗衣机左侧，露出滚筒动画
+      for(var cwk in _wmWorn){ if(cwk==='glasses'||cwk==='gauge') continue; _wmWorn[cwk]=false; }
+      if(fromP2){ p2.x=844; p2.y=628; p2.tx=p2.x; p2.ty=p2.y; p2.moving=false; }   /* v962：2P 站到洗衣机旁 */
+      else { player.x=844; player.y=628; }   // 站到洗衣机左侧，露出滚筒动画
       var washDur=adminUnlimited?7:(DAY_LENGTH/12/1000);   // 无限制也保留滚筒转动的完整动画，只是缩短等待
       washerCycle={t:washDur,dur:washDur,worn:cycleWorn};
       toast(adminUnlimited?'衣服放进滚筒，看着它转一会儿，马上就好～':'衣服放进滚筒，洗衣机开始洗啦～'); sChime();
@@ -17430,7 +17447,7 @@ function drawCover(t){
   })();
   /* v805：封面右下角版本号角标，两边核对版本用（最后画，不被场景盖住） */
   try{ ctx.save(); ctx.textAlign='right'; ctx.font='700 34.3px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v961',W-14,H-10); ctx.restore(); }catch(e){}
+    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v962',W-14,H-10); ctx.restore(); }catch(e){}
 }
 
 function drawBigTree(t){
@@ -31524,7 +31541,7 @@ function update(dt){
       if(washWorn){ for(var wid in washWorn){ if(washWorn[wid]&&wid!=='glasses'&&wid!=='gauge') clothDirt[wid]=Math.max(0,dirtOf(wid)-100/actionAnim.dur*dt); } }
       refreshDirty();  // 洗衣慢慢去脏（单件）
     } else if(actionAnim.type==='dance'){
-      mood=100;   // 跳广场舞心情直接回满
+      if(actionAnim.who==='p2'){ p2.mood=100; } else { mood=100; }   /* v962：2P 跳舞回的是二号兔的心情 */
       actionAnim.beat=(actionAnim.beat||0)+dt;
       if(actionAnim.beat>=0.5){            // 广场舞节拍鼓点
         actionAnim.beat=0;
@@ -31534,7 +31551,7 @@ function update(dt){
     } else if(actionAnim.type==='beg'){
       begTick-=dt;
       if(begGivers>0&&begTick<=0){
-        var df=(100-clean)/100;
+        var df=(100-((actionAnim&&actionAnim.who==='p2')?(p2.clean==null?100:p2.clean):clean))/100;   /* v962：2P 乞讨按自己脏度 */
         var rainy=weather==='rain';
         var give=rainy?1:(1+Math.floor(Math.random()*2)+(df>=0.7?2:df>=0.4?1:0));  // 雨天路人避雨，施舍变少；平时越脏加成越多
         gold+=give; begDonated+=give; begGivers--; begTick=1.1;
