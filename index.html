@@ -1602,6 +1602,7 @@ var fatigue=0;        // 困倦值 0-100，越困越累，睡觉回满
 var fatigueWarn=0;    // 困倦提示节流计时
 var affinity={};      // NPC 好感：键为店主种类 bear/dog/cat/rabbit/chick，值 0-100
 var seated=null;     // 在店内餐桌坐下 {room,x,y}，再互动站起
+var stallBy=null;    // v963：摊位是谁摆的（'p2' 时整摊画在二号兔脚下）
 function eatItemNow(){ return eatItem; }   /* v806：drawBunny 内 var 遮蔽全局 eatItem，用它安全取全局 */
 var pendingJob=null;  // 正在进行的打工任务，动作结束后结算
 var jobSession=null;  // 手动打工会话：1 分钟计件，结束后回店领薪
@@ -2322,8 +2323,16 @@ function stallMkt(name,val){
   for(var i=0;i<RESTOCK_GOODS.length;i++){ if(RESTOCK_GOODS[i].name===name) return RESTOCK_GOODS[i].mkt; }
   return Math.max(2,Math.round((val||8)*0.6));
 }
-function openStall(){
+function openStall(by){
   stallOpen=true; stallSlots=[null,null,null,null,null]; stallCusts=[]; stallDeal=null; stallPriceSlot=-1; stallTimer=4;
+  stallBy=(by==='p2')?'p2':null;   /* v963 */
+  if(stallBy==='p2'&&p2){   /* v963：2P 摆摊只把二号兔放到摊位点，不把 1P 按到地上 */
+    p2._stallOrigY=p2.y;
+    p2.y=Math.max(280,p2.y-142);
+    p2.tx=null; p2.ty=null; p2.moving=false;
+    toast('二号兔的摊位开张！点下面背包里的东西上架，点摊位上的东西改价格；手柄 B 键 / 再点互动收摊'); sChime();
+    return;
+  }
   /* v720：摆摊时固定坐在地上，稍微往上一点 */
   player._stallDy=142;
   player.y=Math.max(280,player.y-player._stallDy);
@@ -2340,6 +2349,8 @@ function closeStall(){
   for(var j=0;j<5;j++){ if(stallSlots[j]){ bag.push(stallSlots[j]); stallSlots[j]=null; } }
   stallOpen=false; stallCusts=[]; stallPriceSlot=-1;
   if(seated){ seated=null; if(player._stallDy){ player.y+=player._stallDy; player._stallDy=0; } }
+  if(stallBy==='p2'&&p2&&p2._stallOrigY!=null){ p2.y=p2._stallOrigY; p2._stallOrigY=null; }   /* v963：2P 收摊站回来 */
+  stallBy=null;
   toast('收摊啦，没卖掉的东西都收回背包了'); sClick(); saveGame();
 }
 function stallPlaceFromBag(bi){
@@ -2504,7 +2515,7 @@ function bagStallRemove(si){ stallSlots[si]=null; }
 function drawStallUI(t){
   stallUIHit=[];
   drawStallHearts();
-  var sx=player.x, sy=player.y;
+  var sx=(stallBy==='p2'&&p2)?p2.x:player.x, sy=(stallBy==='p2'&&p2)?p2.y:player.y;   /* v963：摊子跟着摆摊那只兔子走 */
   /* 摊布 */
   var mw=300, mx=sx-mw/2, my=sy+8;
   /* v766：橙色提示气泡挪到小兔头顶上方，摊位格留在原位 */
@@ -2512,7 +2523,7 @@ function drawStallUI(t){
   ctx.fillStyle='rgba(242,150,110,0.9)';
   rrect(mx,by0,mw,26,10,'rgba(242,150,110,0.9)','rgba(180,90,60,0.5)',2);
   ctx.fillStyle='#FFF6E8'; ctx.font='800 23.4px "Douyin Sans","PingFang SC",sans-serif'; ctx.textAlign='center';
-  ctx.fillText(weather==='rain'?'下雨啦～改天再出摊吧':(isNight()?'夜市摆摊中 · 成交价 +20%':'绵绵的小摊（点背包物品上架 · 点互动键收摊）'),sx,by0+18); ctx.textAlign='left';
+  ctx.fillText(weather==='rain'?'下雨啦～改天再出摊吧':(isNight()?'夜市摆摊中 · 成交价 +20%':((stallBy==='p2')?'二号兔的小摊':'绵绵的小摊')+'（点背包物品上架 · 点互动键收摊）'),sx,by0+18); ctx.textAlign='left';
   if(gpActive){ ctx.fillStyle='rgba(107,68,54,0.85)'; ctx.font='600 21.8px "Douyin Sans","PingFang SC",sans-serif'; ctx.textAlign='center'; ctx.fillText('手柄：摇杆选格 · A 上架/确认 · X 减价 · Y 加价 · B 收摊',sx,my+70); ctx.textAlign='left'; }
   /* 5 个摊位格 */
   var sw=52, gap2=8, x0=sx-(5*sw+4*gap2)/2, y0=my+32;
@@ -12872,6 +12883,7 @@ function tryInteract(){
       for(var bi2=0;bi2<bag.length;bi2++){ if(bag[bi2].tool==='broom'){ bn=bi2; break; } }
       if(bn>=0){
         if(selBag===bn) selBag=-1;
+        if(p2Sel===bn) p2Sel=-1;   /* v963：二号兔的选中格 */
         bag.splice(bn,1); broomStored=true;
         toast('扫把靠在角落收纳好了'); sChime(); saveGame();
       } else if(broomStored){
@@ -12880,7 +12892,7 @@ function tryInteract(){
         broomStored=false;
         toast('拿起了扫把，可以扫地啦'); sChime(); saveGame();
       } else {
-        openDialog(playerName,['书架和小绿植中间这块角落，就是放扫把的地方呀～']);
+        openDialog(fromP2?p2Name():playerName,['书架和小绿植中间这块角落，就是放扫把的地方呀～']);   /* v963 */
       }
       break;
     }
@@ -12904,18 +12916,19 @@ function tryInteract(){
     }
     case 'stallStart':
       /* v717：公园摆摊统一入口 */
-      if(isNight()){ openDialog(playerName,['深夜的公园一个人影都没有，白天再来摆摊吧～']); break; }
-      openStall(); break;
-    case 'park':
+      if(isNight()){ openDialog(fromP2?p2Name():playerName,['深夜的公园一个人影都没有，白天再来摆摊吧～']); break; }
+      openStall(fromP2?'p2':null); break;   /* v963 */
+    case 'park': {
       /* v715：手里/选中的是能卖的货，在公园点互动 → 摆地摊 */
-      if(scene==='outside'&&outRoom==='park'&&selBag>=0&&stallSellable(bag[selBag])){
-        if(isNight()){ openDialog(playerName,['深夜的公园一个人影都没有，白天再来摆摊吧～']); break; }
-        openStall(); break;
+      var _stSel=fromP2?p2Sel:selBag;   /* v963：2P 摆摊看二号兔选中的那格 */
+      if(scene==='outside'&&outRoom==='park'&&_stSel>=0&&stallSellable(bag[_stSel])){
+        if(isNight()){ openDialog(fromP2?p2Name():playerName,['深夜的公园一个人影都没有，白天再来摆摊吧～']); break; }
+        openStall(fromP2?'p2':null); break;
       }
       if(fromP2) p2.mood=Math.min(100,p2.mood+25); else mood=Math.min(100,mood+25);   /* v961：2P 散步加二号兔自己的心情 */
       if(!pt.lines||!pt.lines.length){ toast(pt.hint||'这里没什么特别的'); break; }   /* v843：空台词不再弹隐形对话框 */
       openDialog(fromP2?p2Name():pt.name,pt.lines); sChime(); break;   /* v961：2P 散步由二号兔说话 */
-
+    }
     case 'sit':
       if(fromP2){   /* v962：2P 坐长椅，坐的是二号兔、加的是它自己的心情 */
         p2.x=640; p2.y=572; p2.tx=p2.x; p2.ty=p2.y; p2.moving=false;
@@ -12973,7 +12986,7 @@ function tryInteract(){
       sChime();
       break;
     }
-    case 'trash': startTrashScavenge(pt); break;
+    case 'trash': startTrashScavenge(pt, fromP2); break;   /* v963 */
     case 'bush': collectBush(pt); break;
     case 'fruit': collectTree(pt); break;
     case 'bathLight': toggleBathLight(); break;
@@ -13233,18 +13246,20 @@ function tryInteract(){
     case 'toyYarn':
     case 'toyRod': {
       if(actionAnim){ toast('手上正忙着，等一下再逗它'); break; }
+      var _tw2=fromP2&&p2;   /* v963：谁逗宠物，宠物就跑向谁 */
+      var _twx=_tw2?p2.x:player.x, _twy=_tw2?p2.y:player.y, _twd=_tw2?(p2.dir||1):player.dir;
       var tp=null, tpd=1e9;
       for(var tpi=0;tpi<pets.length;tpi++){
         var tpp=pets[tpi]; if(tpp===carriedPet||tpp.sleepWith) continue;
-        var td=Math.hypot(tpp.x-player.x,tpp.y-player.y);
+        var td=Math.hypot(tpp.x-_twx,tpp.y-_twy);
         if(td<tpd){ tpd=td; tp=tpp; }
       }
-      if(!tp){ openDialog(playerName,['还没领养小家伙呢，先去宠物店带一只回来吧～']); break; }
+      if(!tp){ openDialog(fromP2?p2Name():playerName,['还没领养小家伙呢，先去宠物店带一只回来吧～']); break; }
       var toyKind=(pt.type==='toyRod')?'rod':'yarn';
-      tp.x=player.x-player.dir*22; tp.y=player.y+12;
+      tp.x=_twx-_twd*22; tp.y=_twy+12;
       tp.scene=scene; tp.room=(scene==='inside'?indoorRoom:outRoom);
       tp.petting=true;
-      actionAnim={type:'toyPlay',t:1.6,dur:1.6,pet:tp,toy:toyKind};
+      actionAnim={type:'toyPlay',who:_tw2?'p2':undefined,t:1.6,dur:1.6,pet:tp,toy:toyKind};
       sPetSound(tp.id);
       break;
     }
@@ -13276,29 +13291,29 @@ function tryInteract(){
         var keepGlasses=worn.glasses;
         Object.assign(worn,rc); worn.glasses=keepGlasses; rackClothes=null; dryT=0;
         toast('收下晾干的衣服，重新穿好啦'); sChime();
-        if(wornHasCloth(added)){ rackClothes=added; rackClothes.wet=true; dryT=0; player.x=640; player.y=560; toast('又有湿衣服挂上来一起晾干啦'); }
+        if(wornHasCloth(added)){ rackClothes=added; rackClothes.wet=true; dryT=0; if(fromP2){ p2.x=640; p2.y=560; } else { player.x=640; player.y=560; } toast('又有湿衣服挂上来一起晾干啦'); }   /* v963 */
         saveGame(); break;
       }
       /* 架上还在晾：把新湿衣并入一起晾，然后提示当前进度 */
       if(rackClothes){
         if(wornHasCloth(added)){ Object.assign(rackClothes,added); toast('又有湿衣服挂上来一起晾干啦'); sChime(); saveGame(); }
         var p=Math.floor(dryT/DRY_TIME*100);
-        openDialog(playerName,['衣服还在吹风晾晒…（'+p+'%），再等一会儿就干透啦。']); break;
+        openDialog(fromP2?p2Name():playerName,['衣服还在吹风晾晒…（'+p+'%），再等一会儿就干透啦。']); break;   /* v963 */
       }
       /* 空架：挂上新湿衣 */
       if(!wornHasCloth(added)){
-        openDialog(playerName,['晾衣架空空的，洗完或淋湿的衣服会挂上来晾干哦～']); break;
+        openDialog(fromP2?p2Name():playerName,['晾衣架空空的，洗完或淋湿的衣服会挂上来晾干哦～']); break;   /* v963 */
       }
       rackClothes=added; rackClothes.wet=true; dryT=0;
-      player.x=640; player.y=560;
+      if(fromP2){ p2.x=640; p2.y=560; } else { player.x=640; player.y=560; }   /* v963 */
       var totalN=0; for(var cn in added){ if(cn!=='wet'&&added[cn]) totalN++; }
       toast('把 '+totalN+' 件湿衣服挂上晾衣架晾干，干透后再收回来');
       sChime(); saveGame(); break;
     }
 
     case 'petInfo': petPanel=pt.pet; petSel=0; sClick(); break;
-    case 'petPlay': playWithPet(pt.pet); break;
-    case 'petPet': petOnlyPet(pt.pet); break;
+    case 'petPlay': playWithPet(pt.pet, fromP2?'p2':null); break;   /* v963 */
+    case 'petPet': petOnlyPet(pt.pet, fromP2?'p2':null); break;   /* v963：2P 摸宠物，宠物跑到二号兔身边 */
     case 'petFollow': togglePetFollow(pt.pet); break;
     case 'map': mapOpen=true; sClick(); break;
     case 'farm': { var pi=nearestPlot(); if(pi>=0) farmAction(pi); break; }
@@ -13306,6 +13321,10 @@ function tryInteract(){
       if(hasCan){
         if(canAmt>=9){ toast('水壶还是满的，不用再接啦'); sClick(); }
         else { canAmt=9; syncCanAmt(); toast('打满了清泉水，水壶接满到 9 次～'); sChime(); }
+      } else if(fromP2){   /* v963：2P 喝水只涨二号兔自己的水分和膀胱 */
+        p2.mood=Math.min(100,p2.mood+4);
+        p2.bladder=Math.min(100,p2.bladder+18);
+        toast('二号兔喝了一口清泉水，凉凉甜甜的～'); sDrink();
       } else {
         mood=Math.min(100,mood+4);
         bladder=Math.min(100,bladder+18);   // 喝了水，膀胱涨一截，想上厕所
@@ -13326,7 +13345,7 @@ function trashReadyInfo(id){
   }
   return {ready:true, st:st};
 }
-function startTrashScavenge(pt){
+function startTrashScavenge(pt, fromP2){
   if(actionAnim) return;
   var info=trashReadyInfo(pt.id);
   if(!info.ready){
@@ -13334,8 +13353,8 @@ function startTrashScavenge(pt){
     toast('垃圾桶刚被翻空，还要休息约 '+hours+' 小时'); sClick(); return;
   }
   pendingTrash=pt;
-  player.x=pt.ax-30; player.y=pt.ay+8; player.dir=1;
-  actionAnim={type:'trash',t:1.4,dur:1.4};
+  if(fromP2){ p2.x=pt.ax-30; p2.y=pt.ay+8; p2.dir=1; p2.tx=p2.x; p2.ty=p2.y; p2.moving=false; actionAnim={type:'trash',who:'p2',t:1.4,dur:1.4}; }   /* v963：2P 翻垃圾桶不搬 1P */
+  else { player.x=pt.ax-30; player.y=pt.ay+8; player.dir=1; actionAnim={type:'trash',t:1.4,dur:1.4}; }
   toast('扒拉垃圾桶里的东西……'); sClick();
 }
 function finishTrashScavenge(){
@@ -13414,13 +13433,15 @@ function collectTree(pt){
   saveGame();
 }
 
-function playWithPet(p){
+function playWithPet(p, who){
+  var _pp2=(who==='p2'&&duoOn&&p2);   /* v963：2P 陪玩加二号兔自己的心情 */
+  function _pMood(v){ if(_pp2) p2.mood=Math.min(100,p2.mood+v); else mood=Math.min(100,mood+v); }
   if(bowlFood>0 && p.mood<90){
-    bowlFood-=1; petFed=100; p.full=100; p.mood=Math.min(100,p.mood+25); mood=Math.min(100,mood+10);
+    bowlFood-=1; petFed=100; p.full=100; p.mood=Math.min(100,p.mood+25); _pMood(10);
     toast('喂了'+petName(p)+'，它开心地蹭你～');
     sChime();
   } else {
-    p.mood=Math.min(100,p.mood+18); mood=Math.min(100,mood+8);
+    p.mood=Math.min(100,p.mood+18); _pMood(8);
     toast('摸了摸'+petName(p)+'，它眯起眼睛呼噜呼噜～');
     sPetSound(p.id);
   }
@@ -17447,7 +17468,7 @@ function drawCover(t){
   })();
   /* v805：封面右下角版本号角标，两边核对版本用（最后画，不被场景盖住） */
   try{ ctx.save(); ctx.textAlign='right'; ctx.font='700 34.3px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v962',W-14,H-10); ctx.restore(); }catch(e){}
+    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v963',W-14,H-10); ctx.restore(); }catch(e){}
 }
 
 function drawBigTree(t){
