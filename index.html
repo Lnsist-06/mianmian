@@ -13186,6 +13186,7 @@ function tryInteract(){
       if(di>=0){
         var dd=bag.splice(di,1)[0];
         if(selBag===di) selBag=-1; else if(selBag>di) selBag--;
+        if(p2Sel===di) p2Sel=-1; else if(p2Sel>di) p2Sel--;   /* v965：2P 上架后黄框不再悬空 */
         rackDishes.push({name:dd.name,emoji:dd.emoji||''});
         toast('把 '+dd.name+' 收进碗碟架啦'); sChime(); saveGame();
       } else if(rackDishes.length){
@@ -13211,6 +13212,7 @@ function tryInteract(){
       if(rti>=0){
         var ritem=bag.splice(rti,1)[0];
         if(selBag===rti) selBag=-1; else if(selBag>rti) selBag--;
+        if(p2Sel===rti) p2Sel=-1; else if(p2Sel>rti) p2Sel--;   /* v965：2P 上架后黄框不再悬空 */
         if(ritem.tool==='can') ritem.amt=canAmt;
         rackTools.push(ritem);
         toast('把 '+ritem.name+' 放到农具架上啦'); sChime(); saveGame();
@@ -13233,7 +13235,7 @@ function tryInteract(){
       break;
     }
     case 'bearLamp': {
-      if(!hasBearLamp){ openDialog(playerName,['这块角落还空着，去家具城买一盏小熊落地灯吧～']); break; }
+      if(!hasBearLamp){ openDialog(fromP2?p2Name():playerName,['这块角落还空着，去家具城买一盏小熊落地灯吧～']); break; }   /* v965：2P 说话 */
       bearLampOn=!bearLampOn;
       toast(bearLampOn?'咔哒——小熊落地灯亮啦，厨房暖暖的':'咔哒——小熊落地灯关掉了'); sChime(); saveGame();
       break;
@@ -13270,7 +13272,7 @@ function tryInteract(){
       break;
     }
     case 'rack': {
-      if(!hasHanger){ openDialog(playerName,['阳台还空着呢，去商店买个衣架挂上，洗完或淋湿的衣服就能晾这里咯～']); break; }
+      if(!hasHanger){ openDialog(fromP2?p2Name():playerName,['阳台还空着呢，去商店买个衣架挂上，洗完或淋湿的衣服就能晾这里咯～']); break; }   /* v965：2P 说话 */
       /* 只收集背包 + 身上新脱下的湿衣服（不含架上原有件） */
       var added={}, addedP2={};   /* v844：addedP2=2P 的湿衣服 */
       for(var wi=bag.length-1;wi>=0;wi--){
@@ -17490,7 +17492,7 @@ function drawCover(t){
   })();
   /* v805：封面右下角版本号角标，两边核对版本用（最后画，不被场景盖住） */
   try{ ctx.save(); ctx.textAlign='right'; ctx.font='700 34.3px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v964',W-14,H-10); ctx.restore(); }catch(e){}
+    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v965',W-14,H-10); ctx.restore(); }catch(e){}
 }
 
 function drawBigTree(t){
@@ -31761,7 +31763,10 @@ function update(dt){
         sChime(); saveGame();
       } else if(at==='washDish'){
         if(animDish && bag[animDish.index] && bag[animDish.index].kind==='dish' && bag[animDish.index].dirty){
-          bag.splice(animDish.index,1);
+          var _wdi=animDish.index;
+          if(selBag===_wdi) selBag=-1; else if(selBag>_wdi) selBag--;
+          if(p2Sel===_wdi) p2Sel=-1; else if(p2Sel>_wdi) p2Sel--;   /* v965：洗完碗两个选中格一起跟进，别悬空指错东西 */
+          bag.splice(_wdi,1);
           bag.push({kind:'dish',name:animDish.cleanName,emoji:animDish.cleanName==='白瓷碗'?'':''});
           toast('把'+animDish.dirtyName+'洗干净啦，变回'+animDish.cleanName);
           if(upDish){ var _dcN=0;
@@ -31782,7 +31787,7 @@ function update(dt){
         }
         completeJobReward();
       } else if(at==='beg'){
-        mood=Math.max(0,mood-6);
+        if(animWho==='p2') p2.mood=Math.max(0,p2.mood-6); else mood=Math.max(0,mood-6);   /* v965：2P 乞讨扣二号兔自己的心情 */
         if(animWho==='p2'){ p2.x=455; p2.y=628; }   /* v843：2P 乞讨结束站回 2P */
         else { player.x=455; player.y=628; }   // 挪到路人 NPC 碰撞盒外的空地，避免结束后被卡住
         begGivers=0; begTick=0;
@@ -31790,11 +31795,11 @@ function update(dt){
         else openDialog(animWho==='p2'?p2Name():playerName,['路过的人都行色匆匆，没有人停下来理理我……']);
         sChime(); saveGame();
       } else if(at==='pet'){
-        if(animPet){ animPet.mood=Math.min(100,animPet.mood+18); mood=Math.min(100,mood+10); toast('摸了摸'+petName(animPet)+'，它眯起眼睛呼噜呼噜～你也跟着开心起来'); unlockPhoto('pet'); }
+        if(animPet){ animPet.mood=Math.min(100,animPet.mood+18); if(animWho==='p2') p2.mood=Math.min(100,p2.mood+10); else mood=Math.min(100,mood+10);   /* v965：2P 摸宠物心情加给二号兔 */ toast('摸了摸'+petName(animPet)+'，它眯起眼睛呼噜呼噜～你也跟着开心起来'); unlockPhoto('pet'); }
       } else if(at==='toyPlay'){
         if(animPet){
           var tGain=animToy==='rod'?20:12;
-          animPet.mood=Math.min(100,animPet.mood+tGain); mood=Math.min(100,mood+8);
+          animPet.mood=Math.min(100,animPet.mood+tGain); if(animWho==='p2') p2.mood=Math.min(100,p2.mood+8); else mood=Math.min(100,mood+8);   /* v965：2P 逗宠物心情加给二号兔 */
           actStats.pet++;
           var tName=animToy==='rod'?'逗猫棒':'毛线球';
           addDiary('用'+tName+'逗了'+petName(animPet));
