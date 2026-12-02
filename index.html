@@ -11278,7 +11278,7 @@ function duoUpdateP2(dt,gAx,gAy,gA,gX,gLB,gRB,gB2){
   /* 2P 头顶互动提示：站在可互动的东西旁边就冒出来（v844：扫地提示与 1P 同判定，不再额外提示） */
   if(!blocked){
     var _np0=duoPtIn();
-    p2.hint=_np0?(_np0.hint||_np0.name||'互动'):'';
+    p2.hint=_np0?(_np0.hint||_np0.name||'互动'):(p2HeldEdible()>=0?'吃东西':'');   /* v953 */
   } else p2.hint='';
   if(p2ToolAnim){ p2ToolAnim.t-=dt; if(p2ToolAnim.t<=0) p2ToolAnim=null; }   /* v844：2P 扫把动作计时 */
   /* v887：2P 躺床等待安全阀——1P 的睡觉被打断（比如闹出糗事）就自动起床，不再卡死 */
@@ -11293,7 +11293,8 @@ function duoUpdateP2(dt,gAx,gAy,gA,gX,gLB,gRB,gB2){
   var uiOpen2=!!(dialog||panel||petPanel||fridgeOpen||nightOpen||albumOpen||musicOpen||phoneOpen);   /* v844：界面开着时 A 只走界面，不再误触互动 */
   if(gA&&!wasA&&!blocked&&!stallOpen&&!uiOpen2&&dlgCool<=0){
     var np=duoPtIn();
-    if(np){
+    var _p2eat=(p2HeldEdible()>=0);   /* v953：手上有吃的站在空地也能按 A 吃 */
+    if(np||_p2eat){
       var sx=player.x, sy=player.y, sd=player.dir, sm=player.moving, sn=nearPoint;
       player.x=p2.x; player.y=p2.y; player.dir=p2.dir; player.moving=false; nearPoint=np;
       p2._actFrame=true; TRY_WHO='p2';
@@ -17397,7 +17398,7 @@ function drawCover(t){
   })();
   /* v805：封面右下角版本号角标，两边核对版本用（最后画，不被场景盖住） */
   try{ ctx.save(); ctx.textAlign='right'; ctx.font='700 34.3px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v952',W-14,H-10); ctx.restore(); }catch(e){}
+    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v953',W-14,H-10); ctx.restore(); }catch(e){}
 }
 
 function drawBigTree(t){
