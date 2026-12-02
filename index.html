@@ -17392,7 +17392,7 @@ function drawCover(t){
   })();
   /* v805：封面右下角版本号角标，两边核对版本用（最后画，不被场景盖住） */
   try{ ctx.save(); ctx.textAlign='right'; ctx.font='700 34.3px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v949',W-14,H-10); ctx.restore(); }catch(e){}
+    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v950',W-14,H-10); ctx.restore(); }catch(e){}
 }
 
 function drawBigTree(t){
@@ -33430,7 +33430,7 @@ var COOP_NS='mianmian-coop-7b3a91d4';
 var COOP_ROOT='https://mantledb.sh/v2/'+COOP_NS+'/r/';
 var COOP_MAX=4, COOP_TTL=20000;
 var coop={room:false,code:'',slot:-1,cid:(typeof devIdGet==='function'?devIdGet():'0000'),host:false,
-  slots:[null,null,null,null],remotes:{},chat:[],status:'未连接',lastOk:0,busy:false};
+  slots:[null,null,null,null],remotes:{},chat:[],mine:[],status:'未连接',lastOk:0,busy:false};
 function coopUrl(code,path){ return COOP_ROOT+code+(path||''); }
 function coopName(){ var n=playerName||'绵绵'; return n==='绵绵'?('绵绵·'+coop.cid.slice(-2)):n; }
 function coopPost(path,obj,cb){
@@ -33490,6 +33490,16 @@ function coopMerge(arr){
   }
   coop.remotes=rm;
   msgs.sort(function(a,b){ return a.t-b.t; });
+  /* v950：自己刚说的话不能因为这一轮没读到自己的槽就被清掉 */
+  if(coop.mine&&coop.mine.length){
+    var have={};
+    for(j=0;j<msgs.length;j++){ have[msgs[j].t+'|'+msgs[j].f+'|'+msgs[j].txt]=1; }
+    for(j=0;j<coop.mine.length;j++){
+      var m0=coop.mine[j];
+      if(Date.now()-m0.t<120000&&!have[m0.t+'|'+m0.f+'|'+m0.txt]) msgs.push(m0);
+    }
+    msgs.sort(function(a,b){ return a.t-b.t; });
+  }
   var prev=coop.chat.length?coop.chat[coop.chat.length-1].t:0;
   coop.chat=msgs.slice(-24);
   if(state==='game'&&coop.chat.length&&coop.chat[coop.chat.length-1].t>prev){
@@ -33529,7 +33539,7 @@ function coopCreate(){
         .then(function(r){
           if(!r.ok){ toast('创建房间失败，检查一下网络'); return; }
           coop.room=true; coop.code=code; coop.slot=0; coop.host=true;
-          coop.chat=[]; coop.remotes={}; coop.slots=[null,null,null,null];
+          coop.chat=[]; coop.mine=[]; coop.remotes={}; coop.slots=[null,null,null,null];
           coop.status='已创建 · 等待玩家';
           coopWrite(); coopTick();
           toast('房间 '+code+' 创建好啦，把房间码发给好友'); sChime();
@@ -33562,7 +33572,7 @@ function coopJoin(code){
         }
         if(slot<0){ toast('房间满啦，一个房间最多 4 人'); return; }
         coop.room=true; coop.code=code; coop.slot=slot; coop.host=false;
-        coop.chat=[]; coop.remotes={}; coop.slots=arr;
+        coop.chat=[]; coop.mine=[]; coop.remotes={}; coop.slots=arr;
         coop.status='已加入 · 房间 '+code;
         coopWrite(); coopTick();
         toast('进入房间 '+code+'，你是第 '+(slot+1)+' 位'); sChime();
@@ -33575,12 +33585,14 @@ function coopLeave(){
     fetch(coopUrl(coop.code,'/s'+coop.slot),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cid:'',t:0,st:null,chat:[]}),cache:'no-store'}).catch(function(){});
   }catch(e){}
   coop.room=false; coop.code=''; coop.slot=-1; coop.host=false;
-  coop.chat=[]; coop.remotes={}; coop.slots=[null,null,null,null]; coop.status='未连接';
+  coop.chat=[]; coop.mine=[]; coop.remotes={}; coop.slots=[null,null,null,null]; coop.status='未连接';
   toast('已退出房间'); sClick();
 }
 function coopSay(text){
   text=(text||'').trim().slice(0,60); if(!text||!coop.room) return;
   coop.chat.push({f:coopName(),txt:text,t:Date.now()});
+  coop.mine.push({f:coopName(),txt:text,t:Date.now()});
+  if(coop.mine.length>12) coop.mine.shift();
   if(coop.chat.length>24) coop.chat.shift();
   coopWrite();
 }
