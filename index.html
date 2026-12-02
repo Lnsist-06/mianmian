@@ -11152,7 +11152,7 @@ function duoPtIn(){
   for(var i=0;i<list.length;i++){
     var p=list[i];
     if(p.room){ if(scene==='inside'&&p.room!==indoorRoom) continue; if(scene==='outside'&&p.room!==outRoom) continue; }
-    if(scene==='outside'&&p.type==='arcade'&&p.page!=null&&p.page!==shopPage) continue;
+    if(scene==='outside'&&p.page!=null&&p.page!==shopPage) continue;   /* v954：2P 也按分页过滤，其它店铺进得去 */
     if(p.type==='deliveryPickup'&&!deliveryAtDoor) continue;   /* v843：没外卖时不提示取外卖 */
     if(p.type==='sweep') continue;   /* v844：2P 扫地点单独跟随 2P 位置，和 1P 同判定 */
     var d=Math.hypot((p.ax!=null?p.ax:p.x)-p2.x,(p.ay!=null?p.ay:p.y)-p2.y);
@@ -11237,7 +11237,7 @@ function duoUpdateP2(dt,gAx,gAy,gA,gX,gLB,gRB,gB2){
   var bd=P_BOUND[scene]||{x:40,y:120,x2:1240,y2:700}, sp=p2.speed;
   if(p2.veh) sp*=1.9;   /* v843：2P 骑车载具移速加快 */
   /* 和 1P 同款状态减速：下雨/穿太少受冻/感冒/发烧/中暑/犯困 */
-  if(weather==='rain'&&scene==='outside'&&!sheltered()) sp*=0.72;
+  if(weather==='rain'&&scene==='outside'&&!p2Sheltered()) sp*=0.72;   /* v954：2P 打伞就不减速 */
   if(warmthSum()<=0&&scene==='outside') sp*=0.55;   /* 穿太少冻得慢走（对应 1P 的 coldSlow） */
   if(cold) sp*=0.5;
   if(fever) sp*=0.35;
@@ -11287,7 +11287,8 @@ function duoUpdateP2(dt,gAx,gAy,gA,gX,gLB,gRB,gB2){
   var wasLB2=!!p2Prev[4], wasRB2=!!p2Prev[5];
   if(gLB&&!wasLB2) p2CycleBag(-1);
   if(gRB&&!wasRB2) p2CycleBag(1);
-  if(gB2&&!p2Prev[1]&&p2Sel>=0){ p2Sel=-1; sClick(); toast('二号兔空手啦'); }   /* v843：B/J 空手 */
+  if(gB2&&!p2Prev[1]&&dialog){ dialog=null; dlgCool=0.6; sClick(); }   /* v954：2P 的 B 也能收起对话 */
+  else if(gB2&&!p2Prev[1]&&p2Sel>=0){ p2Sel=-1; sClick(); toast('二号兔空手啦'); }   /* v843：B/J 空手 */
   /* 互动（手柄 A） */
   var wasA=!!p2Prev[0];
   var uiOpen2=!!(dialog||panel||petPanel||fridgeOpen||nightOpen||albumOpen||musicOpen||phoneOpen);   /* v844：界面开着时 A 只走界面，不再误触互动 */
@@ -13384,12 +13385,14 @@ function playWithPet(p){
   actStats.pet++;
   addDiary('陪'+petName(p)+'玩了一会儿');
 }
-function petOnlyPet(p){
+function petOnlyPet(p,who){
   if(actionAnim){ toast('手上正忙着，等一下再摸它'); return; }
-  p.x=player.x-player.dir*20; p.y=player.y+10;
+  var _q2=(who==='p2'&&duoOn&&p2);   /* v954：2P 摸宠物，宠物跑到 2P 身边 */
+  var _qx=_q2?p2.x:player.x, _qy=_q2?p2.y:player.y, _qd=_q2?(p2.dir||1):player.dir;
+  p.x=_qx-_qd*20; p.y=_qy+10;
   p.scene=scene; p.room=(scene==='inside'?indoorRoom:outRoom);
   p.petting=true;
-  actionAnim={type:'pet',t:1.2,dur:1.2,pet:p};
+  actionAnim={type:'pet',t:1.2,dur:1.2,pet:p,who:_q2?'p2':null};
   petPanel=null;
   sPetSound(p.id);
 }
@@ -13410,6 +13413,8 @@ function togglePetFollow(p){
 function heldTool(){ if(selBag>=0&&bag[selBag]&&bag[selBag].tool) return bag[selBag].tool; return null; }
 function heldUmbrella(){ if(selBag>=0&&bag[selBag]&&(bag[selBag].tool==='umbrella'||bag[selBag].tool==='bearUmbrella')) return bag[selBag]; return null; }
 function sheltered(){ return !!heldUmbrella()||!!worn.umbrellaHat||!!worn.bearUmbrellaHat; }
+function p2HeldUmbrella(){ if(p2Sel>=0&&p2Sel<bag.length&&bag[p2Sel]&&(bag[p2Sel].tool==='umbrella'||bag[p2Sel].tool==='bearUmbrella')) return bag[p2Sel]; return null; }   /* v954：2P 自己的伞 */
+function p2Sheltered(){ return !!p2HeldUmbrella()||!!(p2Worn&&(p2Worn.umbrellaHat||p2Worn.bearUmbrellaHat)); }
 function wearingCloth(){ return !!(worn.coat||worn.cocoa||worn.tee||worn.bearTee||worn.bearHoodie||worn.navy||worn.berry||worn.cream||worn.lavender||worn.lime||worn.strawberry||worn.peach||worn.sky||worn.olive||worn.shorts||worn.pajBlue||worn.pajPink||worn.pajBear||worn.hat||worn.bearHat||worn.bearUmbrellaHat||worn.scarf||worn.shoes); }
 function wearingBodyCloth(){ return !!(worn.pajBlue||worn.pajPink||worn.pajBear||worn.tee||worn.bearTee||worn.bearHoodie||worn.navy||worn.berry||worn.cream||worn.lavender||worn.lime||worn.strawberry||worn.peach||worn.sky||worn.coat||worn.olive||worn.cocoa||worn.shorts); }
 /* 只统计身上“衣服”的脏度；帽子鞋子等配饰脏了不把脏往皮肤上渗 */
@@ -13708,8 +13713,8 @@ function handlePetPanelClick(p){
     togglePetFollow(petPanel);
     petPanel=null; sClick(); return;
   }
-  if(hit(petUI.carry,p)){ toggleCarryPet(petPanel,'p1'); return; }
-  if(hit(petUI.pet,p)){ petOnlyPet(petPanel); return; }
+  if(hit(petUI.carry,p)){ toggleCarryPet(petPanel, TRY_WHO==='p2'?'p2':'p1'); return; }   /* v954：2P 抱宠物归 2P */
+  if(hit(petUI.pet,p)){ petOnlyPet(petPanel, TRY_WHO==='p2'?'p2':'p1'); return; }
 }
 function openPanel(k){ panel=k; panelPage=0; panelScroll=0; panelSel=0; confirmRow=null; previewWorn=null; normalizeWornSlots(); sPage(); sClick(); }
 function openMusicMenu(){ musicOpen=true; musicSel=audioIdx; sClick(); }
@@ -16267,11 +16272,12 @@ function drawBunny(x,y,s,dir,walkPhase,hop,blinking,wave,actType,jumpH,p2Mode){
 
   /* 衣服脏污：穿衣服时脏的是衣服，兔毛保持干净；按每件衣服的脏度单独出污渍 */
   var _dirtTopIds=['pajBlue','pajPink','pajBear','tee','bearTee','bearHoodie','navy','berry','cream','lavender','lime','strawberry','peach','sky','coat','olive','cocoa'];
+  var _dqDirt=p2Mode?function(id){ return Math.max(0,Math.min(100,100-((typeof p2!=='undefined'&&p2&&p2.clean!=null)?p2.clean:100))); }:dirtOf;   /* v954：2P 衣服脏度跟自己的清洁度走 */
   var _topD=0, _lowD=0;
-  for(var _ti=0;_ti<_dirtTopIds.length;_ti++){ var _tid=_dirtTopIds[_ti]; if(W[_tid]&&dirtOf(_tid)>_topD) _topD=dirtOf(_tid); }
-  if(W.pajBlue) _lowD=Math.max(_lowD,dirtOf('pajBlue'));
-  if(W.pajPink) _lowD=Math.max(_lowD,dirtOf('pajPink'));
-  if(W.pajBear) _lowD=Math.max(_lowD,dirtOf('pajBear'));
+  for(var _ti=0;_ti<_dirtTopIds.length;_ti++){ var _tid=_dirtTopIds[_ti]; if(W[_tid]&&_dqDirt(_tid)>_topD) _topD=_dqDirt(_tid); }
+  if(W.pajBlue) _lowD=Math.max(_lowD,_dqDirt('pajBlue'));
+  if(W.pajPink) _lowD=Math.max(_lowD,_dqDirt('pajPink'));
+  if(W.pajBear) _lowD=Math.max(_lowD,_dqDirt('pajBear'));
   if(_topD>6){
     var _tcd=Math.min(1,_topD/100), _ta=0.12+0.26*_tcd;
     /* 大块泥痕铺在衣身不同位置，再用小泥点补边，不再是一排圆点 */
@@ -16614,8 +16620,9 @@ function drawBunny(x,y,s,dir,walkPhase,hop,blinking,wave,actType,jumpH,p2Mode){
   }
 
   /* 头脸/耳朵脏污：画在头之后、帽子之前，帽子会盖住，不会盖到衣服上 */
-  if(clean<80){
-    var _hdDd=Math.max(0,(100-clean)/100);
+  var _effClean=p2Mode?((typeof p2!=='undefined'&&p2&&p2.clean!=null)?p2.clean:100):clean;   /* v954：2P 用自己的清洁度 */
+  if(_effClean<80){
+    var _hdDd=Math.max(0,(100-_effClean)/100);
     var _hdN=Math.max(0,Math.round(dirtySpots.length*_hdDd*0.34));
     var _hdA=0.155+_hdDd*0.38;
     ctx.save();
@@ -16702,12 +16709,12 @@ function drawBunny(x,y,s,dir,walkPhase,hop,blinking,wave,actType,jumpH,p2Mode){
     if(previewHeld==='bearUmbrella'){ drawBearUmbrella(22,-56,1.05); }
     else if(previewHeld==='umbrella'){ drawUmbrella(22,-56,1.05,'#2E5E9E'); }
   } else {
-    var huDraw=heldUmbrella();
+    var huDraw=p2Mode?p2HeldUmbrella():heldUmbrella();   /* v954：2P 拿伞也要显示 */
     if(huDraw){ if(huDraw.tool==='bearUmbrella'){ drawBearUmbrella(22,-56,1.05); } else { drawUmbrella(22,-56,1.05,'#2E5E9E'); } }
   }
 
   /* 没遮雨时，肩头挂几颗小水珠（不再画竖直线条，避免贴在头上很假） */
-  if(weather==='rain'&&scene==='outside'&&!sheltered()){
+  if(weather==='rain'&&scene==='outside'&&!(p2Mode?p2Sheltered():sheltered())){
     circ(-10,-86,2,'rgba(200,225,245,0.85)',null);
     circ(12,-80,1.8,'rgba(200,225,245,0.85)',null);
   }
@@ -16740,7 +16747,7 @@ function drawBunny(x,y,s,dir,walkPhase,hop,blinking,wave,actType,jumpH,p2Mode){
   var petting=act==='pet';
   var full=typeof hunger!=='undefined'&&hunger>85;
     var urgent=p2Mode?((p2.bladder||0)>80):(previewHeldOn?(previewBladder>80):(typeof bladder!=='undefined'&&bladder>80));   /* v807/v843：2P 用自己的膀胱 */
-  var wetSad=weather==='rain'&&scene==='outside'&&!sheltered();
+  var wetSad=weather==='rain'&&scene==='outside'&&!(p2Mode?p2Sheltered():sheltered());
   var veryTired=previewMood?!!previewMood.tired:(typeof fatigue!=='undefined'&&fatigue>=85);
   if(_eat && _eatAge>0.18 && !eatItem.hold){
     /* 吃东西：眼睛微微眯起来，像在认真嚼 */
@@ -17398,7 +17405,7 @@ function drawCover(t){
   })();
   /* v805：封面右下角版本号角标，两边核对版本用（最后画，不被场景盖住） */
   try{ ctx.save(); ctx.textAlign='right'; ctx.font='700 34.3px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v953',W-14,H-10); ctx.restore(); }catch(e){}
+    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v954',W-14,H-10); ctx.restore(); }catch(e){}
 }
 
 function drawBigTree(t){
@@ -20290,7 +20297,7 @@ function drawWashHands(bx,rimY){
 /* 泡澡：整只兔子躺进浴缸 —— 脑袋枕在缸沿上微微歪着，
    两只长耳朵竖着挺直，睁着黑圆豆眼、W 嘴吐小舌头，
    一只小脚翘在缸边，身子泡在水里全被泡泡盖住，水面冒着水汽、泡泡不停往上飘。 */
-function drawBathSoak(t){
+function drawBathSoak(t,p2Mode){
   var bx=200, wY=509;
   ctx.save(); ctx.translate(0,-50);   /* v688：泡澡兔子随浴缸一起上移 50px */ ctx.translate(bx,wY); ctx.scale(1.2,1.2); ctx.translate(-bx,-wY);
   var breath=Math.sin(t*2.1)*1.1;
@@ -20323,7 +20330,7 @@ function drawBathSoak(t){
   ctx.save();
   ctx.beginPath(); ctx.rect(headX-62, headY-66, 124, 84); ctx.clip();
   ctx.translate(headX, headY); ctx.rotate(-0.14);
-  drawBunny(0, 72, 1.0, 1, 0, 0, false, false, 'bath', 0);
+  drawBunny(0, 72, 1.0, 1, 0, 0, false, false, 'bath', 0, !!p2Mode);   /* v954：2P 泡澡用 2P 的衣服/发型 */
   ctx.restore();
   /* 头顶上一小撮泡泡（画在脑袋之后，挡一点点脸也不碍） */
   ctx.save();
@@ -31303,7 +31310,7 @@ function update(dt){
         if(gAxisUp&&pItems.length){ petSel=(petSel+pItems.length-1)%pItems.length; sClick(); }
         if(gAxisDown&&pItems.length){ petSel=(petSel+1)%pItems.length; sClick(); }
         if(gA&&!wasA&&pItems.length){ if(duoOn){ TRY_WHO='p2'; } handlePetPanelClick(rectCenter(pItems[petSel])); TRY_WHO=null; }   /* v844：同屏手柄操作宠物面板=2P */
-        if(gX&&!wasX) petOnlyPet(petPanel);
+        if(gX&&!wasX) petOnlyPet(petPanel, duoOn?'p2':'p1');
         if(gY&&!wasY) toggleCarryPet(petPanel, duoOn?'p2':'p1');   /* v844 */
       } else if(musicOpen){
         var _mt=musicTracks().length;
@@ -31483,7 +31490,8 @@ function update(dt){
     }
     if(actionAnim.type==='sleep'){ if(!duoOn||(sleepDuo.p1&&sleepDuo.p2)) sleepFade=Math.min(1,sleepFade+dt*0.85); else sleepFade=Math.max(0,sleepFade-dt*0.85); }   /* v845：双人等待时另一只没上床就不拉黑屏，保持画面可见 */
     if(actionAnim.type==='bath'){
-      clean=Math.min(100,clean+100/actionAnim.dur*dt);   // 洗澡只清身上脏度，衣服脏度保留（需用盆/洗衣机手洗机洗）
+      if(actionAnim.who==='p2'){ if(p2){ p2.clean=Math.min(100,Math.max(0,(p2.clean==null?100:p2.clean)+100/actionAnim.dur*dt)); } }   /* v954：2P 洗澡只清 2P */
+      else { clean=Math.min(100,clean+100/actionAnim.dur*dt); }   // 洗澡只清自己身上脏度，衣服脏度保留
     } else if(actionAnim.type==='wash'){
       if(washWorn){ for(var wid in washWorn){ if(washWorn[wid]&&wid!=='glasses'&&wid!=='gauge') clothDirt[wid]=Math.max(0,dirtOf(wid)-100/actionAnim.dur*dt); } }
       refreshDirty();  // 洗衣慢慢去脏（单件）
@@ -32957,9 +32965,11 @@ function render(t,dt){
     /* v158：手洗整段动画（兔子+前景盆）整体上移一点，不再贴着画面底边 */
     var washLift=(actionAnim&&actionAnim.type==='wash')?WASH_LIFT:0;
     if(bunnyAct==='bath'){
-      /* 泡澡：整只兔子躺进浴缸，由 drawBathSoak 专门绘制（脱掉衣服，只露脑袋和小脚） */
-      if(p2Acting){ drawBunny(pl.x,pl.y-rideAlign.lift+sleepDrop,1.2,pl.dir,0,0,false,false,null,0); }   /* v844：2P 泡澡时 1P 别消失 */
-      drawBathSoak(t);
+      /* v954：谁泡澡谁进浴缸，另一个站在旁边——两只兔子都要在 */
+      var _bathP2=!!(actionAnim&&actionAnim.who==='p2');
+      drawBathSoak(t,_bathP2);
+      if(_bathP2){ drawBunny(pl.x,pl.y-rideAlign.lift+sleepDrop,1.2,pl.dir,0,0,false,false,null,0); }   /* 2P 泡澡 1P 站立 */
+      if(duoOn&&p2&&!cameraMode&&state==='game'&&!_bathP2){ drawBunny(p2.x,p2.y-(p2.hopH||0),1.2,p2.dir,p2.walkPhase,p2.hopH>0?1:0,false,false,null,0,true); if(p2.hint) drawBubble(p2.x,p2.y-156,p2.hint,1.5); }   /* 1P 泡澡 2P 站立 */
     } else {
       var forkHide=!!(jobBusy()&&jobSession&&jobSession.forkMode);
       var carHide=carRide;  // 小汽车里的兔子由 car 内部绘制，外面不再叠一只站姿兔
@@ -32977,7 +32987,7 @@ function render(t,dt){
       }
       /* v846：联机聊天头顶气泡已删除 */
       /* v819：2P 兔子（蓝色小名牌） */
-      if(duoOn&&p2&&!p2Acting&&!cameraMode&&!fallen&&state==='game'){
+      if(duoOn&&p2&&!p2Acting&&!cameraMode&&state==='game'){   /* v954：1P 摔倒/踩到便便时 2P 也要画出来 */
         var _p2y=p2.y-(p2.hopH||0);
         if(p2.veh==='car'){ drawCarGraphic(p2.x,p2.y,p2.dir||1,t,p2.moving,true,1.365); }   /* v844：2P 开汽车——兔子画进车里 */
         else {
