@@ -3100,7 +3100,7 @@ function rtWsClient(url){
         try{ if(typeof toast==='function') toast('联机线路假死了，自动换线重连中…'); }catch(e){}
         try{ ws.close(); }catch(e){} return;
       }
-      try{ ws.send(JSON.stringify({t:'mianmian-rt-'+(rt&&rt.code||'0'),m:JSON.stringify({c:rt&&rt.cid,kind:'hello',n:(typeof playerName!=='undefined'&&playerName)||'绵绵'})})); }catch(e){}
+      try{ ws.send(JSON.stringify({t:'mianmian-rt-'+(rt&&rt.code||'0'),m:JSON.stringify({c:rt&&rt.cid,kind:'hello',n:(typeof playerName!=='undefined'&&playerName)||'绵绵',lang:(typeof LANG!=='undefined'?LANG:'zh')})})); }catch(e){}
     },10000);
     c._fire('connect');
   };
@@ -3221,7 +3221,7 @@ function rtPeerNames(){
   out.sort(function(a,b){ return (ps[b].lastT||0)-(ps[a].lastT||0); });
   return out;
 }
-function rtConnect(code){
+function rtConnect(code){ rt._langAdopted=false;   /* v943：每次进房重新认一次语言 */
   code=(code||'').replace(/\D/g,'').slice(0,6);
   if(!code){ rt.status='还没填房间码'; return; }
   rt.code=code; rtSaveCode();
@@ -3297,9 +3297,15 @@ function rtConnect(code){
         if(m.kind==='hello'){
           var isNew=!rtPeers()[name];
           var _p=rtAddPeer(name);
+          /* v943：自动认对面语言——老住户说什么语言，新进房的就切过去；语言库里没有就保持原样 */
+          try{ if(isNew&&m.lang&&!rt._langAdopted&&typeof LANG!=='undefined'){
+            var _okLang=(m.lang==='zh'||m.lang==='en'||m.lang==='jp');
+            if(_okLang&&LANG!==m.lang){ rt._langAdopted=true; setLang(m.lang); }
+            else if(!_okLang){ rt._langAdopted=true; toast('对方的语言不在语言库里，保持你现在的语言'); }
+          } }catch(e){}
           _p.lastT=Date.now();   /* v817：每次 hello 都刷新心跳，用于在线状态显示 */
           /* 新人打招呼时回一声，避免先进来的人错过后面的 hello */
-          if(isNew){ try{ rt.client.publish('mianmian-rt-'+rt.code,JSON.stringify({c:rt.cid,kind:'hello',n:playerName||'绵绵'})); }catch(e){} }
+          if(isNew){ try{ rt.client.publish('mianmian-rt-'+rt.code,JSON.stringify({c:rt.cid,kind:'hello',n:playerName||'绵绵',lang:(typeof LANG!=='undefined'?LANG:'zh')})); }catch(e){} }
           if(!_p.hi){ _p.hi=true;   /* v790：进房提示只弹一次，防止重复刷屏 */
             rt.msgs.push({from:'sys',t:name+' 进入了房间'});
             if(rt.msgs.length>60) rt.msgs.splice(0,rt.msgs.length-60);
@@ -3330,7 +3336,7 @@ function rtConnect(code){
           rt.status='已连接 · 房间 '+rt.code+' · '+rt.lineName;
           rtSubAll(c);
           rt.msgs.push({from:'sys',t:'已进入房间 '+rt.code+'，好友列表会显示进来的人'});
-          try{ c.publish('mianmian-rt-'+rt.code,JSON.stringify({c:rt.cid,kind:'hello',n:playerName||'绵绵'})); }catch(e){}
+          try{ c.publish('mianmian-rt-'+rt.code,JSON.stringify({c:rt.cid,kind:'hello',n:playerName||'绵绵',lang:(typeof LANG!=='undefined'?LANG:'zh')})); }catch(e){}
           /* v783：房间切好后把攒下的私聊发出去 */
           if(rt.pendingSend){ var _ps=rt.pendingSend; rt.pendingSend=null; setTimeout(function(){ rtSendPeer(_ps.name,_ps.text); },700); }
           if(rt.pendingVisit){ var _pv=rt.pendingVisit; rt.pendingVisit=null; setTimeout(function(){ rtVisitInvite(_pv); },700); }
@@ -3682,7 +3688,7 @@ function rtHelloTick(dt){
   rtHelloT+=dt;
   if(rtHelloT<12) return;
   rtHelloT=0;
-  try{ rt.client.publish('mianmian-rt-'+rt.code,JSON.stringify({c:rt.cid,kind:'hello',n:playerName||'绵绵'})); }catch(e){}
+  try{ rt.client.publish('mianmian-rt-'+rt.code,JSON.stringify({c:rt.cid,kind:'hello',n:playerName||'绵绵',lang:(typeof LANG!=='undefined'?LANG:'zh')})); }catch(e){}
 }
 /* ===== v794：联机看到对方房间的家具装饰 ===== */
 var rtHostFlags=null, rtSavedFlags=null;
@@ -17340,7 +17346,7 @@ function drawCover(t){
   })();
   /* v805：封面右下角版本号角标，两边核对版本用（最后画，不被场景盖住） */
   try{ ctx.save(); ctx.textAlign='right'; ctx.font='700 34.3px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v942',W-14,H-10); ctx.restore(); }catch(e){}
+    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v943',W-14,H-10); ctx.restore(); }catch(e){}
 }
 
 function drawBigTree(t){
