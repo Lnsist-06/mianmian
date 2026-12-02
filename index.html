@@ -1541,7 +1541,7 @@ var worn={hat:false, scarf:false, coat:false, glasses:false, shoes:false, pajBlu
 var ownedCloth={};   // 已购买过的服饰（衣柜可穿脱）
 var previewWorn=null;
 var previewHeld=null, previewHeldOn=false;
-var previewHeldItem='', previewBagVal=0, previewAct=null, previewEatGlyph='';
+var previewHeldItem='', previewHeldName='', previewBagVal=0, previewAct=null, previewEatGlyph='';   /* v935：previewHeldName 存物品名，新加的东西对面也能画出来 */
 var previewBladder=0;   /* v803：联机同步手持食物/背包/动作 */
 var previewMood=null;   // v792：联机影子兔的表情覆盖 {eat:秒|-1,fever,sad,tired}
 var previewEatItem={kind:'food',name:'面包',val:20,emoji:'',hold:false};   // v792：影子兔吃东西用的占位食物   // v788：drawBunny 手持物覆盖（联机时显示对方手里的东西）  // 服装店试穿预览的临时穿戴（不落盘）
@@ -3729,7 +3729,9 @@ function rtVisitTick(dt){
     w:rtWornPack(), h:heldTool()||'', hi:(function(){   /* v835：改发图形编号——食物/菜碗没有 id 字段，发 id 会导致对面手里空空 */
       var _hs=(selBag>=0&&bag[selBag])?bag[selBag]:null; if(!_hs) return '';
       if(_hs.tool) return '';   /* v926：工具仍然走 h 字段，避免同一件道具画两遍 */
-      return itemGlyphKey(_hs); })(), bp:bagStyle||bagTier||0,
+      return itemGlyphKey(_hs); })(),
+    hn:(function(){ var _hs2=(selBag>=0&&bag[selBag])?bag[selBag]:null; return (_hs2&&_hs2.name)?_hs2.name:''; })(),   /* v935：连名字一起发，对面不用再猜图形 */
+    bp:bagStyle||bagTier||0,
     a:(actionAnim?actionAnim.type:(sleepFade>0?'sleep':(seated?'sit':(fallen?'fall':null))))||'',  /* v813：睡着后动画过渡结束也要继续发 sleep，对面才能看到 */
     bl:Math.round(bladder),
     cl:Math.round(clean),   /* v847：同步身体脏度，对面影子兔按真实脏度显示 */
@@ -3847,13 +3849,13 @@ function drawRtRemote(){
     rtDraw.x+=dx*f803; rtDraw.y+=dy*f803;
     if(dist<2){ rtDraw.x=rtRemote.x; rtDraw.y=rtRemote.y; }
   }
-  previewHeldItem=''; previewBagVal=0; previewAct=null; previewBladder=0; previewEatGlyph='';
+  previewHeldItem=''; previewHeldName=''; previewBagVal=0; previewAct=null; previewBladder=0; previewEatGlyph='';
   var _pw=previewWorn, _ph=previewHeld, _pho=previewHeldOn, _pm=previewMood;
   try{
     previewWorn=rtWornUnpack(rtRemote.w);
     previewHeld=rtRemote.h||null; previewHeldOn=true;
     /* v808：动作/手持/背包先赋值再画，之前赋值在画之后导致道具和姿势不生效 */
-    previewHeldItem=rtRemote.hi||''; previewBagVal=rtRemote.bp||0;
+    previewHeldItem=rtRemote.hi||''; previewHeldName=rtRemote.hn||''; previewBagVal=rtRemote.bp||0;
     previewAct=(rtRemote.a&&rtRemote.a!=='fish'&&rtRemote.a!=='toyPlay')?rtRemote.a:null;
     previewBladder=rtRemote.bl||0;
     previewEatGlyph=rtRemote.eg||'';   /* v838 */
@@ -3959,7 +3961,7 @@ function rtHandleVisit(m,name){
       rtRemoteLast={x:rtRemote?rtRemote.x:0,y:rtRemote?rtRemote.y:0};
       /* v807：补上 h/hi/bp/a/bl——之前接收时把这些字段丢了，导致对面手上的东西/背包/动作全都看不到 */
       rtRemote={x:Number(m.x)||0,y:Number(m.y)||0,d:Number(m.d)||1,sc:m.sc,rm:m.rm,w:m.w,wave:m.wave,
-        h:m.h||'',hi:m.hi||'',bp:m.bp||0,a:m.a||'',bl:Number(m.bl)||0,cd:m.cd||null,cl:Number(m.cl)||0,mv:Number(m.mv)||0,   /* v853：补上 cl/mv——之前重组时丢了 */
+        h:m.h||'',hi:m.hi||'',hn:m.hn||'',bp:m.bp||0,a:m.a||'',bl:Number(m.bl)||0,cd:m.cd||null,cl:Number(m.cl)||0,mv:Number(m.mv)||0,   /* v853：补上 cl/mv——之前重组时丢了 */
         ea:Number(m.ea)||-1,eg:m.eg||'',ef:m.ef,es:m.es,et:m.et,t:Date.now()};
     }
     return true;
@@ -16448,7 +16450,10 @@ function drawBunny(x,y,s,dir,walkPhase,hop,blinking,wave,actType,jumpH,p2Mode){
   }
   /* 雨伞不在此画：撑开/收起都由下方手持雨伞分支统一绘制 */
   if(previewHeldOn){
-    if(previewHeldItem){ ctx.save(); ctx.translate(33,-35); ctx.scale(1.05,1.05); drawItemGlyph({},previewHeldItem); ctx.restore(); }   /* v835：按图形编号画，食物/菜/种子瓶全都能显示 */
+    if(previewHeldName||previewHeldItem){ ctx.save(); ctx.translate(33,-35);
+      if(previewHeldName){ drawItemIcon({name:previewHeldName,kind:'food'},0,0,1,true); }   /* v935：按名字画，新加的汤/菜/摆件对面立刻同步 */
+      else { ctx.scale(1.05,1.05); drawItemGlyph({},previewHeldItem); }
+      ctx.restore(); }   /* v835：按图形编号画，食物/菜/种子瓶全都能显示 */
   } else {
     var ei=p2Mode?p2HeldEdible():heldEdible();
     if(ei>=0){
@@ -17292,7 +17297,7 @@ function drawCover(t){
   })();
   /* v805：封面右下角版本号角标，两边核对版本用（最后画，不被场景盖住） */
   try{ ctx.save(); ctx.textAlign='right'; ctx.font='700 34.3px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v934',W-14,H-10); ctx.restore(); }catch(e){}
+    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v935',W-14,H-10); ctx.restore(); }catch(e){}
 }
 
 function drawBigTree(t){
