@@ -3055,6 +3055,40 @@ if(rt._fromLink){
     }
   }catch(e){}
 }
+/* v945：APK「加入房间」进来（链接带 apk=1）——自动开局 + 自动和房主一起玩，不用再手动邀请 */
+rt._apkJoin=false;
+try{ rt._apkJoin=/[?&]apk=1/.test(location.search||''); }catch(e){}
+if(rt._apkJoin){
+  (function(){
+    var _n=0;
+    var _t=setInterval(function(){
+      _n++;
+      if(_n>40){ clearInterval(_t); return; }
+      try{
+        if(!rt._fromLink) return;
+        if(typeof state==='undefined') return;
+        if(state==='cover'){ try{ startGame(); }catch(e){} return; }
+        if(state!=='game') return;
+        if(rtVisit.active){ clearInterval(_t); return; }
+        if(!rt.client||!rt.client.connected||!rt.code) return;
+        var ps=rtPeers(), tgt=null;
+        for(var k in ps){ if(ps[k]&&ps[k].room===rt.code&&k!==(playerName||'绵绵')){ tgt=k; break; } }
+        if(tgt){ try{ rtVisitInvite(tgt); }catch(e){} }
+      }catch(e){}
+    }, 2000);
+  })();
+}
+/* v945：给 APK 外壳的最小接口——游戏主体包在闭包里，外壳直接调 rtConnect/startGame 是调不到的 */
+try{
+  window.mmGame={
+    startGame:function(){ try{ startGame(); return true; }catch(e){ return false; } },
+    enterRoom:function(code){ try{ code=String(code||''); if(!code) return false; rt.code=code; try{ rtSaveCode(); }catch(e){} rtConnect(code); return true; }catch(e){ return false; } },
+    roomCode:function(){ try{ return rt.code||''; }catch(e){ return ''; } },
+    inGame:function(){ try{ return state==='game'; }catch(e){ return false; } },
+    linked:function(){ try{ return !!(rt.client&&rt.client.connected); }catch(e){ return false; } },
+    visiting:function(){ try{ return rtVisit.active?(rtVisit.peer||'?'):''; }catch(e){ return ''; } }
+  };
+}catch(e){}
 function rtLoadCode(){ try{ rt.code=localStorage.getItem('MM_RT_CODE')||''; }catch(e){} }
 function rtSaveCode(){ try{ localStorage.setItem('MM_RT_CODE',rt.code); }catch(e){} }
 function rtLoadMqtt(cb){
@@ -12246,7 +12280,7 @@ function startGame(){
   weather=weatherOfDay();
   player.moving=false;
   hintTimer=4.2;
-  if(!had) openDialog('绵绵',['叮——一觉醒来，你重生到了《绵绵打工日记》里，变成一只软乎乎的小兔子！','早上七点啦～树屋里面暖暖的，好舒服呀。','（拖动左下角摇杆，或按方向键走路；走近物品后点右下角按钮互动哦～）']);
+  if(!had&&!(rt&&rt._apkJoin)) openDialog('绵绵',['叮——一觉醒来，你重生到了《绵绵打工日记》里，变成一只软乎乎的小兔子！','早上七点啦～树屋里面暖暖的，好舒服呀。','（拖动左下角摇杆，或按方向键走路；走近物品后点右下角按钮互动哦～）']);   /* v945：从别人房间进来的不弹新手三页，直接玩 */
   else toast('欢迎回来～进度已读取');
   gameReady=true;
   autoSavePaused=false;
@@ -17351,7 +17385,7 @@ function drawCover(t){
   })();
   /* v805：封面右下角版本号角标，两边核对版本用（最后画，不被场景盖住） */
   try{ ctx.save(); ctx.textAlign='right'; ctx.font='700 34.3px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v944',W-14,H-10); ctx.restore(); }catch(e){}
+    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v945',W-14,H-10); ctx.restore(); }catch(e){}
 }
 
 function drawBigTree(t){
