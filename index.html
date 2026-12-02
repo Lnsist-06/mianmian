@@ -17405,7 +17405,7 @@ function drawCover(t){
   })();
   /* v805：封面右下角版本号角标，两边核对版本用（最后画，不被场景盖住） */
   try{ ctx.save(); ctx.textAlign='right'; ctx.font='700 34.3px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v954',W-14,H-10); ctx.restore(); }catch(e){}
+    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v955',W-14,H-10); ctx.restore(); }catch(e){}
 }
 
 function drawBigTree(t){
@@ -30584,6 +30584,9 @@ function drawToast(t){
   var _fs=_modal?22:30, _th=_modal?44:62, _ty=_talk?100:(_modal?9:146), _py=_talk?141:(_modal?38:187);
   /* v951：店铺内室后墙招牌在 110~166，提示条 100/146 起都会压住招牌字；店内改到招牌下方(招呼气泡 196~240 之后) */
   if(SHOP_INTERIOR[indoorRoom] && _ty>=90){ _ty=252; _py=292; }
+  /* v955：新手引导卡在 y92~228，提示条默认 146 起会叠在卡片文字上，引导还开着时把提示条移到卡片下方 */
+  var _guideOn=(typeof guideDone!=='undefined'&&!guideDone&&GUIDE_STEPS[guideStep]&&!dialog&&!panel&&!fridgeOpen&&!petPanel&&!editLayout);
+  if(_guideOn && !_talk && !_modal && _ty<240){ _ty=244; _py=285; }
   ctx.save();
   ctx.globalAlpha=Math.min(1,toastTimer);
   var _fsx=_fs, _avail=W-60;
