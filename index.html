@@ -12530,7 +12530,7 @@ function enterSleep(){
   var nap=(hh>=7&&hh<19);   // 白天为午睡，只歇两小时；夜晚正常睡到天亮
   onBed=false; player.jumpT=0;   // 睡觉前退出蹦床弹跳状态，避免醒来残留高跳
   var bp=fpos.bed||{x:986,y:430};
-  if(duoOn||(rtVisit.active&&rtRemote)){ sleepDuo.p1=true; player.x=bp.x+72; if(duoOn&&actionAnim&&actionAnim.who==='p2') p2SleepWait=true; }   /* v846：联机也睡双人床左边，等同屏 */
+  if(duoOn||(rtVisit.active&&rtRemote)){ sleepDuo.p1=true; player.x=bp.x+44; if(duoOn&&actionAnim&&actionAnim.who==='p2') p2SleepWait=true; }   /* v846：联机也睡双人床左边，等同屏 */
   else { player.x=bp.x+98; }
   player.y=bp.y+76;
   actionAnim={type:'sleep', nap:!!nap, t:1.8, dur:1.8}; sChime();
@@ -12721,7 +12721,7 @@ function tryInteract(){
         var hh2=hourOfDay(); var nap2=(hh2>=7&&hh2<19);
         var bp2=fpos.bed||{x:986,y:430};
         sleepDuo.p2=true;
-        p2.x=bp2.x+124; p2.y=bp2.y+76; p2.dir=0;
+        p2.x=bp2.x+140; p2.y=bp2.y+76; p2.dir=0;
         actionAnim={type:'sleep',who:'p2',nap:!!nap2,t:1.8,dur:1.8}; sChime(); break;
       }
       if(onBed){
@@ -17405,7 +17405,7 @@ function drawCover(t){
   })();
   /* v805：封面右下角版本号角标，两边核对版本用（最后画，不被场景盖住） */
   try{ ctx.save(); ctx.textAlign='right'; ctx.font='700 34.3px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v957',W-14,H-10); ctx.restore(); }catch(e){}
+    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v958',W-14,H-10); ctx.restore(); }catch(e){}
 }
 
 function drawBigTree(t){
@@ -31539,8 +31539,8 @@ function update(dt){
         if(rtVisit.active&&!duoOn){ sleepDuo.p2=!!(rtRemote&&rtRemote.a==='sleep'); }   /* v846：联机等对面也上床才睡 */
         var bothAsleep=(!duoOn&&!(rtVisit.active&&rtRemote))||(sleepDuo.p1&&sleepDuo.p2);   /* v846：联机也要求双方同睡 */
         if(!bothAsleep){
-          if(slpP2){ p2.x=bp.x+124; p2.y=bp.y+76; p2SleepWait=true; }
-          else { player.x=bp.x+72; player.y=bp.y+76; actionAnim={type:'sleep',nap:wasNap,t:2.2,dur:2.2,waiting:true}; }
+          if(slpP2){ p2.x=bp.x+140; p2.y=bp.y+76; p2SleepWait=true; }
+          else { player.x=bp.x+44; player.y=bp.y+76; actionAnim={type:'sleep',nap:wasNap,t:2.2,dur:2.2,waiting:true}; }
           if(!sleepDuo._waitToast){ sleepDuo._waitToast=1; toast('1号兔✓ '+p2Name()+((sleepDuo.p2||p2SleepWait)?'✓':'✗')+'：两只兔都上床，才会睡到天亮哦'); }
         } else {
         if(!wasNap){
@@ -31551,11 +31551,11 @@ function update(dt){
           rollNewDayWeather();
           hunger=Math.min(100,hunger+20); mood=Math.min(100,mood+(upSoftBed?40:20)); fatigue=0; fatigueWarn=0;
           if(slpP2){
-            p2.x=bp.x+124; p2.y=bp.y+170; p2.hunger=Math.min(100,p2.hunger+20); p2.mood=Math.min(100,p2.mood+(upSoftBed?40:20));
+            p2.x=bp.x+140; p2.y=bp.y+170; p2.hunger=Math.min(100,p2.hunger+20); p2.mood=Math.min(100,p2.mood+(upSoftBed?40:20));
             openDialog(p2Name(),[p2Name()+'钻进暖暖的被子，一觉睡到早上七点～']);
           } else {
-            player.x=bp.x+72; player.y=bp.y+170;
-            if(duoOn){ p2.x=bp.x+124; p2.y=bp.y+170; }
+            player.x=bp.x+44; player.y=bp.y+170;
+            if(duoOn){ p2.x=bp.x+140; p2.y=bp.y+170; }
             openDialog(playerName,['钻进暖暖的被子，一觉睡到早上七点～']);
           }
           sChime();
@@ -31567,11 +31567,11 @@ function update(dt){
           fatigue=Math.max(0,fatigue-60); fatigueWarn=0;
           hunger=Math.min(100,hunger+10); mood=Math.min(100,mood+10);
           if(slpP2){
-            p2.x=bp.x+124; p2.y=bp.y+170; p2.hunger=Math.min(100,p2.hunger+10); p2.mood=Math.min(100,p2.mood+10);
+            p2.x=bp.x+140; p2.y=bp.y+170; p2.hunger=Math.min(100,p2.hunger+10); p2.mood=Math.min(100,p2.mood+10);
             openDialog(p2Name(),[p2Name()+'靠在床上眯了两个小时，精神好了一些～']);
           } else {
-            player.x=bp.x+72; player.y=bp.y+170;
-            if(duoOn){ p2.x=bp.x+124; p2.y=bp.y+170; }
+            player.x=bp.x+44; player.y=bp.y+170;
+            if(duoOn){ p2.x=bp.x+140; p2.y=bp.y+170; }
             openDialog(playerName,['靠在床上眯了两个小时，精神好了一些～']);
           }
           sChime();
