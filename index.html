@@ -31554,7 +31554,7 @@ function update(dt){
             p2.x=bp.x+140; p2.y=bp.y+170; p2.hunger=Math.min(100,p2.hunger+20); p2.mood=Math.min(100,p2.mood+(upSoftBed?40:20));
             openDialog(p2Name(),[p2Name()+'钻进暖暖的被子，一觉睡到早上七点～']);
           } else {
-            player.x=bp.x+44; player.y=bp.y+170;
+            player.x=bp.x+((duoOn||(rtVisit.active&&rtRemote))?44:98); player.y=bp.y+170;
             if(duoOn){ p2.x=bp.x+140; p2.y=bp.y+170; }
             openDialog(playerName,['钻进暖暖的被子，一觉睡到早上七点～']);
           }
@@ -31570,7 +31570,7 @@ function update(dt){
             p2.x=bp.x+140; p2.y=bp.y+170; p2.hunger=Math.min(100,p2.hunger+10); p2.mood=Math.min(100,p2.mood+10);
             openDialog(p2Name(),[p2Name()+'靠在床上眯了两个小时，精神好了一些～']);
           } else {
-            player.x=bp.x+44; player.y=bp.y+170;
+            player.x=bp.x+((duoOn||(rtVisit.active&&rtRemote))?44:98); player.y=bp.y+170;
             if(duoOn){ p2.x=bp.x+140; p2.y=bp.y+170; }
             openDialog(playerName,['靠在床上眯了两个小时，精神好了一些～']);
           }
