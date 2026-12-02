@@ -11509,6 +11509,11 @@ var UI={
   discardBtn:{x:1060,y:424,w:150,h:58}
 };
 var BS_K=[1,1.18,1.36];
+/* v944：网页版没有「多人联机」按钮，开始游戏下移到联机位，三键等距（APK 仍保持四键原位） */
+function coverStartBox(){
+  var _apk=(typeof window.mmAndroid!=='undefined');
+  return {x:UI.coverStart.x,y:(_apk?UI.coverStart.y:424),w:UI.coverStart.w,h:UI.coverStart.h};
+}
 function bsK(){ return BS_K[S.bs]||1; }
 var ACT_MIN=0.55, ACT_MAX=1.5;
 function actScale(){
@@ -11657,7 +11662,7 @@ cv.addEventListener('pointerdown',function(e){
       }
       return;
     }
-    if(hit(UI.coverStart,uiP)){ sClick(); startGame(); return; }
+    if(hit(coverStartBox(),uiP)){ sClick(); startGame(); return; }
     if(typeof window.mmAndroid!=='undefined'&&hit(UI.coverLan,uiP)){ sClick(); try{ mmAndroid.multiplayer(); }catch(e){} return; }
     if(hit(UI.coverSet,uiP)){ sClick(); settingsFrom='cover'; settingsTab='main'; settingsSel=0; state='settings'; return; }
     if(hit(UI.coverExit,uiP)){ sClick(); if(typeof window.mmAndroid!=='undefined'&&mmAndroid.quit){ try{ mmAndroid.quit(); }catch(e){} return; } quitAsk=true; quitSay='真的要退出吗？'; return; }   /* v942：APK 里退出=真退出 */
@@ -17346,7 +17351,7 @@ function drawCover(t){
   })();
   /* v805：封面右下角版本号角标，两边核对版本用（最后画，不被场景盖住） */
   try{ ctx.save(); ctx.textAlign='right'; ctx.font='700 34.3px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v943',W-14,H-10); ctx.restore(); }catch(e){}
+    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v944',W-14,H-10); ctx.restore(); }catch(e){}
 }
 
 function drawBigTree(t){
@@ -17623,7 +17628,7 @@ function drawCoverButtons(){
     return;
   }
   var _apk=(typeof window.mmAndroid!=='undefined');
-  drawButton(UI.coverStart,'开 始 游 戏',coverSel===0,36);
+  drawButton(coverStartBox(),'开 始 游 戏',coverSel===0,36);
   if(_apk) drawButton(UI.coverLan,'多 人 联 机',coverSel===3,36);
   drawButton(UI.coverSet,'设 置',coverSel===1,36);
   drawButton(UI.coverExit,'退 出',coverSel===2,36);
