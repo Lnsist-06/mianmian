@@ -12912,9 +12912,10 @@ function tryInteract(){
         if(isNight()){ openDialog(playerName,['深夜的公园一个人影都没有，白天再来摆摊吧～']); break; }
         openStall(); break;
       }
-      mood=Math.min(100,mood+25);
+      if(fromP2) p2.mood=Math.min(100,p2.mood+25); else mood=Math.min(100,mood+25);   /* v961：2P 散步加二号兔自己的心情 */
       if(!pt.lines||!pt.lines.length){ toast(pt.hint||'这里没什么特别的'); break; }   /* v843：空台词不再弹隐形对话框 */
-      openDialog(pt.name,pt.lines); sChime(); break;
+      openDialog(fromP2?p2Name():pt.name,pt.lines); sChime(); break;   /* v961：2P 散步由二号兔说话 */
+
     case 'sit':
       player.x=640; player.y=572;
       mood=Math.min(100,mood+10);
@@ -17429,7 +17430,7 @@ function drawCover(t){
   })();
   /* v805：封面右下角版本号角标，两边核对版本用（最后画，不被场景盖住） */
   try{ ctx.save(); ctx.textAlign='right'; ctx.font='700 34.3px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v960',W-14,H-10); ctx.restore(); }catch(e){}
+    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v961',W-14,H-10); ctx.restore(); }catch(e){}
 }
 
 function drawBigTree(t){
