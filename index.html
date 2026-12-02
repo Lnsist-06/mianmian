@@ -15873,11 +15873,16 @@ function drawBunny(x,y,s,dir,walkPhase,hop,blinking,wave,actType,jumpH,p2Mode){
     ell(footR.x-0.5,footR.y+2,4.6,2.9,pink,null);
     ctx.translate(0,-6);
   } else if(act==='sit'||act==='poop'){
-    ctx.translate(0,6);
-    footL={x:-18,y:-6}; footR={x:18,y:-6};
-    ell(footL.x,footL.y,13,8,cream,stroke,1.6);
-    ell(footR.x,footR.y,13,8,cream,stroke,1.6);
-    ell(footL.x,footL.y+2,7,3,pink,null); ell(footR.x,footR.y+2,7,3,pink,null);
+    /* v938：坐姿重画——大腿向两侧折叠、脚掌收到身前，别再摊成“瘪饼” */
+    ctx.translate(0,5);
+    ell(-18,-12,11.5,9.5,creamShade,null);
+    ell(18,-12,11.5,9.5,creamShade,null);
+    ell(-17.5,-13,10.4,7.6,cream,stroke,1.4);
+    ell(17.5,-13,10.4,7.6,cream,stroke,1.4);
+    footL={x:-8.5,y:-1.5}; footR={x:8.5,y:-1.5};
+    ell(footL.x,footL.y,8.6,5.6,cream,stroke,1.5);
+    ell(footR.x,footR.y,8.6,5.6,cream,stroke,1.5);
+    ell(footL.x,footL.y+1.2,4.6,2.4,pink,null); ell(footR.x,footR.y+1.2,4.6,2.4,pink,null);
   } else if(act==='fall'){
     /* 滑倒坐地：双腿向前摊伸，不再是站立迈步 */
     footL={x:-20,y:-2}; footR={x:20,y:-2};
@@ -15978,6 +15983,11 @@ function drawBunny(x,y,s,dir,walkPhase,hop,blinking,wave,actType,jumpH,p2Mode){
   } else if(wave){
     circ(26+handSway,-56,9.6,cream,stroke,pawStroke);
     circ(-26+handSway,-34,9.6,cream,stroke,pawStroke);
+  } else if(act==='sit'||act==='poop'){
+    /* v938：坐着时两只前爪搭在膝前，不再横支在身体两侧 */
+    var _sitBob=Math.sin(time*2.2)*0.8;
+    circ(-14,-19+_sitBob,8.2,cream,stroke,pawStroke);
+    circ(14,-19-_sitBob,8.2,cream,stroke,pawStroke);
   } else if(_eat && !eatItem.hold){
     /* v166：吃东西时右手举到食物下面托着，不再让两只手都留在身体两侧 */
     circ(-26+handSway,-34-swing,9.6,cream,stroke,pawStroke);
@@ -15997,6 +16007,7 @@ function drawBunny(x,y,s,dir,walkPhase,hop,blinking,wave,actType,jumpH,p2Mode){
   else if(act==='cook'){ var stir2b=Math.sin(time*6)*3.0; sr={x:25,y:-29+stir2b*0.08}; sl={x:-23,y:-37+stir2b*0.35}; }
   else if(act==='washDish'){ var rub2b=Math.sin(time*8)*3; sr={x:13,y:-34-rub2b}; sl={x:-13,y:-34+rub2b}; }
   else if(act==='wash'){ var wrub2b=Math.sin(time*8)*3; sr={x:12,y:-12-wrub2b}; sl={x:-12,y:-12+wrub2b}; }
+  else if(act==='sit'||act==='poop'){ sr={x:13,y:-18}; sl={x:-13,y:-18}; }
   else if(wave){ sr={x:27,y:-56}; sl={x:-24,y:-38}; }
   else if(act==='pet'){ var ps2=(actionAnim&&actionAnim.pet)?(actionAnim.pet.x<player.x?-1:1):1; sr={x:ps2*24,y:-38}; sl={x:-ps2*24,y:-38}; }
   if(_eat && !eatItem.hold){
@@ -17297,7 +17308,7 @@ function drawCover(t){
   })();
   /* v805：封面右下角版本号角标，两边核对版本用（最后画，不被场景盖住） */
   try{ ctx.save(); ctx.textAlign='right'; ctx.font='700 34.3px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v937',W-14,H-10); ctx.restore(); }catch(e){}
+    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v938',W-14,H-10); ctx.restore(); }catch(e){}
 }
 
 function drawBigTree(t){
@@ -20372,7 +20383,7 @@ function drawShopInterior(room,t){
   ell(152,500,55,12,'rgba(255,250,238,0.72)',null);
   ctx.fillStyle='rgba(170,130,86,0.45)'; ctx.font='700 18px "Douyin Sans","PingFang SC",sans-serif'; ctx.textAlign='center';
   ctx.fillText('欢迎',152,507); ctx.textAlign='left';
-  /* v937：柜台右边一只橘猫（改成明显是猫：橘色、虎斑、胡须，不再像瘪掉的兔子） */
+  /* v938：柜台右边一只橘猫（改成明显是猫：橘色、虎斑、胡须，不再像瘪掉的兔子） */
   (function(){
     var _cx=1128,_cy=468,_br=Math.sin((t||0)*2.2)*0.03+1;
     ell(_cx,_cy+12,38,10,'rgba(70,46,28,0.13)',null);
@@ -32799,6 +32810,12 @@ function render(t,dt){
     for(var _ipf=0;_ipf<indoorPetFront.length;_ipf++){ indoorPetFront[_ipf](); }
     indoorPetFront.length=0;   /* v888：宠物压在便便之上 */
     var pl=player;
+    /* v938：坐姿要校验房间和距离，防止摆摊/长椅的坐姿残留到商店里，兔子一直瘪着 */
+    if(seated){
+      var _sRoomOk=(seated.room===indoorRoom)||(seated.room==='park'&&scene!=='inside');
+      var _sDist=Math.hypot(player.x-(seated.x||player.x),player.y-(seated.y||player.y));
+      if(!_sRoomOk||_sDist>110){ seated=null; if(player._stallDy){ player.y+=player._stallDy; player._stallDy=0; } }
+    }
     var actType=actionAnim?actionAnim.type:(seated?'sit':(fallen?'fall':null));
     var p2Acting=duoOn&&(p2SleepWait||(actionAnim&&actionAnim.who==='p2'));   /* v886：2P 等伙伴睡觉也按动作画 */
     var rideDef=activeVehicle?vehicleDef(activeVehicle):null;
