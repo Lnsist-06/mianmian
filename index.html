@@ -11291,7 +11291,7 @@ function duoUpdateP2(dt,gAx,gAy,gA,gX,gLB,gRB,gB2){
   else if(gB2&&!p2Prev[1]&&p2Sel>=0){ p2Sel=-1; sClick(); toast('二号兔空手啦'); }   /* v843：B/J 空手 */
   /* 互动（手柄 A） */
   var wasA=!!p2Prev[0];
-  var uiOpen2=!!(dialog||panel||petPanel||fridgeOpen||nightOpen||albumOpen||musicOpen||phoneOpen);   /* v844：界面开着时 A 只走界面，不再误触互动 */
+  var uiOpen2=!!(dialog||panel||petPanel||fridgeOpen||nightOpen||albumOpen||musicOpen||phoneOpen||collectionOpen||diaryOpen||medBoxOpen||achOpen||mapOpen||editLayout||(typeof mini!=='undefined'&&mini&&mini.open));   /* v844：界面开着时 A 只走界面，不再误触互动 */   /* v957：补上收藏册/日记/医疗箱/成就/地图/小地图/布置模式，2P 不再隔面板点着身后的家具 */
   if(gA&&!wasA&&!blocked&&!stallOpen&&!uiOpen2&&dlgCool<=0){
     var np=duoPtIn();
     var _p2eat=(p2HeldEdible()>=0);   /* v953：手上有吃的站在空地也能按 A 吃 */
@@ -17405,7 +17405,7 @@ function drawCover(t){
   })();
   /* v805：封面右下角版本号角标，两边核对版本用（最后画，不被场景盖住） */
   try{ ctx.save(); ctx.textAlign='right'; ctx.font='700 34.3px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v956',W-14,H-10); ctx.restore(); }catch(e){}
+    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v957',W-14,H-10); ctx.restore(); }catch(e){}
 }
 
 function drawBigTree(t){
