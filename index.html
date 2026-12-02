@@ -15989,7 +15989,8 @@ function drawBunny(x,y,s,dir,walkPhase,hop,blinking,wave,actType,jumpH,p2Mode){
     circ(-31,-54-dArm,8,cream,stroke,pawStroke);
   } else if(act==='pet'){
     var ps=(actionAnim&&actionAnim.pet)?(actionAnim.pet.x<player.x?-1:1):1;
-    circ(-ps*26+handSway,-34,9.6,cream,stroke,pawStroke);  // 圆手；靠近宠物一侧由伸长臂抬起抚摸
+    var petHandY=-10+Math.sin(time*3.4)*4.5;   /* v941：手掌落到宠物头顶，慢慢上下抚 */
+    circ(-ps*19+handSway*0.35,petHandY,9.2,cream,stroke,pawStroke);  // 圆手；靠近宠物一侧由伸长臂抬起抚摸
   } else if(act==='cook'){
     /* 做饭的锅、铲和双手统一在大头/衣服之后画，避免锅悬在身侧、手和锅柄对不上 */
   } else if(act==='washDish'){
@@ -17337,7 +17338,7 @@ function drawCover(t){
   })();
   /* v805：封面右下角版本号角标，两边核对版本用（最后画，不被场景盖住） */
   try{ ctx.save(); ctx.textAlign='right'; ctx.font='700 34.3px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v940',W-14,H-10); ctx.restore(); }catch(e){}
+    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v941',W-14,H-10); ctx.restore(); }catch(e){}
 }
 
 function drawBigTree(t){
@@ -22260,7 +22261,7 @@ function drawPet(p,t){
   var _cs=charShade;
   var s=0.62, bob=Math.sin(t*2+p.phase)*2;
   var playHop=p.state==='playYarn'?Math.abs(Math.sin(t*6+p.phase))*6:0;
-  var wig=p.petting?Math.sin(t*12)*4:0;
+  var wig=p.petting?Math.sin(t*3.0+p.phase)*1.2:0;   /* v941：被摸时只慢慢晃一点，不再高频抽搐 */
   var resting=(p.state==='rest'||p.sleepWith);
   var asleep=!!p.sleepWith;
   var wag=Math.sin(t*(p.id==='dog'?14:6)+p.phase);
@@ -22287,7 +22288,7 @@ function drawPet(p,t){
     circ(0,headY+dipCat,12,fur(0,headY+dipCat,12,12,'#F2B25C'),stroke,2);
     ctx.beginPath(); ctx.moveTo(-9,headY-8+dipCat); ctx.lineTo(-6,headY-18-wig+dipCat); ctx.lineTo(-1,headY-9+dipCat); ctx.closePath(); ctx.fillStyle='#F2B25C'; ctx.fill(); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(9,headY-8+dipCat); ctx.lineTo(6,headY-18-wig+dipCat); ctx.lineTo(1,headY-9+dipCat); ctx.closePath(); ctx.fill(); ctx.fill(); ctx.stroke();
-    if(resting){ closedEye(-5,headY-1+dipCat); closedEye(5,headY-1+dipCat); }
+    if(resting||p.petting){ closedEye(-5,headY-1+dipCat); closedEye(5,headY-1+dipCat); }
     else { plushEye(-5,headY-1+dipCat,2.7); plushEye(5,headY-1+dipCat,2.7); }
     circ(0,headY+4+dipCat,3,'#FF9FB0',null);
   } else if(p.id==='dog'){
@@ -22299,7 +22300,7 @@ function drawPet(p,t){
     // 头
     circ(0,headY-hopDog,12,fur(0,headY-hopDog,12,12,'#C99A6B'),stroke,2);
     ell(-12-wig*0.5,headY-hopDog,5,10,'#8A5E3C',stroke,2); ell(12+wig*0.5,headY-hopDog,5,10,'#8A5E3C',stroke,2);
-    if(resting){ closedEye(-5,headY-1-hopDog); closedEye(5,headY-1-hopDog); }
+    if(resting||p.petting){ closedEye(-5,headY-1-hopDog); closedEye(5,headY-1-hopDog); }
     else { plushEye(-5,headY-1-hopDog,2.9); plushEye(5,headY-1-hopDog,2.9); }
     circ(0,headY+4-hopDog,3.4,'#3A2A1C',null);
   } else if(p.id==='turtle'){
@@ -22328,7 +22329,7 @@ function drawPet(p,t){
     /* 头与鼓腮 */
     circ(0,headY,12,fur(0,headY,12,12,'#D9A86A'),stroke,2);
     ell(-7,headY+4,4.2,3.2,'#F0DCBE',null); ell(7,headY+4,4.2,3.2,'#F0DCBE',null);
-    if(resting){ closedEye(-5,headY-1); closedEye(5,headY-1); }
+    if(resting||p.petting){ closedEye(-5,headY-1); closedEye(5,headY-1); }
     else { plushEye(-5,headY-1,2.7); plushEye(5,headY-1,2.7); }
     circ(0,headY+4,2,'#C97B8A',null);
     circ(-9,headY+3,2.2,'#F2B5C2',null); circ(9,headY+3,2.2,'#F2B5C2',null);
@@ -22374,7 +22375,7 @@ function drawPet(p,t){
     ctx.strokeStyle='rgba(180,100,30,0.55)'; ctx.lineWidth=0.8;
     ctx.beginPath(); ctx.moveTo(5.0,headY+4.8+duckRest); ctx.quadraticCurveTo(10.8,headY+7.5+duckRest,16.3,headY+4.8+duckRest); ctx.stroke();
     /* 放大黑豆眼 + 高光 */
-    if(resting){ closedEye(4.6,headY+1+duckRest); }
+    if(resting||p.petting){ closedEye(4.6,headY+1+duckRest); }
     else {
       circ(4.6,headY+1+duckRest,3.0,'#3A2A1C',null);
       circ(5.6,headY+0.1+duckRest,0.9,'rgba(255,255,255,0.9)',null);
@@ -22416,7 +22417,7 @@ function drawPet(p,t){
     /* 脑袋（盖住耳根，耳朵在头后面） */
     circ(1,headY+3+bunRest,12.5,fur(1,headY+3+bunRest,12.5,12.5,'#FFF1DC'),stroke,2);
     /* v227：保留 v224 的长垂耳和身体，只把脸换成 v225 的圆脸——两只黑豆眼、居中粉鼻、两边腮红，去掉胡须 */
-    if(resting){ closedEye(-4,headY+2+bunRest); closedEye(6,headY+2+bunRest); }
+    if(resting||p.petting){ closedEye(-4,headY+2+bunRest); closedEye(6,headY+2+bunRest); }
     else { plushEye(-4,headY+2+bunRest,2.8); plushEye(6,headY+2+bunRest,2.8); }
     circ(1,headY+7+bunRest,2.3,'#E88CA0',null);
     circ(-7,headY+6+bunRest,2.5,'#FFC0CB',null);
@@ -22498,7 +22499,7 @@ function drawPet(p,t){
     ell(-12,bodyY,5,7,'#F2E2B8',stroke,1.6); ell(12,bodyY,5,7,'#F2E2B8',stroke,1.6);
     if(!resting){ ell(-4,17,3,4,'#F28A4E',null); ell(4,17,3,4,'#F28A4E',null); }
     circ(0,headY+peck,4,'#F28A4E',null); // 鸡冠
-    if(resting){ closedEye(-5,headY+9+peck); closedEye(5,headY+9+peck); }
+    if(resting||p.petting){ closedEye(-5,headY+9+peck); closedEye(5,headY+9+peck); }
     else { circ(-5,headY+9+peck,2.2,'#3A2A1C',null); circ(5,headY+9+peck,2.2,'#3A2A1C',null); }
     circ(0,headY+13+peck,3,'#FF9FB0',null);
   }
@@ -25083,9 +25084,7 @@ function drawCutePot(cx,baseY,s,opt){
   ctx.restore();
 }
 /* v933：老接口保留，街边店铺墙脚的盆栽统一走新画法 */
-function drawStorePlant(x,y,leafCol){
-  drawCutePot(x,y,0.62,{leaf1:'#97DE9E',leaf2:'#78CB86',leaf3:'#58AD69',flower:false});
-}
+function drawStorePlant(x,y,leafCol){ /* v941：街边店门口的盆栽全部不画了；室内绿植照旧 */ }
 
 
 /* 头顶对话气泡 */
@@ -32421,22 +32420,23 @@ function dreamGlow(cx,cy,r,R,G,B,a){
 }
 /* 一束斜光：从 (x0,y0) 落到 (x1,y1)，上下宽度渐变 */
 function dreamShaft(x0,y0,x1,y1,w0,w1,R,G,B,a,sway){
-  function poly(ww0,ww1,aa){
+  /* v941：手机端不支持 ctx.filter，硬边白条很假——改成多层渐变的天然柔边 */
+  ctx.save();
+  var LAY=[[2.30,0.10],[1.80,0.14],[1.30,0.20],[0.86,0.26],[0.50,0.30]];
+  for(var si=0;si<LAY.length;si++){
+    var k=LAY[si][0], aa=a*LAY[si][1];
+    if(aa<=0.001) continue;
+    var ww0=w0*k, ww1=w1*k;
+    var g=ctx.createLinearGradient(0,y0,0,y1);
+    g.addColorStop(0,'rgba('+R+','+G+','+B+','+(aa).toFixed(3)+')');
+    g.addColorStop(0.45,'rgba('+R+','+G+','+B+','+(aa*0.62).toFixed(3)+')');
+    g.addColorStop(0.86,'rgba('+R+','+G+','+B+','+(aa*0.30).toFixed(3)+')');
+    g.addColorStop(1,'rgba('+R+','+G+','+B+',0)');
     ctx.beginPath();
     ctx.moveTo(x0-ww0/2,y0); ctx.lineTo(x0+ww0/2,y0);
     ctx.lineTo(x1+ww1/2,y1); ctx.lineTo(x1-ww1/2,y1);
-    ctx.closePath();
-    var g=ctx.createLinearGradient(0,y0,0,y1);
-    g.addColorStop(0,'rgba('+R+','+G+','+B+','+(aa).toFixed(3)+')');
-    g.addColorStop(0.60,'rgba('+R+','+G+','+B+','+(aa*0.66).toFixed(3)+')');
-    g.addColorStop(1,'rgba('+R+','+G+','+B+',0)');
-    ctx.fillStyle=g; ctx.fill();
+    ctx.closePath(); ctx.fillStyle=g; ctx.fill();
   }
-  ctx.save();
-  try{ ctx.filter='blur(10px)'; }catch(e){}
-  /* 外圈柔边 + 内芯亮带：有芯才有"一束光"的形状，不只是糊一层 */
-  poly(w0,w1,a*0.75);
-  poly(w0*0.52,w1*0.52,a*0.42);
   ctx.restore();
 }
 /* 四角小星光：梦幻画面的点睛 */
@@ -32597,7 +32597,7 @@ function drawDreamLight(t){
     ctx.globalCompositeOperation='lighter';
     var A=DREAM_ANCHOR[indoorRoom]||DREAM_ANCHOR.default;
     /* 每间屋子的明度不同：浅色厨房/卫生间要收着点，别糊成一片白 */
-    var roomK={main:1,bath:0.30,balcony:0.7,collect:0.4,kitchen:0.45}[indoorRoom];
+    var roomK={main:1,bath:0.30,balcony:0.46,collect:0.4,kitchen:0.42}[indoorRoom];   /* v941：阳台不再整体发白 */
     if(roomK==null) roomK=0.55;
     var pulse=1+0.07*Math.sin(t*0.5);
     dreamGlow(A.x,A.y,A.r*pulse, 255,238,196, (0.013+0.040*nf)*roomK);   /* v923：白天也留一层极淡天光，画面更通透 */
@@ -32607,13 +32607,13 @@ function drawDreamLight(t){
 
     /* 2) 斜光柱：主屋/厨房/阳台有窗，落在地板上一束一束 */
     if(warm>0.35&&(indoorRoom==='main'||indoorRoom==='balcony'||indoorRoom==='kitchen')){
-      var sw=Math.sin(t*0.45)*16;
-      var a0=(0.250+0.050*warm)*(1-0.32*dusk)*Math.min(1,warm*1.4)*Math.max(0.35,nf*0.58+0.35)*dqFadeK;   /* v883：白天光柱压暗；v933：跟画质档软过渡，不再闪 */
-      /* 光柱用正片叠底式上色（不是叠亮），墙和地板才会真的被染成暖光 */
+      /* v941：光柱贴着窗口往下落（只稍微向左倾一点），不再斜着横穿房间 */
+      var sw=Math.sin(t*0.45)*10;
+      var a0=(0.105+0.030*warm)*(1-0.32*dusk)*Math.min(1,warm*1.4)*Math.max(0.35,nf*0.58+0.35)*dqFadeK;
       ctx.globalCompositeOperation='lighter';
-      dreamShaft(A.x+40+sw, A.y-30, A.x-190+sw*1.6, FLOOR_Y+96, 120, 300, 255,244,220, a0);
-      dreamShaft(A.x-30-sw, A.y-10, A.x-330-sw*1.2, FLOOR_Y+70, 96, 240, 255,246,228, a0*0.8);
-      dreamShaft(A.x+120+sw*0.6, A.y+6, A.x+40+sw, FLOOR_Y+120, 70, 180, 255,240,216, a0*0.55);
+      dreamShaft(A.x+26+sw, A.y-24, A.x-34+sw*1.4, FLOOR_Y+80, 86, 210, 255,244,220, a0);
+      dreamShaft(A.x-24-sw, A.y-4, A.x-96-sw*1.2, FLOOR_Y+62, 66, 168, 255,246,228, a0*0.72);
+      dreamShaft(A.x+96+sw*0.6, A.y+10, A.x+44+sw, FLOOR_Y+96, 50, 130, 255,240,216, a0*0.44);
     }
 
     /* 2.2) 窗口光落到地板上的那块光池，让地面也有明暗层次 */
@@ -32710,22 +32710,18 @@ function drawDreamLight(t){
     hz.addColorStop(1,'rgba(255,222,188,'+(0.09+0.04*warm).toFixed(3)+')');
     ctx.fillStyle=hz; ctx.fillRect(0,300,W,H-300);
 
-    /* v924：室外光影——太阳斜射的光带 + 草地上的暖光斑 */
+    /* v941：室外光影——去掉硬边光带，只留极淡斜光和太阳周围的光晕 */
     if(!lowQ && warm>0.30){
-      try{ ctx.filter='blur(14px)'; }catch(e){}
       var sunP2=1+0.05*Math.sin(t*0.6);
-      dreamShaft(1150, 105, 690, 520, 80, 230, 255,246,214, 0.085*warm);
-      dreamShaft(1180, 150, 870, 560, 52, 170, 255,249,226, 0.060*warm);
-      dreamShaft(1075, 80, 430, 505, 44, 140, 255,244,206, 0.042*warm);
-      /* 太阳放射的几道柔光（god rays），只朝下右扇区，别糊满屏 */
-      for(var gi=0;gi<7;gi++){
-        var ga=0.24+gi*0.135;
-        var gl=430+((gi*67)%190);
-        dreamShaft(1125+Math.cos(ga)*56, 132+Math.sin(ga)*56,
+      dreamShaft(1150, 118, 930, 540, 70, 210, 255,246,216, 0.026*warm);
+      dreamShaft(1180, 160, 1010, 585, 46, 150, 255,249,228, 0.018*warm);
+      for(var gi=0;gi<4;gi++){
+        var ga=0.42+gi*0.16;
+        var gl=380+gi*58;
+        dreamShaft(1125+Math.cos(ga)*60, 132+Math.sin(ga)*60,
                    1125+Math.cos(ga)*gl, 132+Math.sin(ga)*gl,
-                   14, 78+gi*14, 255,252,238, 0.026+0.014*Math.sin(t*0.5+gi*0.9));
+                   10, 54+gi*10, 255,250,232, 0.009+0.004*Math.sin(t*0.5+gi*0.9));
       }
-      try{ ctx.filter='none'; }catch(e){}
       dreamGlow(880, 520, 360, 255,228,176, 0.072*warm+0.020);
       dreamGlow(1125, 132, 300*sunP2, 255,240,206, 0.048);
     }
