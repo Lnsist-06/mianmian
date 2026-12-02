@@ -17392,7 +17392,7 @@ function drawCover(t){
   })();
   /* v805：封面右下角版本号角标，两边核对版本用（最后画，不被场景盖住） */
   try{ ctx.save(); ctx.textAlign='right'; ctx.font='700 34.3px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v948',W-14,H-10); ctx.restore(); }catch(e){}
+    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v949',W-14,H-10); ctx.restore(); }catch(e){}
 }
 
 function drawBigTree(t){
@@ -33499,7 +33499,21 @@ function coopMerge(arr){
 }
 function coopTick(){
   if(!coop.room||!coop.code) return;
-  coopReadSlots(coop.code,function(arr){ coopMerge(arr); });
+  coopReadSlots(coop.code,function(arr){
+    coopMerge(arr);
+    /* v949：自己的槽被别的设备占了（例如旧版本抢过 0 号槽），自动挪到空槽，不跟房主互踢 */
+    try{
+      if(!coop.host&&coop.slot>=0){
+        var mine=coop.slots[coop.slot];
+        if(mine&&mine.cid&&mine.cid!==coop.cid){
+          for(var i=1;i<COOP_MAX;i++){
+            var s2=coop.slots[i];
+            if(!s2||!s2.cid||Date.now()-(Number(s2.t)||0)>COOP_TTL){ coop.slot=i; break; }
+          }
+        }
+      }
+    }catch(e){}
+  });
   coopWrite();
 }
 function coopCreate(){
@@ -33532,11 +33546,19 @@ function coopJoin(code){
     .then(function(meta){
       if(!meta){ toast('没找到这个房间，房间码对吗？'); return; }
       coopReadSlots(code,function(arr){
-        var slot=-1,i,s;
+        /* v949：0 号槽永远留给房主（meta.host）。
+           以前房主刚建房、0 号槽还没写进云端时，客人会把自己写进 0 号槽，
+           两人互相覆盖，房主就被「顶掉」了。客人只从 1 号槽往后挑。 */
+        var slot=-1,i,s,hostCid=(meta&&meta.host)||'',guestStart=(hostCid&&hostCid!==coop.cid)?1:0;
         for(i=0;i<COOP_MAX;i++){
           s=arr[i];
           if(s&&s.cid===coop.cid){ slot=i; break; }
-          if((!s||!s.cid||Date.now()-(Number(s.t)||0)>COOP_TTL)&&slot<0) slot=i;
+        }
+        if(slot<0){
+          for(i=guestStart;i<COOP_MAX;i++){
+            s=arr[i];
+            if(!s||!s.cid||Date.now()-(Number(s.t)||0)>COOP_TTL){ slot=i; break; }
+          }
         }
         if(slot<0){ toast('房间满啦，一个房间最多 4 人'); return; }
         coop.room=true; coop.code=code; coop.slot=slot; coop.host=false;
