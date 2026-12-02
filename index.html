@@ -11297,12 +11297,19 @@ function duoUpdateP2(dt,gAx,gAy,gA,gX,gLB,gRB,gB2){
     var _p2eat=(p2HeldEdible()>=0);   /* v953：手上有吃的站在空地也能按 A 吃 */
     if(np||_p2eat){
       var sx=player.x, sy=player.y, sd=player.dir, sm=player.moving, sn=nearPoint;
+      var _sc0=scene+'|'+indoorRoom+'|'+outRoom+'|'+shopPage;   /* v959：记下换场景前的所在 */
       player.x=p2.x; player.y=p2.y; player.dir=p2.dir; player.moving=false; nearPoint=np;
       p2._actFrame=true; TRY_WHO='p2';
       try{ tryInteract(); }catch(e){}
       TRY_WHO=null;
       if(actionAnim&&!actionAnim.who) actionAnim.who='p2';   /* v840：立即归属，避免首帧画错 */
-      player.x=sx; player.y=sy; player.dir=sd; player.moving=sm; nearPoint=sn;
+      var _sc1=scene+'|'+indoorRoom+'|'+outRoom+'|'+shopPage;
+      if(_sc1!==_sc0){   /* v959：2P 按门口换了场景——1P 留在新场景入口，2P 也一起站过去 */
+        nearPoint=null; player.tx=player.x; player.ty=player.y; player.moving=false;
+        duoMeetAtEntry();
+      } else {
+        player.x=sx; player.y=sy; player.dir=sd; player.moving=sm; nearPoint=sn;
+      }
     } else {
       /* v843：没东西可互动时——2P 骑车 / 下车（不再弹无意义 toast） */
       if(p2.veh){
@@ -12450,6 +12457,19 @@ function switchScene(to){
   }
   onBed=false;
   player.tx=player.x; player.ty=player.y; player.moving=false;
+  duoMeetAtEntry();   /* v959 */
+}
+
+/* v959：换场景（出门/回家/进店/出店）时，同屏的 2P 一起走到 1P 旁边，
+   不再留在旧场景的坐标里被夹到床边/墙里 */
+function duoMeetAtEntry(){
+  if(!duoOn||!p2) return;
+  var bd=P_BOUND[scene]||{x:40,y:120,x2:1240,y2:700};
+  var nx=player.x+74;
+  if(nx>bd.x2-20) nx=player.x-74;
+  p2.x=Math.max(bd.x+10,Math.min(bd.x2-10,nx));
+  p2.y=Math.max(bd.y+10,Math.min(bd.y2-10,player.y));
+  p2.tx=p2.x; p2.ty=p2.y; p2.moving=false; p2.dir=p2.x>=player.x?1:-1;
 }
 
 function moveTo(x,y){ player.tx=x; player.ty=y; player.moving=true; player.dir=x>player.x?1:-1; }
@@ -12510,6 +12530,7 @@ function enterShopInterior(room){
   scene='inside'; indoorRoom=room;
   player.x=(room==='sh_breakfast'||room==='sh_market'||room==='sh_auction'||room==='sh_rest')?640:300;
   player.y=600; player.tx=player.x; player.ty=player.y; player.moving=false;
+  duoMeetAtEntry();   /* v959 */
   var _treatHere=phoneTreatReadyForRoom(room);
   if(_treatHere) toast(_treatHere.friend.name+'在柜台等你，挑一个礼物吧～');
   sDoorCreak(); sClick();
@@ -12522,6 +12543,7 @@ function exitShopInterior(){
   if(si && si.door){ player.x=si.door.x; player.y=si.door.y; }
   else { player.x=640; player.y=600; }
   player.tx=player.x; player.ty=player.y; player.moving=false;
+  duoMeetAtEntry();   /* v959 */
   toast('推门回到商铺街～'); sDoorCreak(); sClick();
 }
 
@@ -17405,7 +17427,7 @@ function drawCover(t){
   })();
   /* v805：封面右下角版本号角标，两边核对版本用（最后画，不被场景盖住） */
   try{ ctx.save(); ctx.textAlign='right'; ctx.font='700 34.3px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v958',W-14,H-10); ctx.restore(); }catch(e){}
+    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v959',W-14,H-10); ctx.restore(); }catch(e){}
 }
 
 function drawBigTree(t){
