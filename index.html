@@ -17292,7 +17292,7 @@ function drawCover(t){
   })();
   /* v805：封面右下角版本号角标，两边核对版本用（最后画，不被场景盖住） */
   try{ ctx.save(); ctx.textAlign='right'; ctx.font='700 34.3px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v933',W-14,H-10); ctx.restore(); }catch(e){}
+    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v934',W-14,H-10); ctx.restore(); }catch(e){}
 }
 
 function drawBigTree(t){
@@ -24399,9 +24399,78 @@ function drawUpgradeGlyph(name,x,y,s){
   }
   ctx.restore();
 }
+/* v934：汤类专属碗面——同一只白瓷碗，汤色和配料按菜谱走 */
+var SOUP_ART_LIST=[
+  {n:'蛋花汤',      soup:'#F8E7B6', a:'egg',    b:'egg'},
+  {n:'番茄蛋汤',    soup:'#F6D49A', a:'egg',    b:'tomato'},
+  {n:'白菜蛋花汤',  soup:'#F4EBCB', a:'egg',    b:'cabbage'},
+  {n:'鲜鱼汤',      soup:'#F3EAD4', a:'fish',   b:'fish'},
+  {n:'鱼块豆腐汤',  soup:'#F2E8CE', a:'fish',   b:'tofu'},
+  {n:'番茄鱼片汤',  soup:'#EFA98A', a:'fish',   b:'tomato'},
+  {n:'鲫鱼豆腐汤',  soup:'#F2E9D2', a:'fishBig',b:'tofu'},
+  {n:'奶白黑鱼汤',  soup:'#EFE6CE', a:'fishDark',b:'egg'},
+  {n:'胡萝卜甜汤',  soup:'#F7C786', a:'carrot', b:'carrot'},
+  {n:'胡萝卜土豆汤',soup:'#F4C27E', a:'carrot', b:'potato'},
+  {n:'番茄浓汤',    soup:'#E8774F', a:'tomato', b:'cream'},
+  {n:'土豆番茄汤',  soup:'#EA9366', a:'potato', b:'tomato'},
+  {n:'南瓜浓汤',    soup:'#F1A63F', a:'cream',  b:'pumpkin'},
+  {n:'南瓜土豆汤',  soup:'#EFAE5E', a:'pumpkin',b:'potato'},
+  {n:'白菜豆腐汤',  soup:'#EBF0D6', a:'cabbage',b:'tofu'},
+  {n:'虾仁蔬菜汤',  soup:'#F0DCB6', a:'shrimp', b:'cabbage'},
+  {n:'苹果甜汤',    soup:'#F4CE96', a:'apple',  b:'apple'}
+];
+function soupArtOf(n){
+  for(var i=0;i<SOUP_ART_LIST.length;i++){ if(SOUP_ART_LIST[i].n===n) return SOUP_ART_LIST[i]; }
+  return null;
+}
+function _soupTopping(k,px,py,rot){
+  if(k==='egg'){ ctx.save(); ctx.translate(px,py); ctx.rotate(rot||0); ell(0,0,3.4,1.7,'#FFE08A','rgba(226,180,90,0.55)',0.8); ell(1,0.3,1.8,0.9,'#FFF6D8',null); ctx.restore(); }
+  else if(k==='fish'){ ctx.save(); ctx.translate(px,py); ctx.rotate(rot||0); rrect(-3.6,-1.7,7.2,3.4,1.6,'#F7DCC4','#D9A483',0.9); ctx.strokeStyle='#E79A86'; ctx.lineWidth=0.9; ctx.beginPath(); ctx.moveTo(-1.4,-1.2); ctx.lineTo(1.6,-1.2); ctx.stroke(); ctx.restore(); }
+  else if(k==='fishBig'){ ell(px,py,4.2,2.4,'#CDB988','#9C8556',1); ctx.fillStyle='#9C8556'; ctx.beginPath(); ctx.moveTo(px+3.6,py); ctx.lineTo(px+6.4,py-1.9); ctx.lineTo(px+6.4,py+1.9); ctx.closePath(); ctx.fill(); }
+  else if(k==='fishDark'){ ell(px,py,3.6,2.1,'#55665E','#33443C',1); }
+  else if(k==='tofu'){ rrect(px-2,py-1.6,4,3.2,0.9,'#FBF6E8','#D7C9A8',0.8); }
+  else if(k==='tomato'){ rrect(px-2,py-1.4,4,2.8,0.9,'#E8644A','#C2452F',0.7); }
+  else if(k==='carrot'){ ctx.save(); ctx.translate(px,py); ctx.rotate(rot||0.4); ell(0,0,2.4,1.1,'#F28C3E','#C96A28',0.7); ctx.restore(); }
+  else if(k==='potato'){ ell(px,py,1.7,1.4,'#EFDFA2','#CBB877',0.7); }
+  else if(k==='pumpkin'){ rrect(px-1.6,py-1.3,3.2,2.6,0.8,'#F5A93F','#D2822A',0.7); }
+  else if(k==='cabbage'){ ctx.save(); ctx.translate(px,py); ctx.rotate(rot||-0.3); ell(0,0,2.6,1.4,'#9ACB76','#6FA254',0.7); ctx.restore(); }
+  else if(k==='shrimp'){ ctx.strokeStyle='#F08B72'; ctx.lineWidth=1.9; ctx.beginPath(); ctx.arc(px,py,2.2,Math.PI*0.45,Math.PI*1.75); ctx.stroke(); circ(px-2.1,py-1.3,0.8,'#F9A992',null); }
+  else if(k==='apple'){ ctx.save(); ctx.translate(px,py); ctx.rotate(rot||0.3); ell(0,0,2.4,1.6,'#F6E3A0','#D9B96A',0.7); ctx.restore(); }
+  else if(k==='cream'){ ctx.strokeStyle='rgba(255,252,238,0.95)'; ctx.lineWidth=1.5; ctx.beginPath(); ctx.arc(px,py,2.8,0,Math.PI*1.9); ctx.stroke(); }
+}
+/* 画一只汤碗：碗身 + 汤面 + 两种配料 + 热气 */
+function drawSoupBowl(n,x,y,s){
+  var art=soupArtOf(n)||{soup:'#F7E3AE',a:'egg',b:'egg'};
+  ctx.save(); ctx.translate(x,y); ctx.scale(s||1,s||1);
+  ell(0,9.4,11.4,3, 'rgba(96,86,64,0.16)',null);
+  ell(0,8,5.4,2,'#E6EDEF',null);
+  var bg=ctx.createLinearGradient(-12,0,12,0);
+  bg.addColorStop(0,'#FFFFFF'); bg.addColorStop(0.55,'#F3F7F8'); bg.addColorStop(1,'#DCE6EA');
+  ctx.fillStyle=bg;
+  ctx.beginPath(); ctx.moveTo(-11,-4); ctx.quadraticCurveTo(-9.6,8,-5.6,10.6);
+  ctx.lineTo(5.6,10.6); ctx.quadraticCurveTo(9.6,8,11,-4); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle='rgba(132,150,158,0.55)'; ctx.lineWidth=1.5; ctx.stroke();
+  ell(0,-4,11,4.2,'#FFFFFF','rgba(132,150,158,0.55)',1.5);
+  /* 汤面 */
+  ell(0,-3.8,9.4,3.1,art.soup,'rgba(150,120,80,0.28)',0.9);
+  ell(-2.4,-4.6,3.4,1.1,'rgba(255,255,255,0.42)',null);
+  /* 配料两份 */
+  _soupTopping(art.a,-3.6,-3.4,-0.25);
+  _soupTopping(art.b,3.4,-3.0,0.3);
+  _soupTopping(art.a,4.6,-5.2,0.5);
+  _soupTopping(art.b,-5.4,-5.0,0.1);
+  /* 热气 */
+  ctx.strokeStyle='rgba(255,255,255,0.72)'; ctx.lineWidth=1.5; ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(-3.4,-8.6); ctx.quadraticCurveTo(-1.6,-11.6,0.2,-8.8);
+  ctx.moveTo(3.0,-8.4); ctx.quadraticCurveTo(4.8,-11.4,6.6,-8.6); ctx.stroke();
+  ctx.restore();
+}
+function isSoupDish(n){ return !!soupArtOf(n||''); }
 function drawItemIcon(item,x,y,s,noBoost){
   s=(s||1)*(noBoost?1:1.2);
   if(!item) return;
+  /* v934：汤类（菜谱成品）优先走专属碗面 */
+  if(item&&item.name&&isSoupDish(item.name)){ drawSoupBowl(item.name,x,y,s); return; }
   if(item&&item.up==='bed'){ drawUpgradeGlyph('软床垫',x,y,s*0.9); return; }
   if(item&&item.up==='vac'){ drawUpgradeGlyph('吸尘器',x,y,s*0.9); return; }
   if(item&&item.up==='dish'){ drawUpgradeGlyph('洗碗机',x,y,s*0.9); return; }
@@ -27628,9 +27697,12 @@ function drawPanel(){
     rrect(r.x,r.y,r.w,r.h,16); ctx.stroke();
     if(_wardSel&&i===p2WardSel){ ctx.save(); ctx.strokeStyle='#FFFFFF'; ctx.lineWidth=2.5; rrect(r.x+4,r.y+4,r.w-8,r.h-8,12); ctx.stroke(); ctx.restore(); }
     var _hasTrial=(info.kind==='cloth'&&!info.home&&!row.bag&&!row.freeTreat);
-    var _textW=Math.max(120,r.w-(_hasTrial?244:188));
+    var _cookIcon=(info.kind==='cook');
+    var _textW=Math.max(120,r.w-(_hasTrial?244:188)-(_cookIcon?74:0));
+    var _tx=r.x+24+(_cookIcon?74:0);
+    if(_cookIcon) drawItemIcon({name:row.name}, r.x+58, r.y+r.h/2, 1.6, true);
     ctx.font='800 37.4px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle='#4A3826'; ctx.fillText(fitPanelText(row.name,_textW),r.x+24,r.y+35);
+    ctx.fillStyle='#4A3826'; ctx.fillText(fitPanelText(row.name,_textW),_tx,r.y+35);
     ctx.font='600 26.5px "Douyin Sans","PingFang SC",sans-serif';
     ctx.fillStyle='#9A7B55';
     var sub=row.desc;
@@ -27638,7 +27710,7 @@ function drawPanel(){
     else if(info.kind==='cloth'){ if(row.warmth!=null){ var wl=row.warmth>0?'+'+row.warmth:(row.warmth<0?'−'+Math.abs(row.warmth):'0'); sub='保暖'+wl+' · 适合'+row.season+' · '+sub; } }
     else if(info.kind==='cook'){ sub=row.desc.replace(/，?\s*饱腹\s*\+?\d+/g,''); }
     else if(info.kind==='arcade') sub+='';
-    ctx.fillText(fitPanelText(sub,_textW),r.x+24,r.y+64);
+    ctx.fillText(fitPanelText(sub,_textW),_tx,r.y+64);
 
     var disabled=rowDisabled(info,row), label=row.price!=null?row.price+'¥':'';
     if(row.freeTreat){ label='免费'; }
