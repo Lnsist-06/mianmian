@@ -14002,6 +14002,11 @@ function scrollPanelSel(){
   if(r.y<146) panelScroll=Math.max(0, panelScroll-(146-r.y));
   else if(r.y+86>626) panelScroll=Math.min(panelMax, panelScroll+(r.y+86-626));
 }
+function scrollWardSel2(){   /* v952：同屏衣柜里 2P 的选中框保持在可视区 */
+  var r=rowRect(p2WardSel);
+  if(r.y<146) panelScroll=Math.max(0, panelScroll-(146-r.y));
+  else if(r.y+86>626) panelScroll=Math.min(panelMax, panelScroll+(r.y+86-626));
+}
 
 function ownedPet(id){ return pets.some(function(p){return p.id===id;}); }
 function petCount(id){ return pets.filter(function(p){return p.id===id;}).length; }
@@ -17392,7 +17397,7 @@ function drawCover(t){
   })();
   /* v805：封面右下角版本号角标，两边核对版本用（最后画，不被场景盖住） */
   try{ ctx.save(); ctx.textAlign='right'; ctx.font='700 34.3px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v951',W-14,H-10); ctx.restore(); }catch(e){}
+    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v952',W-14,H-10); ctx.restore(); }catch(e){}
 }
 
 function drawBigTree(t){
@@ -27987,7 +27992,7 @@ function drawPanel(){
     else if(info.kind==='cloth'){
       if(info.home){
         if(row.bagStyle){ label=(bagStyle===row.bagStyle)?'正在背':'背上'; }
-        else { var bz=clothBusy(row.id); label=worn[row.id]?'脱下':(bz==='rack'?'晾干中':(bz?'清洗中':'穿上')); }
+        else { var _wl2=(duoOn&&WEAR_WHO==='p2')?p2Worn:worn; var bz=clothBusy(row.id); label=_wl2[row.id]?'脱下':(bz==='rack'?'晾干中':(bz?'清洗中':'穿上')); }   /* v952：2P 换装时按钮跟 2P 显示穿上/脱下 */
       } else { label=row.bag?(bagTier>=row.bagTier?'已购':(row.price+'¥')):(ownedCloth[row.id]?'已购':(row.price+'¥')); }
     }
     else if(info.kind==='vehicle'){
@@ -31205,13 +31210,21 @@ function update(dt){
       if(editLayout){ if(gB&&!wasB){ exitLayout(); } return; }
       if(panel){
         var _pi=panelRows(); var _pn=_pi.rows.length;
-        if(panelSel>=_pn) panelSel=Math.max(0,_pn-1);
-        if(gAxisUp&&_pn>0){ panelSel=(panelSel+_pn-1)%_pn; sClick(); scrollPanelSel(); }
-        if(gAxisDown&&_pn>0){ panelSel=(panelSel+1)%_pn; sClick(); scrollPanelSel(); }
-        if(duoOn&&panel==='wardrobe'){ p1WardSel=panelSel; }   /* v887 */
+        var _duoWard=(duoOn&&panel==='wardrobe');   /* v952：同屏衣柜手柄归 2P——摇杆动白色选中框、A 换 2P 自己的衣服 */
+        if(_duoWard){
+          if(p2WardSel>=_pn) p2WardSel=Math.max(0,_pn-1);
+          if(gAxisUp&&_pn>0){ p2WardSel=(p2WardSel+_pn-1)%_pn; sClick(); scrollWardSel2(); }
+          if(gAxisDown&&_pn>0){ p2WardSel=(p2WardSel+1)%_pn; sClick(); scrollWardSel2(); }
+          p1WardSel=panelSel;
+        } else {
+          if(panelSel>=_pn) panelSel=Math.max(0,_pn-1);
+          if(gAxisUp&&_pn>0){ panelSel=(panelSel+_pn-1)%_pn; sClick(); scrollPanelSel(); }
+          if(gAxisDown&&_pn>0){ panelSel=(panelSel+1)%_pn; sClick(); scrollPanelSel(); }
+        }
         if(gRy!==0){ panelScroll=Math.max(0,Math.min(panelMax,panelScroll+gRy*500*dt)); }
         if(gA&&!wasA){
           if(confirmRow!=null){ handlePanelClick({x:650,y:492,w:220,h:48}); }
+          else if(_duoWard&&_pn>0){ var _ww2=WEAR_WHO; WEAR_WHO='p2'; var _rw2=rowRect(p2WardSel); handlePanelClick({x:_rw2.x+_rw2.w-130+59,y:_rw2.y+_rw2.h/2}); WEAR_WHO=_ww2; }
           else if(_pn>0){ var _rr=rowRect(panelSel); handlePanelClick({x:_rr.x+_rr.w-130+59,y:_rr.y+_rr.h/2}); }
         }
         if(gX&&!wasX && _pi.kind==='cloth' && !_pi.home && _pn>0){
