@@ -1,1 +1,1 @@
-{"note":"v979：修好背包长名字溢出、双人选中框删件错位、上架清错框、展台抢用 2P 摆件。","apk":"https://lnsist-06.github.io/mianmian/mianmian.apk","versionName":"2.29","versionCode":40}
+{"note":"v980：联机改为 PeerJS/WebRTC 直连，位置 120ms 同步 + 远端插值，最多 4 只兔子同房间。","apk":"https://lnsist-06.github.io/mianmian/mianmian.apk","versionName":"2.30","versionCode":41}
