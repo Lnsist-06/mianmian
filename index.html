@@ -1614,6 +1614,7 @@ var carriedPet=null;   // 抱在手上的小动物
 var washWorn=null;   // 机洗期间暂存身上脱下的衣物
 var washerCycle=null; // 洗衣机后台洗涤 {t,dur,worn}，期间不锁定角色
 var washerDone=null, washerDoneP2=false;  // 洗衣机洗净、留在机筒里待手动取出的衣物快照；washerDoneP2=这筒是二号兔的
+var cookWho=null;   /* v967：谁在灶台前炒的菜（二号兔开面板就别把绵绵拽过去） */
 var washCold=false;   // 本轮手洗是否触发冬天冻手吐槽
 var washEmpty=false;  // 无限制下空盆演示手洗（没有脏衣服也照样搓）
 var rackClothes=null; // 阳台上晾晒的衣物（洗完还没收回）
@@ -13064,6 +13065,8 @@ function tryInteract(){
           return p2Worn[k]&&k!=='glasses'&&k!=='gauge';
         });
         if(pdirty.length===0){ openDialog(p2Name(),[p2Name()+'身上没有衣服可洗啦～']); break; }
+        if(!adminUnlimited && soap<1 && detergent<1){ toast('盆里还缺一块肥皂或一袋洗衣粉，没法手洗'); sClick(); break; }   /* v967：二号兔手洗也要消耗肥皂 */
+        if(!adminUnlimited){ if(soap>=1) soap-=1; else detergent-=1; }
         var psnap={};
         var ptid=pdirty[0];
         for(var pi3=1;pi3<pdirty.length;pi3++){ if(dirtOf(pdirty[pi3])>dirtOf(ptid)) ptid=pdirty[pi3]; }
@@ -13177,7 +13180,7 @@ function tryInteract(){
       cutStage=1; sChime();
       break;
     }
-    case 'cook': openPanel('cook'); break;
+    case 'cook': cookWho=fromP2?'p2':null; openPanel('cook'); break;   /* v967：记下是谁开的灶台 */
     case 'fridge': if(!hasFridge){ toast('还没买冰箱，去家具城看看吧'); break; } fridgeOpen=true; fridgeScroll=0; sClick(); break;
     case 'medbox': if(!hasMedBox){ toast('还没买药箱，去家具城看看吧'); break; } medBoxOpen=true; medBoxScroll=0; medBoxSel=0; sClick(); break;
     case 'nightstand': nightOpen=true; nightScroll=0; nightZone=0; nightSel=0; sClick(); break;
@@ -13633,14 +13636,38 @@ function p2EatBag(i){
     toast('二号兔吃了炒糊的菜，表情扭曲……'); sChime();
     return;
   }
+  if(it.kind==='feverMed'||it.kind==='icepack'||it.kind==='medicine'){   /* v967：药品不是零食，二号兔不会生病，别白白吃掉 */
+    toast('二号兔没生病，'+it.name+'先留着吧，别当零食吃哦'); sClick(); return;
+  }
   if(it.kind==='dish'||it.kind==='tool'){ toast('这个不能吃哦'); return; }
+  /* v967：二号兔喝饮料也留空瓶、涨膀胱，和绵绵喝同一套规矩 */
+  if(it.kind==='drink'){
+    bag.splice(i,1); if(p2Sel>=bag.length) p2Sel=bag.length-1<0?-1:bag.length-1;
+    var dv=(it.val!=null?it.val:10);
+    p2.hunger=Math.min(100,p2.hunger+dv);
+    p2.bladder=Math.min(100,p2.bladder+dv*0.6);
+    p2Eat={item:it,t:0,dur:1.2};
+    unlockFood(it);
+    var p2Bottle=(bagCount()<bagMax);
+    if(p2Bottle) bag.push({kind:'bottle',name:'塑料瓶',emoji:''});
+    toast('二号兔喝完了「'+it.name+'」'+(p2Bottle?'，留下一个空塑料瓶':'（背包满了，空瓶没处放）')); sDrink(); saveGame();
+    return;
+  }
+  var p2Dish=it.dish||null;   /* v967：碗装菜吃完要还一只脏碗 */
   bag.splice(i,1); if(p2Sel>=bag.length) p2Sel=bag.length-1<0?-1:bag.length-1;
   if(p2Sel>=bag.length) p2Sel=-1;
   var v=(it.val!=null?it.val:15);
   p2.hunger=Math.min(100,p2.hunger+v);
   p2.mood=Math.min(100,p2.mood+5);
   p2Eat={item:it,t:0,dur:1.6};
-  toast('二号兔开吃「'+it.name+'」，饱腹 +'+v); sChime(); saveGame();
+  unlockFood(it);
+  if(p2Dish){
+    var p2DirtyName=p2Dish==='白瓷碗'?'脏白瓷碗':'脏盘子';
+    bag.push({kind:'dish',dirty:true,name:p2DirtyName,emoji:p2Dish==='白瓷碗'?'':'',cleanOf:p2Dish});
+    toast('二号兔吃了「'+it.name+'」，留下一只'+p2DirtyName+'，记得拿去厨房水槽洗'); sChime(); saveGame();
+  } else {
+    toast('二号兔开吃「'+it.name+'」，饱腹 +'+v); sChime(); saveGame();
+  }
 }
 /* 物品分类短标签：食物标饱腹、食材标可烹饪、道具标用途 */
 function itemSubLabel(it){
@@ -13871,9 +13898,15 @@ function cookRecipe(recipe){
     else toast('食材不够');
     return;
   }
+  var _cWho=cookWho; cookWho=null;   /* v967：谁开的灶台谁炒 */
   closePanel();
-  player.x=560; player.y=566;
-  actionAnim={type:'cook', t:2.4, dur:2.4, recipe:recipe};   // 先翻炒动画，结束回调里再出锅入包
+  if(_cWho==='p2'){
+    p2.x=560; p2.y=566; p2.tx=p2.x; p2.ty=p2.y; p2.moving=false;
+    actionAnim={type:'cook', who:'p2', t:2.4, dur:2.4, recipe:recipe};
+  } else {
+    player.x=560; player.y=566;
+    actionAnim={type:'cook', t:2.4, dur:2.4, recipe:recipe};   // 先翻炒动画，结束回调里再出锅入包
+  }
   sChime();
 }
 
@@ -17493,7 +17526,7 @@ function drawCover(t){
   })();
   /* v805：封面右下角版本号角标，两边核对版本用（最后画，不被场景盖住） */
   try{ ctx.save(); ctx.textAlign='right'; ctx.font='700 34.3px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v966',W-14,H-10); ctx.restore(); }catch(e){}
+    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v967',W-14,H-10); ctx.restore(); }catch(e){}
 }
 
 function drawBigTree(t){
@@ -30471,7 +30504,9 @@ function drawGameHUD(t,dt){
   if(duoOn&&p2){
     /* v966：二号兔卡的脏度看它自己（p2.clean），不再抄绵绵的衣脏/病/困标签 */
     var _l2p='金币 '+gold+(wornHasCloth(p2Worn)?'　衣脏 '+Math.max(0,Math.min(100,Math.floor(100-(p2.clean==null?100:p2.clean))))+'%':'');
-    journalCard(880,(p2.name||p2Name()),_l[0],_l2p,p2.hunger,p2.mood,p2.bladder,(p2.clean==null?100:p2.clean));
+    var _ambStr2=((p2Worn&&p2Worn.gauge)?('　'+_ambLabel+' '+_ambR+'℃'):'');   /* v967：气温看二号兔自己戴没戴气温表 */
+    var _l2a=season.name+' · '+String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0')+(night?' 夜':' 昼')+_ambStr2;
+    journalCard(880,(p2.name||p2Name()),_l2a,_l2p,p2.hunger,p2.mood,p2.bladder,(p2.clean==null?100:p2.clean));
   }
 
   // 外部音乐、相机、设置：奶油糖果按钮（坐标和命中区不变）
@@ -31588,7 +31623,8 @@ function update(dt){
       if(actionAnim.who==='p2'){ if(p2){ p2.clean=Math.min(100,Math.max(0,(p2.clean==null?100:p2.clean)+100/actionAnim.dur*dt)); } }   /* v954：2P 洗澡只清 2P */
       else { clean=Math.min(100,clean+100/actionAnim.dur*dt); }   // 洗澡只清自己身上脏度，衣服脏度保留
     } else if(actionAnim.type==='wash'){
-      if(washWorn){ for(var wid in washWorn){ if(washWorn[wid]&&wid!=='glasses'&&wid!=='gauge') clothDirt[wid]=Math.max(0,dirtOf(wid)-100/actionAnim.dur*dt); } }
+      if(actionAnim.who==='p2'){ if(washWornP2){ p2.clean=Math.min(100,Math.max(0,(p2.clean==null?100:p2.clean)+100/actionAnim.dur*dt)); } }   /* v967：二号兔手洗时自己的干净条跟着涨 */
+      else if(washWorn){ for(var wid in washWorn){ if(washWorn[wid]&&wid!=='glasses'&&wid!=='gauge') clothDirt[wid]=Math.max(0,dirtOf(wid)-100/actionAnim.dur*dt); } }
       refreshDirty();  // 洗衣慢慢去脏（单件）
     } else if(actionAnim.type==='dance'){
       if(actionAnim.who==='p2'){ p2.mood=100; } else { mood=100; }   /* v962：2P 跳舞回的是二号兔的心情 */
@@ -31694,6 +31730,7 @@ function update(dt){
       } else if(at==='bath'){
         if(animWho==='p2'){
           p2.clean=100;
+          addGameMinutes(30);   /* v967：二号兔泡澡和绵绵一样耗掉 30 分钟 */
           if(bathWornP2){ Object.assign(p2Worn,bathWornP2); bathWornP2=null; }   /* v843：2P 的衣服穿回 2P 身上 */
           p2.x=200; p2.y=614;
           openDialog(p2Name(),[p2Name()+'泡完澡啦，浑身清爽！']); sChime();
@@ -31709,6 +31746,7 @@ function update(dt){
         addGameMinutes(15);
         if(animWho==='p2'){
           /* v844：2P 手洗自己的衣服 */
+          p2.clean=100;   /* v967：二号兔洗完自己的衣服，干净条回满 */
           if(washWornP2 && Object.keys(washWornP2).length){
             if(bagCount()<bagMax){
               bag.push({kind:'wetCloth',name:'湿衣服',emoji:'',worn:washWornP2,p2:true});
