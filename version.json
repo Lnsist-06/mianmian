@@ -1,1 +1,1 @@
-{"note":"加强开屏动画：卡片外多了挥手眨眼的小兔和“再等一下下～”气泡，背景加云朵、飞鸟、奶油小山坡、花瓣小泡泡；标题逐字蹦出，进度条走过留下三串小脚印，文案分三段变化（v975）。","apk":"https://lnsist-06.github.io/mianmian/mianmian.apk","versionName":"2.25","versionCode":36}
+{"note":"开屏小兔换成游戏本体同一只：直接调用主屋里的 drawBunny 绘制，头身比、长耳朵、圆豆眼、W 嘴和腮红都和绵绵一致；仍保留挥手、眨眼和“再等一下下～”气泡（v976）。","apk":"https://lnsist-06.github.io/mianmian/mianmian.apk","versionName":"2.26","versionCode":37}
