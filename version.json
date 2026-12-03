@@ -1,1 +1,1 @@
-{"note":"联机创建房间修复：云端房间库免费额度（100 条）已经用满，点「创建房间」请求被拒、界面上又没有提示，所以看起来像按钮点不动；改成每个房间使用独立存储空间，不再受旧库容量限制，4 位房间码照旧；同时多人面板补上轻提示，创建失败不再静默。双端实测：A 建房 8988，B 输入房间码加入成功，两边都看到两只兔子（v973）。","apk":"https://lnsist-06.github.io/mianmian/mianmian.apk","versionName":"2.23","versionCode":34}
+{"note":"新增开屏动画：打开游戏先在封面上播 2.45 秒奶油手账加载卡，树屋小兔徽章和花瓣慢慢出现，进度走完淡出回封面；0.45 秒后点一下可跳过（v974）。","apk":"https://lnsist-06.github.io/mianmian/mianmian.apk","versionName":"2.24","versionCode":35}
