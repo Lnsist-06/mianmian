@@ -7619,7 +7619,7 @@ function auctionPlayerBid(){
   if(bagCount()>=bagMax){ toast('背包满啦，腾出一格再来拍'); sClick(); return; }
   var next=(lot.leader==='拍卖师')?lot.current:(lot.current+lot.inc);
   var payNext=phoneAuctionPay(next);
-  if(gold<payNext){ toast('金币不够，这一口要 '+next+' 金币'+(payNext<next?'（今日9折，实付 '+payNext+'）':'') ); sClick(); return; }
+  if(gold<payNext){ toast('金币不够，这一件要 '+next+' 金币'+(payNext<next?'（今日9折，实付 '+payNext+'）':'') ); sClick(); return; }
   lot.current=next; lot.leader='你'; lot.timer=Math.max(lot.timer,4.0); lot.flash=0.6;
   auctionSay('绵绵出价 '+next+' 金币！还有加价的吗？'+(phoneAuctionDiscountToday()?'（今日9折）':''),4.0);
   sAuctionBell();   /* v654：出价成功直接在拍品板更新，不弹 toast */
@@ -12873,6 +12873,7 @@ function tryInteract(){
       if(!auctionOpenNow()){ toast('拍卖会还没开始，晚上 10 点到 2 点再来吧'); sClick(); break; }
       enterAuctionLive(); break;
     case 'auctionSeat':
+      if(fromP2){ openDialog(p2Name(),['竞拍要绵绵自己坐上凳子出价哦，二号兔在旁边陪着就好～']); break; }   /* v970 */
       auctionSeatInteract(); break;
     case 'arcadeMachine': {
       var ag=arcadeGoods.find(function(g){return g.id===pt.game;});
@@ -13180,10 +13181,11 @@ function tryInteract(){
       }
       var _wmWorn=fromP2?p2Worn:worn;   /* v962：2P 按洗衣机，洗的是二号兔自己的衣服 */
       var _wmDirt=fromP2?(100-(p2.clean==null?100:p2.clean)):clothDirty;   /* v966：2P 按自己身上的脏度判断干不干净 */
+      if(fromP2 && !clothesGoods.some(function(r){return _wmWorn[r.id]&&r.id!=='gauge';})){ openDialog(p2Name(),['二号兔身上没穿衣服，洗衣机里空空的，没什么可洗的～']); break; }   /* v970：别空转白耗肥皂 */
       if(!adminUnlimited && _wmDirt<=2 && !clothesGoods.some(function(r){return _wmWorn[r.id]&&r.id!=='gauge';})){
         openDialog(fromP2?p2Name():playerName,['衣服干干净净的，不用机洗啦～']); break;
       }
-      if(!adminUnlimited && soap<1 && detergent<1){ toast('洗衣服需要一块肥皂或一袋洗衣粉（/）'); sClick(); break; }
+      if(!adminUnlimited && soap<1 && detergent<1){ toast('洗衣服需要一块肥皂或一袋洗衣粉，先去小商店买吧～'); sClick(); break; }
       if(!adminUnlimited){ if(soap>=1) soap-=1; else detergent-=1; }
       var cycleWorn=Object.assign({},_wmWorn);
       cycleWorn.glasses=false;   // 眼镜不进洗衣机，一直戴在身上
@@ -13317,11 +13319,20 @@ function tryInteract(){
         if(p2Sel===wi) p2Sel=-1; else if(p2Sel>wi) p2Sel--;
       }
       /* v844：2P 的湿衣服单独晾单独收回 */
-      if(wornHasCloth(addedP2)){
-        if(rackClothesP2&&dryT2>=DRY_TIME){ Object.assign(p2Worn,rackClothesP2); rackClothesP2=null; dryT2=0; toast('二号兔晾干的衣服收回来穿好啦'); sChime(); }
+      var hadP2Wet=wornHasCloth(addedP2);   /* v970 */
+      var _p2RackDone=false;
+      if(rackClothesP2&&dryT2>=DRY_TIME){ Object.assign(p2Worn,rackClothesP2); rackClothesP2=null; dryT2=0; toast('二号兔晾干的衣服收回来穿好啦'); sChime(); _p2RackDone=true; }   /* v970：晾干的随时收 */
+      if(hadP2Wet){
         if(!rackClothesP2){ rackClothesP2=addedP2; rackClothesP2.wet=true; dryT2=0; addedP2={}; toast('二号兔的湿衣服挂上来晾干啦'); }
         else { Object.assign(rackClothesP2,addedP2); addedP2={}; toast('二号兔的湿衣服并进去一起晾啦'); }
+        _p2RackDone=true;
       }
+      if(_p2RackDone){
+        if(rackClothesP2&&dryT2>0){ var _ppc=Math.floor(Math.min(1,dryT2/DRY_TIME)*100); openDialog(p2Name(),['二号兔的衣服还在吹风晾晒…（'+_ppc+'%），再等一会儿就干透啦。']); }
+        saveGame();
+        if(!wornHasCloth(added)) break;
+      }
+      if(rackClothesP2){ var _pp2=Math.floor(Math.min(1,dryT2/DRY_TIME)*100); openDialog(p2Name(),['二号兔的衣服还在吹风晾晒…（'+_pp2+'%），再等一会儿就干透啦。']); saveGame(); break; }   /* v970：二号兔自己那架在晾时给进度，别再说空 */
       /* 只晾背包里取出的湿衣服，不脱身上原本穿着的衣物 */
       if(wetCloth>20) wetCloth=0;
       /* 架上衣服已干透：优先收回穿回；若还有新湿衣，顺势挂上一起晾 */
@@ -14126,7 +14137,7 @@ function handlePanelClick(p){
       }
       if(info.kind==='washer'){
         if(!hasHanger){ toast('还没有衣架，先去商店买个衣架，洗完要晾到阳台'); return; }
-        if(!adminUnlimited && soap<1&&detergent<1){ toast('洗衣服需要一块肥皂或一袋洗衣粉（/）'); return; }
+        if(!adminUnlimited && soap<1&&detergent<1){ toast('洗衣服需要一块肥皂或一袋洗衣粉，先去小商店买吧～'); return; }
         if(!adminUnlimited){ if(soap>=1) soap-=1; else detergent-=1; }
         var cycleWorn=Object.assign({},worn);       // 脱下身上所有衣物，后台洗完再晾到阳台
         cycleWorn.glasses=false; cycleWorn.gauge=false;
@@ -17581,7 +17592,7 @@ function drawCover(t){
   })();
   /* v805：封面右下角版本号角标，两边核对版本用（最后画，不被场景盖住） */
   try{ ctx.save(); ctx.textAlign='right'; ctx.font='700 34.3px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v969',W-14,H-10); ctx.restore(); }catch(e){}
+    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v970',W-14,H-10); ctx.restore(); }catch(e){}
 }
 
 function drawBigTree(t){
