@@ -10504,7 +10504,7 @@ function takeMailLetters(){
   toast('拿了 1 封给「'+nm+'」的信，占 1 格背包（'+bagCount()+'/'+bagMax+'），找到同名的人递给她'); sClick(); saveGame();
 }
 function dropMailFromBag(it){
-  for(var i=0;i<bag.length;i++){ if(bag[i]===it){ bag.splice(i,1); if(selBag===i) selBag=-1; else if(selBag>i) selBag--; break; } }
+  for(var i=0;i<bag.length;i++){ if(bag[i]===it){ bag.splice(i,1); syncBagSelAfterRemove(i); break; } }
 }
 function deliverMail(li){
   var L=mailLetters[li]; if(!L) return;
@@ -12769,7 +12769,7 @@ function tryInteract(){
       var fi=-1;
       for(var vi=0;vi<bag.length;vi++){ if(bag[vi].kind==='food'&&!bag[vi].noodle){ fi=vi; break; } }
       if(fi<0){ openDialog(visitor.name,['来串门啦，家里有没有好吃的招待一下呀？','（背包里放一份食物就能招待邻居）']); break; }
-      var fed=bag.splice(fi,1)[0];
+      var fed=bag.splice(fi,1)[0]; syncBagSelAfterRemove(fi);
       var gift=visitor.kind==='cat'?20:(8+Math.floor(Math.random()*8));
       gold+=gift;
       if(fromP2) p2.mood=Math.min(100,p2.mood+10); else mood=Math.min(100,mood+10);   /* v964：谁招待邻居，心情给谁 */
@@ -12922,9 +12922,7 @@ function tryInteract(){
       var bn=-1;
       for(var bi2=0;bi2<bag.length;bi2++){ if(bag[bi2].tool==='broom'){ bn=bi2; break; } }
       if(bn>=0){
-        if(selBag===bn) selBag=-1;
-        if(p2Sel===bn) p2Sel=-1;   /* v963：二号兔的选中格 */
-        bag.splice(bn,1); broomStored=true;
+        bag.splice(bn,1); syncBagSelAfterRemove(bn); broomStored=true;
         toast('扫把靠在角落收纳好了'); sChime(); saveGame();
       } else if(broomStored){
         if(bagCount()>=bagMax){ toast('背包满啦，先腾个位置再拿扫把'); sClick(); break; }
@@ -13210,6 +13208,7 @@ function tryInteract(){
       for(var ci=0;ci<bag.length;ci++){ if(bag[ci].fish&&!bag[ci].fishCut){ fi=ci; break; } }
       if(fi<0 && !adminUnlimited){ openDialog(playerName,['砧板上还空空的，背包里没有生鱼，先去公园湖边钓一条回来吧～']); break; }
       cutFishItem=fi>=0?bag.splice(fi,1)[0]:{kind:'food',name:'鲜鱼',emoji:'',fish:true,raw:true,whole:true,val:35};
+      if(fi>=0) syncBagSelAfterRemove(fi);
       player.x=430; player.y=500; player.dir=1; player.moving=false;
       toastMsg=null; toastTimer=0;
       cutDone=false;
@@ -13932,11 +13931,11 @@ function canCook(recipe){
 function consumeCookIngredients(recipe){
   var need=recipe.need||{};
   function takeFood(name){
-    for(var i=0;i<bag.length;i++){ if(bag[i].kind==='food'&&bag[i].name===name){ bag.splice(i,1); return true; } }
+    for(var i=0;i<bag.length;i++){ if(bag[i].kind==='food'&&bag[i].name===name){ bag.splice(i,1); syncBagSelAfterRemove(i); return true; } }
     return false;
   }
   function takeDish(){
-    for(var i=0;i<bag.length;i++){ if(bag[i].kind==='dish'&&!bag[i].dirty){ bag.splice(i,1); return true; } }
+    for(var i=0;i<bag.length;i++){ if(bag[i].kind==='dish'&&!bag[i].dirty){ bag.splice(i,1); syncBagSelAfterRemove(i); return true; } }
     if(rackDishes.length){ rackDishes.pop(); return true; }
     return false;
   }
@@ -13945,7 +13944,7 @@ function consumeCookIngredients(recipe){
     for(var ni=0;ni<bag.length;ni++){
       if(bag[ni].noodle){
         bag[ni].uses=(bag[ni].uses==null?3:bag[ni].uses)-1;
-        if(bag[ni].uses<=0) bag.splice(ni,1);
+        if(bag[ni].uses<=0){ bag.splice(ni,1); syncBagSelAfterRemove(ni); }
         break;
       }
     }
@@ -17595,7 +17594,7 @@ function drawCover(t){
   })();
   /* v805：封面右下角版本号角标，两边核对版本用（最后画，不被场景盖住） */
   try{ ctx.save(); ctx.textAlign='right'; ctx.font='700 34.3px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v976',W-14,H-10); ctx.restore(); }catch(e){}
+    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v977',W-14,H-10); ctx.restore(); }catch(e){}
 }
 
 function drawBigTree(t){
@@ -25357,6 +25356,13 @@ function drawStorePlant(x,y,leafCol){ /* v941：街边店门口的盆栽全部�
 
 
 /* 头顶对话气泡 */
+function drawP2HintBubble(px,py,sc){
+  if(!p2||!p2.hint) return;
+  var _near=!!(nearPoint&&nearPoint.hint&&Math.abs(p2.x-player.x)<160&&Math.abs(p2.y-player.y)<90);
+  if(_near&&p2.hint===nearPoint.hint) return;   /* v977：两兔挨着且提示一样，只留 1P 一个气泡，别叠成重影 */
+  if(_near){ drawBubble(px+54,py-20,p2.hint,1.3); return; }   /* 提示不同则把 2P 气泡挪到右上方，避开 1P */
+  drawBubble(px,py,p2.hint,sc);
+}
 function drawBubble(x,y,text,sc){
   sc=sc||1;
   if(sc!==1){ ctx.save(); ctx.translate(x,y); ctx.scale(sc,sc); drawBubble(0,0,text,1); ctx.restore(); return; }
@@ -30002,6 +30008,12 @@ function drawInteractionUI(t){
 var hintTimer=0;
 /* 背包物品栏 */
 var BAG_S=79, BAG_GAP=14, BAG_Y=623;
+/* v977：背包删掉一件后，1P 白框 / 2P 黄框一起跟着挪；删的就是选中那件才清空，别指向下一件或空格 */
+function syncBagSelAfterRemove(i){
+  if(i<0) return;
+  if(selBag===i) selBag=-1; else if(selBag>i) selBag--;
+  if(p2Sel===i) p2Sel=-1; else if(p2Sel>i) p2Sel--;
+}
 function bagSlotRect(i){
   var total=bagMax*BAG_S+(bagMax-1)*BAG_GAP;
   var x0=W/2-total/2;
@@ -30043,8 +30055,10 @@ function drawBagBar(){
     }
     /* v843：同屏模式——2P 选中的格子画实心黄框，和 1P 白框分开各拿各的 */
     if(duoOn&&i===p2Sel&&p2Sel>=0){
-      ctx.strokeStyle='#FFD34D'; ctx.lineWidth=4; rrect(r.x,r.y,r.w,r.h,16); ctx.stroke();
-      ctx.strokeStyle='rgba(255,211,77,0.4)'; ctx.lineWidth=7; rrect(r.x+1.5,r.y+1.5,r.w-3,r.h-3,15); ctx.stroke();
+      /* v977：两兔选同一格时黄框往里收 5px，留出 1P 白框外圈，谁选中都看得见 */
+      var _ysel=sel?5:0;
+      ctx.strokeStyle='#FFD34D'; ctx.lineWidth=sel?3.2:4; rrect(r.x+_ysel,r.y+_ysel,r.w-_ysel*2,r.h-_ysel*2,16-_ysel); ctx.stroke();
+      ctx.strokeStyle='rgba(255,211,77,0.4)'; ctx.lineWidth=sel?5:7; rrect(r.x+_ysel+1.5,r.y+_ysel+1.5,r.w-_ysel*2-3,r.h-_ysel*2-3,15-_ysel); ctx.stroke();
     }
     ctx.fillStyle='rgba(255,255,255,0.10)'; rrect(r.x+6,r.y+5,r.w-12,11,6); ctx.fill();
     ctx.font='700 26px "Douyin Sans","PingFang SC",sans-serif'; ctx.textAlign='left';
@@ -30121,9 +30135,11 @@ function drawBagBar(){
 }
 function storeToFridge(){
   var fi=-1;
-  for(var i=0;i<bag.length;i++){ if(bag[i].kind==='food'){ fi=i; break; } }
+  /* v977：白框选中的就是食物，就存它；否则再退回第一件食物，别存错东西 */
+  if(selBag>=0&&selBag<bag.length&&bag[selBag]&&bag[selBag].kind==='food') fi=selBag;
+  else for(var i=0;i<bag.length;i++){ if(bag[i].kind==='food'){ fi=i; break; } }
   if(fi<0){ toast('背包里没有可存放的食物'); return; }
-  var it=bag.splice(fi,1)[0];
+  var it=bag.splice(fi,1)[0]; syncBagSelAfterRemove(fi);
   fridge.push(it);   /* 整对象入冰箱，保留 rid/fishCut/fish/noodle 等图标标识 */
   toast('已存入冰箱：'+it.name); sChime(); saveGame();
 }
@@ -30134,7 +30150,7 @@ function storeDuplicatesToFridge(){
   for(var i=bag.length-1;i>=0;i--){
     var b=bag[i];
     if(b.kind==='food'&&count[b.name]>=2){
-      fridge.push(bag.splice(i,1)[0]); moved++; names[b.name]=true;
+      fridge.push(bag.splice(i,1)[0]); syncBagSelAfterRemove(i); moved++; names[b.name]=true;
     }
   }
   if(moved===0){ toast('没有两个以上相同的食材，单件只能一个个存哦'); return; }
@@ -30152,8 +30168,7 @@ var NIGHT_MAX=4;
 function putToNight(j){
   if(nightstand.length>=NIGHT_MAX){ toast('床头柜只有四格，已经放满啦'); return; }
   if(j<0||j>=bag.length){ toast('先在背包里选中要放的东西'); return; }
-  var it=bag.splice(j,1)[0];
-  if(selBag>=bag.length) selBag=-1;
+  var it=bag.splice(j,1)[0]; syncBagSelAfterRemove(j);
   nightstand.push(it);
   toast('放进床头柜：'+it.name); sChime(); saveGame();
 }
@@ -30365,7 +30380,7 @@ function sellFood(){
   for(var i=0;i<bag.length;i++){ var b=bag[i]; if(b.kind==='food'&&!b.noodle&&b.name!=='半截萝卜'){ idx=i; break; } }
   if(idx<0){ for(var j=0;j<bag.length;j++){ if(bag[j].kind==='bottle'){ idx=j; price=1; break; } } }
   if(idx<0){ toast('背包里没有可卖的东西'); return; }
-  var it=bag.splice(idx,1)[0];
+  var it=bag.splice(idx,1)[0]; syncBagSelAfterRemove(idx);
   if(it.fish){ price=it.rare?15:(it.whole?10:8); }
   if(it.kind==='bottle'){ bottleSold++; if(bottleSold>=100) unlockAch('eco'); }
   gold+=price;
@@ -30373,7 +30388,7 @@ function sellFood(){
 }
 function sellAllBottles(){
   var n=0;
-  for(var i=bag.length-1;i>=0;i--){ if(bag[i].kind==='bottle'){ bag.splice(i,1)[0]; n++; gold+=1; } }
+  for(var i=bag.length-1;i>=0;i--){ if(bag[i].kind==='bottle'){ bag.splice(i,1)[0]; syncBagSelAfterRemove(i); n++; gold+=1; } }
   if(n===0){ toast('背包里没有空塑料瓶'); return; }
   bottleSold+=n; if(bottleSold>=100) unlockAch('eco');
   toast('卖掉 '+n+' 个空瓶子，+'+n+' 金币'); sCoin(); saveGame();
@@ -30505,7 +30520,16 @@ function drawGameHUD(t,dt){
   /* 名字 + 铅笔 + 天数小标签 */
   ctx.save(); ctx.shadowColor='rgba(50,29,17,0.66)'; ctx.shadowBlur=3; ctx.shadowOffsetY=1;
   ctx.fillStyle=hudInk; ctx.font='700 31.2px "Douyin Sans","PingFang SC",sans-serif';
-  ctx.fillText(cardName,75,52); ctx.restore();
+  var _nm=cardName, _nmMax=132;
+  if(ctx.measureText(_nm).width>_nmMax){
+    var _nf=Math.max(20,Math.floor(31.2*_nmMax/ctx.measureText(_nm).width));
+    ctx.font='700 '+_nf+'px "Douyin Sans","PingFang SC",sans-serif';
+    if(ctx.measureText(_nm).width>_nmMax){
+      while(_nm.length>1&&ctx.measureText(_nm+'…').width>_nmMax) _nm=_nm.slice(0,-1);
+      _nm+='…';
+    }
+  }
+  ctx.fillText(_nm,75,52); ctx.restore();   /* v977：超长名字缩字+省略，别压到铅笔和第1天 */
   if(dx===0) nameBtn={x:48,y:36,w:180,h:34};
   p2NameBtn=(dx===880&&duoOn&&p2)?{x:928,y:36,w:180,h:34}:null;
   ctx.save(); ctx.translate(214,46); ctx.rotate(-0.55);
@@ -30777,7 +30801,7 @@ function drawToast(t){
   /* v869：对话打开时，提示条原来贴在屏幕最顶，会盖住"主屋/厨房"地点胶囊；下移到胶囊下方 */
   var _talk=!!dialog && !panel && !petPanel && !fridgeOpen && !albumOpen && !collectionOpen && !diaryOpen && !musicOpen && !mapOpen && !achOpen && !sinkStage && !cutStage && state!=='settings';
   /* v931：提示条整体放大——字更大、气泡更高，长句下限也抬高，不让人看不清 */
-  var _fs=_modal?22:30, _th=_modal?44:62, _ty=_talk?100:(_modal?9:146), _py=_talk?141:(_modal?38:187);
+  var _fs=_modal?22:30, _th=_modal?44:62, _ty=_talk?100:(_modal?92:146), _py=_talk?141:(_modal?121:187);   /* v977：面板提示条下移，不再压住顶部地点胶囊 */
   /* v951：店铺内室后墙招牌在 110~166，提示条 100/146 起都会压住招牌字；店内改到招牌下方(招呼气泡 196~240 之后) */
   if(SHOP_INTERIOR[indoorRoom] && _ty>=90){ _ty=252; _py=292; }
   /* v955：新手引导卡在 y92~228，提示条默认 146 起会叠在卡片文字上，引导还开着时把提示条移到卡片下方 */
@@ -31927,7 +31951,7 @@ function update(dt){
         /* v631：背包里有鱼饵就自动用一份，鱼口更好、稀有鱼概率更高 */
         var _bait=null;
         for(var _bi=0;_bi<bag.length;_bi++){ if(bag[_bi].tool==='bait'&&(bag[_bi].uses||0)>0){ _bait=bag[_bi]; break; } }
-        if(_bait){ _bait.uses--; fr=Math.max(0,fr-0.12); toast('用掉一份鱼饵，鱼漂动得更欢了'); if(_bait.uses<=0){ var _bix=bag.indexOf(_bait); if(_bix>=0) bag.splice(_bix,1); } }
+        if(_bait){ _bait.uses--; fr=Math.max(0,fr-0.12); toast('用掉一份鱼饵，鱼漂动得更欢了'); if(_bait.uses<=0){ var _bix=bag.indexOf(_bait); if(_bix>=0){ bag.splice(_bix,1); syncBagSelAfterRemove(_bix); } } }
         function _pickFish(arr){ var s=arr[Math.floor(Math.random()*arr.length)]; return {kind:'food',name:s.name,val:s.val,emoji:'',fish:true,raw:true,whole:!!s.whole,rare:!!s.rare}; }
         var _common=[
           {name:'小鲫鱼',val:28,whole:true},{name:'麦穗鱼',val:24,whole:true},
@@ -33500,7 +33524,7 @@ function render(t,dt){
       var _bathP2=!!(actionAnim&&actionAnim.who==='p2');
       drawBathSoak(t,_bathP2);
       if(_bathP2){ drawBunny(pl.x,pl.y-rideAlign.lift+sleepDrop,1.2,pl.dir,0,0,false,false,null,0); }   /* 2P 泡澡 1P 站立 */
-      if(duoOn&&p2&&!cameraMode&&state==='game'&&!_bathP2){ drawBunny(p2.x,p2.y-(p2.hopH||0),1.2,p2.dir,p2.walkPhase,p2.hopH>0?1:0,false,false,null,0,true); if(p2.hint) drawBubble(p2.x,p2.y-156,p2.hint,1.5); }   /* 1P 泡澡 2P 站立 */
+      if(duoOn&&p2&&!cameraMode&&state==='game'&&!_bathP2){ drawBunny(p2.x,p2.y-(p2.hopH||0),1.2,p2.dir,p2.walkPhase,p2.hopH>0?1:0,false,false,null,0,true); if(p2.hint) drawP2HintBubble(p2.x,p2.y-156,1.5); }   /* 1P 泡澡 2P 站立 */
     } else {
       var forkHide=!!(jobBusy()&&jobSession&&jobSession.forkMode);
       var carHide=carRide;  // 小汽车里的兔子由 car 内部绘制，外面不再叠一只站姿兔
@@ -33526,7 +33550,7 @@ function render(t,dt){
           drawBunny(p2.x,_p2y,1.2,p2.dir,p2.walkPhase,p2.hopH>0?1:0,false,false,p2.working?'work':null,0,true);
         }
         /* v831：2P 互动提示——和 1P 同款白色气泡（v843：放大 1.5 倍并再上移 40px） */
-        if(p2.hint&&!p2.working) drawBubble(p2.x,_p2y-156,p2.hint,1.5);
+        if(p2.hint&&!p2.working) drawP2HintBubble(p2.x,_p2y-156,1.5);
       }
       if(!forkHide&&!carHide) drawMailHand(t);
     if(jobBusy()&&jobSession&&jobSession.flowerMode) drawHeldFlowers(t);
