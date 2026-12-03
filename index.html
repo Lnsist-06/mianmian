@@ -894,7 +894,7 @@ try{
     /* 新初始音量：音效拉满、背景音乐 10%；老存档只迁移一次，之后仍跟随玩家设置 */
     if(!saved.volInit){ S.se=100; S.bg=10; S.sfx=100; S.volInit=true; try{ localStorage.setItem('treebunny_settings',JSON.stringify(S)); }catch(e){} }
     if('track' in saved) S.track=saved.track;
-    if('fps' in saved) S.fps=saved.fps;
+    if('fps' in saved) S.fps=saved.fps; if(S.fps>0&&S.fps<30) S.fps=0;   // v982：清掉旧存档里误存的低帧率锁
     if('res' in saved && saved.res>0) S.res=saved.res;   // 老设置里的“自动(0)”不再覆盖
     if(saved.resManual) S.resManual=1;
     /* v685：未手动选过分辨率时，按显卡/处理器 + 屏幕短边自动匹配；
@@ -15663,7 +15663,7 @@ function ambientCharShade(){
   }
   /* 室内：屋里本来就开着灯、场景不会变暗，角色只轻微收一点亮度去掉"自发光感" */
   var dayKeep=(indoorRoom==='bath'?0.945:0.96);
-  var nightKeep=(indoorRoom==='bath'?0.79:0.82);
+  var nightKeep=(indoorRoom==='bath'?0.92:0.95);
   /* 开着灯的屋子：晚上也按白天亮度走，别把人和家具压暗 */
   if((indoorRoom==='main'&&nightLight)||(indoorRoom==='kitchen'&&bearLampOn)||(indoorRoom==='bath'&&bathLightOn)||(indoorRoom==='collect'&&collectLightOn)) return dayKeep;
   return dayKeep+ (nightKeep-dayKeep)*nf;
@@ -17591,7 +17591,7 @@ function drawCover(t){
   })();
   /* v805：封面右下角版本号角标，两边核对版本用（最后画，不被场景盖住） */
   try{ ctx.save(); ctx.textAlign='right'; ctx.font='700 34.3px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v979',W-14,H-10); ctx.restore(); }catch(e){}
+    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v982',W-14,H-10); ctx.restore(); }catch(e){}
 }
 
 function drawBigTree(t){
@@ -18726,7 +18726,7 @@ function drawInside(t){
   ctx.fillStyle=ig; ctx.fillRect(ARCH.x-40,ARCH.y-40,ARCH.w+80,ARCH.h+80);
   var inNf=nightFactor();
   var roomLit=(indoorRoom==='main'&&nightLight)||(indoorRoom==='kitchen'&&bearLampOn)||(indoorRoom==='bath'&&bathLightOn)||(indoorRoom==='collect'&&collectLightOn);
-  if(inNf>0.01){ var _nA=(roomLit?0.14:0.34)*inNf; ctx.fillStyle='rgba(12,16,40,'+_nA.toFixed(3)+')'; ctx.fillRect(-VDX,0,VW,H); }
+  if(inNf>0.01){ var _nA=(roomLit?0.06:0.16)*inNf; ctx.fillStyle='rgba(12,16,40,'+_nA.toFixed(3)+')'; ctx.fillRect(-VDX,0,VW,H); }
   ctx.restore();
   ctx.save();
   archPath(ARCH.x,ARCH.y,ARCH.w,ARCH.h,ARCH.r);
@@ -32917,7 +32917,7 @@ function drawDreamLight(t){
     /* v923：夜间冷调压暗——不靠提亮，靠"变暗变蓝"出夜晚氛围 */
     if(nf>0.30){
       ctx.globalCompositeOperation='multiply';
-      ctx.fillStyle='rgba(184,190,226,'+(0.16*nf).toFixed(3)+')';
+      ctx.fillStyle='rgba(184,190,226,'+(0.05*nf).toFixed(3)+')';
       ctx.fillRect(ARCH.x,ARCH.y,ARCH.w,ARCH.h);
       ctx.globalCompositeOperation='lighter';
     }
@@ -33023,8 +33023,8 @@ function drawDreamLight(t){
     archPath(ARCH.x,ARCH.y,ARCH.w,ARCH.h,ARCH.r); ctx.clip();
     var vg=ctx.createRadialGradient(W/2,H/2,280,W/2,H/2,860);
     vg.addColorStop(0,'rgba(0,0,0,0)');
-    vg.addColorStop(0.72,'rgba('+(nf>0.3?'16,18,44':'74,46,24')+','+(0.08+0.16*nf).toFixed(3)+')');
-    vg.addColorStop(1,'rgba('+(nf>0.3?'10,12,38':'64,38,18')+','+(0.17+0.28*nf).toFixed(3)+')');
+    vg.addColorStop(0.72,'rgba('+(nf>0.3?'16,18,44':'74,46,24')+','+(0.04+0.08*nf).toFixed(3)+')');
+    vg.addColorStop(1,'rgba('+(nf>0.3?'10,12,38':'64,38,18')+','+(0.10+0.16*nf).toFixed(3)+')');
     ctx.fillStyle=vg; ctx.fillRect(ARCH.x,ARCH.y,ARCH.w,ARCH.h);
     ctx.restore();
   } else {
