@@ -1613,7 +1613,7 @@ var vehiclePos={};    // 每辆代步工具上次停放的实际位置
 var carriedPet=null;   // 抱在手上的小动物
 var washWorn=null;   // 机洗期间暂存身上脱下的衣物
 var washerCycle=null; // 洗衣机后台洗涤 {t,dur,worn}，期间不锁定角色
-var washerDone=null;  // 洗衣机洗净、留在机筒里待手动取出的衣物快照
+var washerDone=null, washerDoneP2=false;  // 洗衣机洗净、留在机筒里待手动取出的衣物快照；washerDoneP2=这筒是二号兔的
 var washCold=false;   // 本轮手洗是否触发冬天冻手吐槽
 var washEmpty=false;  // 无限制下空盆演示手洗（没有脏衣服也照样搓）
 var rackClothes=null; // 阳台上晾晒的衣物（洗完还没收回）
@@ -12719,8 +12719,9 @@ function tryInteract(){
   }
   if(['shop','bbq','hotpot','pet','work','cloth','wardrobe','hospital'].indexOf(pt.type)>=0) confirmRow=null;
   if(storeClosedNow(pt.type)){
-    if(pt.type==='breakfast') openDialog(playerName,['早餐店凌晨 4 点开门，下午 2 点就收摊啦～明天早点来，热包子给你留着！']);
-    else openDialog(playerName,['晚上 11 点啦，店家都关门睡觉咯，明天再来看看吧～']);
+    var _clName=fromP2?p2Name():playerName;   /* v966：2P 撞上打烊的店，由二号兔说话 */
+    if(pt.type==='breakfast') openDialog(_clName,['早餐店凌晨 4 点开门，下午 2 点就收摊啦～明天早点来，热包子给你留着！']);
+    else openDialog(_clName,['晚上 11 点啦，店家都关门睡觉咯，明天再来看看吧～']);
     return;
   }
   switch(pt.type){
@@ -12729,7 +12730,7 @@ function tryInteract(){
         if(fromP2){ p2.mood=Math.min(100,p2.mood+6); p2.bladder=Math.min(100,p2.bladder+12); }   /* v844：2P 喝茶走 2P 自己的条 */
         else { mood=Math.min(100,mood+6); bladder=Math.min(100,bladder+12); }
       }  // 喝茶也会想上厕所
-      openDialog(pt.name,pt.lines); break;
+      openDialog(fromP2?p2Name():pt.name,pt.lines); break;   /* v966：2P 喝茶/看书/浇水由二号兔说话 */
     case 'visitor': {
       var fi=-1;
       for(var vi=0;vi<bag.length;vi++){ if(bag[vi].kind==='food'&&!bag[vi].noodle){ fi=vi; break; } }
@@ -13067,8 +13068,7 @@ function tryInteract(){
         var ptid=pdirty[0];
         for(var pi3=1;pi3<pdirty.length;pi3++){ if(dirtOf(pdirty[pi3])>dirtOf(ptid)) ptid=pdirty[pi3]; }
         psnap[ptid]=true;
-        p2Worn[ptid]=false;
-        clothDirt[ptid]=0;
+        p2Worn[ptid]=false;   /* v966：二号兔的衣服脏度走 p2.clean，不再顺手清掉绵绵同款衣服的脏度 */
         washWornP2=psnap; washWorn=null;
         var pbpos=fpos.basin||{x:990,y:510};
         p2.x=pbpos.x; p2.y=pbpos.y+12;
@@ -13143,13 +13143,14 @@ function tryInteract(){
       if(washerCycle){ toast('洗衣机还在转，再等一会儿就洗好啦'); sClick(); break; }
       if(washerDone){
         if(bagCount()>=bagMax){ toast('背包满啦，先腾出格子再取湿衣服'); sClick(); break; }
-        bag.push({kind:'wetCloth',name:'湿衣服',emoji:'',worn:washerDone});
-        washerDone=null;
+        bag.push({kind:'wetCloth',name:'湿衣服',emoji:'',worn:washerDone,p2:washerDoneP2});   /* v966：二号兔的湿衣服保持 2P 归属，别晾到绵绵的架子上 */
+        washerDone=null; washerDoneP2=false;
         toast('把洗好的湿衣服从洗衣机取出来了，去阳台晾吧'); sChime(); saveGame();
         break;
       }
       var _wmWorn=fromP2?p2Worn:worn;   /* v962：2P 按洗衣机，洗的是二号兔自己的衣服 */
-      if(!adminUnlimited && clothDirty<=2 && !clothesGoods.some(function(r){return _wmWorn[r.id]&&r.id!=='gauge';})){
+      var _wmDirt=fromP2?(100-(p2.clean==null?100:p2.clean)):clothDirty;   /* v966：2P 按自己身上的脏度判断干不干净 */
+      if(!adminUnlimited && _wmDirt<=2 && !clothesGoods.some(function(r){return _wmWorn[r.id]&&r.id!=='gauge';})){
         openDialog(fromP2?p2Name():playerName,['衣服干干净净的，不用机洗啦～']); break;
       }
       if(!adminUnlimited && soap<1 && detergent<1){ toast('洗衣服需要一块肥皂或一袋洗衣粉（/）'); sClick(); break; }
@@ -13161,7 +13162,7 @@ function tryInteract(){
       if(fromP2){ p2.x=844; p2.y=628; p2.tx=p2.x; p2.ty=p2.y; p2.moving=false; }   /* v962：2P 站到洗衣机旁 */
       else { player.x=844; player.y=628; }   // 站到洗衣机左侧，露出滚筒动画
       var washDur=adminUnlimited?7:(DAY_LENGTH/12/1000);   // 无限制也保留滚筒转动的完整动画，只是缩短等待
-      washerCycle={t:washDur,dur:washDur,worn:cycleWorn};
+      washerCycle={t:washDur,dur:washDur,worn:cycleWorn,who:fromP2?'p2':null};   /* v966：记下这筒是谁的衣服 */
       toast(adminUnlimited?'衣服放进滚筒，看着它转一会儿，马上就好～':'衣服放进滚筒，洗衣机开始洗啦～'); sChime();
       break;
     case 'cutFish': {
@@ -17492,7 +17493,7 @@ function drawCover(t){
   })();
   /* v805：封面右下角版本号角标，两边核对版本用（最后画，不被场景盖住） */
   try{ ctx.save(); ctx.textAlign='right'; ctx.font='700 34.3px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v965',W-14,H-10); ctx.restore(); }catch(e){}
+    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v966',W-14,H-10); ctx.restore(); }catch(e){}
 }
 
 function drawBigTree(t){
@@ -30467,7 +30468,11 @@ function drawGameHUD(t,dt){
 
   var _l=status.split('\n');
   journalCard(0,playerName,_l[0],_l[1],hunger,mood,bladder,clean);
-  if(duoOn&&p2){ journalCard(880,(p2.name||p2Name()),_l[0],_l[1],p2.hunger,p2.mood,p2.bladder,(p2.clean==null?100:p2.clean)); }
+  if(duoOn&&p2){
+    /* v966：二号兔卡的脏度看它自己（p2.clean），不再抄绵绵的衣脏/病/困标签 */
+    var _l2p='金币 '+gold+(wornHasCloth(p2Worn)?'　衣脏 '+Math.max(0,Math.min(100,Math.floor(100-(p2.clean==null?100:p2.clean))))+'%':'');
+    journalCard(880,(p2.name||p2Name()),_l[0],_l2p,p2.hunger,p2.mood,p2.bladder,(p2.clean==null?100:p2.clean));
+  }
 
   // 外部音乐、相机、设置：奶油糖果按钮（坐标和命中区不变）
   function candyTopButton(b,kind,accent){
@@ -31615,10 +31620,11 @@ function update(dt){
       if(at==='sleep'){
         /* 睡觉期间洗衣机照常运转，醒来衣物已洗好留在机筒里待取 */
         if(washerCycle){
-          var ww2=washerCycle.worn||null; washerCycle=null;
-          if(ww2){ for(var wck2 in ww2){ if(wck2!=='glasses'&&ww2[wck2]) clothDirt[wck2]=0; } }
+          var ww2=washerCycle.worn||null, wwc2=washerCycle.who||null; washerCycle=null;
+          if(ww2 && wwc2!=='p2'){ for(var wck2 in ww2){ if(wck2!=='glasses'&&ww2[wck2]) clothDirt[wck2]=0; } }   /* v966：2P 那筒不清绵绵的衣脏表 */
+          if(ww2 && wwc2==='p2'){ p2.clean=100; }   /* v966：二号兔的衣服洗完变干净 */
           refreshDirty();
-          if(ww2){ washerDone=ww2; }
+          if(ww2){ washerDone=ww2; washerDoneP2=(wwc2==='p2'); }
         }
         var bp=fpos.bed||{x:986,y:430};
         var slpP2=(animWho==='p2');   /* v843：2P 睡醒落点写给 2P，不搬 1P */
@@ -31861,18 +31867,19 @@ function update(dt){
   }
   if(washerCycle){
     washerCycle.t-=dt;
-    clothDirty=Math.max(0,clothDirty-100/washerCycle.dur*dt);
+    if(washerCycle.who!=='p2') clothDirty=Math.max(0,clothDirty-100/washerCycle.dur*dt);   /* v966：2P 洗的那筒不碰绵绵的衣脏条 */
     if(washerCycle.t<=0){
-      var ww=washerCycle.worn||null; washerCycle=null;
-      if(ww){ for(var wck in ww){ if(wck!=='glasses'&&ww[wck]) clothDirt[wck]=0; } }
+      var ww=washerCycle.worn||null, wwc=washerCycle.who||null; washerCycle=null;
+      if(ww && wwc!=='p2'){ for(var wck in ww){ if(wck!=='glasses'&&ww[wck]) clothDirt[wck]=0; } }   /* v966：2P 洗的衣服不清绵绵的衣脏表 */
+      if(ww && wwc==='p2'){ p2.clean=100; }   /* v966：二号兔自己的衣服洗完，干净条回满 */
       refreshDirty();
       var washMsg='洗衣机洗好啦，去把湿衣服取出来晾吧～';
       if(ww){
         if(adminUnlimited && bagCount()<bagMax){
-          bag.push({kind:'wetCloth',name:'湿衣服',emoji:'',worn:ww});
+          bag.push({kind:'wetCloth',name:'湿衣服',emoji:'',worn:ww,p2:(wwc==='p2')});   /* v966：二号兔的衣服别当成绵绵的去晾 */
           washMsg='无限制：洗衣机洗好啦，湿衣服放进背包，去阳台晾吧～';
         } else {
-          washerDone=ww;   // 洗净留在机筒里，不自动晾，等玩家手动取出
+          washerDone=ww; washerDoneP2=(wwc==='p2');   // 洗净留在机筒里，不自动晾，等玩家手动取出   /* v966：记住这筒是二号兔的 */
         }
       }
       toast(washMsg);
