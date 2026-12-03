@@ -894,7 +894,7 @@ try{
     /* 新初始音量：音效拉满、背景音乐 10%；老存档只迁移一次，之后仍跟随玩家设置 */
     if(!saved.volInit){ S.se=100; S.bg=10; S.sfx=100; S.volInit=true; try{ localStorage.setItem('treebunny_settings',JSON.stringify(S)); }catch(e){} }
     if('track' in saved) S.track=saved.track;
-    if('fps' in saved) S.fps=saved.fps; if(S.fps>0&&S.fps<30) S.fps=0;   // v982：清掉旧存档里误存的低帧率锁
+    if('fps' in saved) S.fps=saved.fps; if(S.fps>0&&S.fps<30) S.fps=0;   // 清掉旧存档里误存的低帧率锁
     if('res' in saved && saved.res>0) S.res=saved.res;   // 老设置里的“自动(0)”不再覆盖
     if(saved.resManual) S.resManual=1;
     /* v685：未手动选过分辨率时，按显卡/处理器 + 屏幕短边自动匹配；
@@ -1546,6 +1546,7 @@ var previewBladder=0;   /* v803：联机同步手持食物/背包/动作 */
 var previewMood=null;   // v792：联机影子兔的表情覆盖 {eat:秒|-1,fever,sad,tired}
 var previewEatItem={kind:'food',name:'面包',val:20,emoji:'',hold:false};   // v792：影子兔吃东西用的占位食物   // v788：drawBunny 手持物覆盖（联机时显示对方手里的东西）  // 服装店试穿预览的临时穿戴（不落盘）
 var bag=[];          // 背包 {name,val,emoji,kind:'food'|'tool',tool,amt}
+var bagTxtCache=new WeakMap();   // v983：背包长名字排版缓存，避免每帧反复量字
 var displayItems=[null,null,null,null,null,null,null,null,null,null];   // v647：收藏室 10 个展台
 var bagMax=2, bagTier=0, bagStyle=0, hasBackpack=false, selBag=-1;  // bagTier:0无 1小5格 2中7格 3大9格
 /* v843：双人同屏——2P 手持格 / 衣服 / 吃相 / 互动与衣柜归属 */
@@ -15663,7 +15664,7 @@ function ambientCharShade(){
   }
   /* 室内：屋里本来就开着灯、场景不会变暗，角色只轻微收一点亮度去掉"自发光感" */
   var dayKeep=(indoorRoom==='bath'?0.945:0.96);
-  var nightKeep=(indoorRoom==='bath'?0.92:0.95);
+  var nightKeep=(indoorRoom==='bath'?0.79:0.82);
   /* 开着灯的屋子：晚上也按白天亮度走，别把人和家具压暗 */
   if((indoorRoom==='main'&&nightLight)||(indoorRoom==='kitchen'&&bearLampOn)||(indoorRoom==='bath'&&bathLightOn)||(indoorRoom==='collect'&&collectLightOn)) return dayKeep;
   return dayKeep+ (nightKeep-dayKeep)*nf;
@@ -17591,7 +17592,7 @@ function drawCover(t){
   })();
   /* v805：封面右下角版本号角标，两边核对版本用（最后画，不被场景盖住） */
   try{ ctx.save(); ctx.textAlign='right'; ctx.font='700 34.3px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v982',W-14,H-10); ctx.restore(); }catch(e){}
+    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v983',W-14,H-10); ctx.restore(); }catch(e){}
 }
 
 function drawBigTree(t){
@@ -18726,7 +18727,7 @@ function drawInside(t){
   ctx.fillStyle=ig; ctx.fillRect(ARCH.x-40,ARCH.y-40,ARCH.w+80,ARCH.h+80);
   var inNf=nightFactor();
   var roomLit=(indoorRoom==='main'&&nightLight)||(indoorRoom==='kitchen'&&bearLampOn)||(indoorRoom==='bath'&&bathLightOn)||(indoorRoom==='collect'&&collectLightOn);
-  if(inNf>0.01){ var _nA=(roomLit?0.06:0.16)*inNf; ctx.fillStyle='rgba(12,16,40,'+_nA.toFixed(3)+')'; ctx.fillRect(-VDX,0,VW,H); }
+  if(inNf>0.01){ var _nA=(roomLit?0.14:0.34)*inNf; ctx.fillStyle='rgba(12,16,40,'+_nA.toFixed(3)+')'; ctx.fillRect(-VDX,0,VW,H); }
   ctx.restore();
   ctx.save();
   archPath(ARCH.x,ARCH.y,ARCH.w,ARCH.h,ARCH.r);
@@ -30092,21 +30093,25 @@ function drawBagBar(){
         ctx.fillStyle='#FFFDF8';
         var slotLabel=item.kind==='letter'?('给 '+item.name):(item.kind==='poopBag'?('×'+poopBagCount()+'袋'):(item.kind==='seed'?item.name+'×'+(item.amt||1):(item.noodle?item.name+'×'+(item.uses==null?3:item.uses):item.name)));
         var _labelMax=r.w-8;
-        var _lw=ctx.measureText(slotLabel).width;
-        if(_lw>_labelMax){
-          var _base=(item.kind==='letter'?24:26), _f=_base;
-          while(_f>12 && ctx.measureText(slotLabel).width>_labelMax){
-            _f--; ctx.font='700 '+_f+'px "Douyin Sans","PingFang SC",sans-serif';
+        var _lc=bagTxtCache.get(item), _lk=slotLabel+'|'+_labelMax+'|'+(item.kind==='letter'?24:26);
+        if(!_lc || _lc.k!==_lk){
+          var _base=(item.kind==='letter'?24:26);
+          ctx.font='700 '+_base+'px "Douyin Sans","PingFang SC",sans-serif';
+          var _f=_base, _txt=slotLabel;
+          var _lw=ctx.measureText(slotLabel).width;
+          if(_lw>_labelMax){
+            _f=Math.max(17,Math.floor(_base*_labelMax/_lw));
+            ctx.font='700 '+_f+'px "Douyin Sans","PingFang SC",sans-serif';
+            while(_f>12 && ctx.measureText(slotLabel).width>_labelMax){ _f--; ctx.font='700 '+_f+'px "Douyin Sans","PingFang SC",sans-serif'; }
+            while(_txt.length>1 && ctx.measureText(_txt+'…').width>_labelMax) _txt=_txt.slice(0,-1);
+            if(_txt!==slotLabel) _txt+='…';
           }
-          if(ctx.measureText(slotLabel).width>_labelMax){
-            while(slotLabel.length>1 && ctx.measureText(slotLabel+'…').width>_labelMax) slotLabel=slotLabel.slice(0,-1);
-            slotLabel+='…';
-          }
+          _lc={k:_lk,f:_f,t:_txt}; bagTxtCache.set(item,_lc);
         }
+        ctx.font='700 '+_lc.f+'px "Douyin Sans","PingFang SC",sans-serif';
         ctx.save(); ctx.shadowColor='rgba(52,30,16,0.62)'; ctx.shadowBlur=3; ctx.shadowOffsetY=1;
         ctx.fillStyle='#FFFDF8';
-        ctx.beginPath(); ctx.rect(r.x+2,r.y+r.h-32,r.w-4,28); ctx.clip();
-        ctx.fillText(slotLabel,r.x+r.w/2,r.y+r.h-(item.kind==='letter'?22:6)); ctx.restore();
+        ctx.fillText(_lc.t,r.x+r.w/2,r.y+r.h-(item.kind==='letter'?22:6)); ctx.restore();
       }
     } else {
       /* 空格：淡淡的爪印 */
@@ -32917,7 +32922,7 @@ function drawDreamLight(t){
     /* v923：夜间冷调压暗——不靠提亮，靠"变暗变蓝"出夜晚氛围 */
     if(nf>0.30){
       ctx.globalCompositeOperation='multiply';
-      ctx.fillStyle='rgba(184,190,226,'+(0.05*nf).toFixed(3)+')';
+      ctx.fillStyle='rgba(184,190,226,'+(0.16*nf).toFixed(3)+')';
       ctx.fillRect(ARCH.x,ARCH.y,ARCH.w,ARCH.h);
       ctx.globalCompositeOperation='lighter';
     }
@@ -33023,8 +33028,8 @@ function drawDreamLight(t){
     archPath(ARCH.x,ARCH.y,ARCH.w,ARCH.h,ARCH.r); ctx.clip();
     var vg=ctx.createRadialGradient(W/2,H/2,280,W/2,H/2,860);
     vg.addColorStop(0,'rgba(0,0,0,0)');
-    vg.addColorStop(0.72,'rgba('+(nf>0.3?'16,18,44':'74,46,24')+','+(0.04+0.08*nf).toFixed(3)+')');
-    vg.addColorStop(1,'rgba('+(nf>0.3?'10,12,38':'64,38,18')+','+(0.10+0.16*nf).toFixed(3)+')');
+    vg.addColorStop(0.72,'rgba('+(nf>0.3?'16,18,44':'74,46,24')+','+(0.08+0.16*nf).toFixed(3)+')');
+    vg.addColorStop(1,'rgba('+(nf>0.3?'10,12,38':'64,38,18')+','+(0.17+0.28*nf).toFixed(3)+')');
     ctx.fillStyle=vg; ctx.fillRect(ARCH.x,ARCH.y,ARCH.w,ARCH.h);
     ctx.restore();
   } else {
@@ -33926,6 +33931,7 @@ if(false) drawMaterialPass(t);
 var frameAcc=0;
 var fpsEMA=60;          /* 平滑后的实测帧率，给设置页显示用 */
 var autoQ={n:0,sum:0,tries:0};
+var _slowN=0;
 var _frameErrN=0,_frameErrS='',_errThis=false,_lastErr=null;
 function loop(ts){
   try{ if(wantVW()!==VW) resize(); }catch(e){}
@@ -33956,6 +33962,17 @@ function loop(ts){
         try{ resize(); }catch(e){}
         try{ toast('有点掉帧，已自动降到 '+resLabel()+'（设置→画面可改）',3.2); }catch(e){}
       }
+    }
+  }
+  /* v983：不管设备多强，进游戏后实测低于 26 帧且缓冲高于 1080p，就自动降一档，先保住流畅 */
+  if(state!=='cover' && S.res>720 && S.fps===0){
+    if(fpsEMA<26) _slowN++; else _slowN=0;
+    if(_slowN>=45){
+      _slowN=0; S.res=(fpsEMA<20)?720:((S.res>1080)?1080:720); S.resManual=0; S.resAuto=1;
+      try{ console.warn('[v983] low fps drop ->', Math.round(fpsEMA), S.res); }catch(e){}
+      try{ saveSettings(); }catch(e){}
+      try{ resize(); }catch(e){}
+      try{ toast('帧率过低，已自动降到 '+resLabel()+'（设置→画面可改回去）',3.2); }catch(e){}
     }
   }
   try{
