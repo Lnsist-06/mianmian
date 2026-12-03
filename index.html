@@ -11354,12 +11354,26 @@ function duoUpdateP2(dt,gAx,gAy,gA,gX,gLB,gRB,gB2){
   /* 2P 自己的状态条：膀胱/体温/心情/饱腹 独立变化 */
   if(p2Eat){ p2Eat.t+=dt; if(p2Eat.t>=p2Eat.dur) p2Eat=null; }   /* v843：2P 吃相计时 */
   if(!adminFullHP){
-    p2.bladder+=100/1200*dt;
-    if(p2.bladder>=100){ p2.bladder=55; p2.mood=Math.max(0,p2.mood-12); toast('呜……二号兔尿裤子啦，快带 TA 上厕所'); sDuang(); }
+    p2.bladder=Math.min(100,p2.bladder+100/1200*dt);   /* v969：二号兔的膀胱和绵绵同一套规矩，不再一满就自动清零 */
+    if(p2.bladderWarn>0) p2.bladderWarn-=dt;
+    if(p2.bladder>=80&&!(p2.bladderWarn>0)){ p2.bladderWarn=10; toast(p2.bladder>=95?'二号兔快憋不住了，赶紧带它上厕所！':'二号兔有点想上厕所啦'); }
+    if(p2.bladder>=100) p2.mood=Math.max(0,p2.mood-100/120*dt);
+    if(p2.poopCd>0) p2.poopCd-=dt;
+    if(p2.bladder>=100&&!actionAnim&&!(p2.poopCd>0)&&!dialog&&!panel&&!mini.open&&!stallOpen){
+      p2.poopHoldT=(p2.poopHoldT||0)+dt;
+      if(p2.poopHoldT>=8){ p2.poopHoldT=0; p2.poopCd=4; p2.bladder=25;
+        p2.clean=Math.max(0,(p2.clean==null?100:p2.clean)-25);
+        var _p2sx=p2.x, _p2sy=p2.y+14;
+        if(inRug(_p2sx,_p2sy)){ _p2sx=p2.x<630?p2.x-140:p2.x+140; }   /* v969：别拉在地毯上，不然扫把清不掉 */
+        spots.push({x:_p2sx,y:_p2sy,scene:scene,room:(scene==='inside'?indoorRoom:outRoom),emoji:'',pet:false,poop:true,stepped:false,steppedAt:0});
+        p2.mood=Math.max(0,p2.mood-15); toast('呜……二号兔没憋住，拉在地上了，快拿扫把清理一下'); sDuang(); }
+    } else p2.poopHoldT=0;
     p2.hunger=Math.max(0,p2.hunger-100/3600*dt);
     if(p2.hungerWarn>0) p2.hungerWarn-=dt;   /* v968：二号兔饿了也会提醒，别让它饿到 0 没人管 */
     if(p2.hunger<=20&&!(p2.hungerWarn>0)){ p2.hungerWarn=10; toast(p2.hunger<=5?'二号兔快饿虚脱了，赶紧给它找吃的～':'二号兔肚子饿扁啦，快给它弄点吃的吧'); }
     p2.clean=Math.max(0,(p2.clean==null?100:p2.clean)-100/1800*dt);
+    if(p2.cleanWarn>0) p2.cleanWarn-=dt;   /* v969：二号兔脏了也提醒，不再默默糊一身 */
+    if((p2.clean==null?100:p2.clean)<40&&!(p2.cleanWarn>0)){ p2.cleanWarn=10; toast('二号兔身上和衣服有点脏啦，洗个澡或洗洗衣服吧～'); }
     p2.mood=Math.max(0,Math.min(100,p2.mood-100/1600*dt));
     if(scene==='outside'&&outRoom==='park') p2.mood=Math.min(100,p2.mood+3*dt);
     var _tgt=Math.max(34,Math.min(38.5,36.5+(ambientTemp()-22)*0.05));
@@ -12710,6 +12724,16 @@ function tryInteract(){
   if(ei>=0 && !(nearPoint && nearPoint.type==='cook')){ if(fromP2) p2EatBag(ei); else eatBag(ei); return; }
   if(!fromP2 && nearVehicleNow && nearVehicleNow.d<58){ toggleVehicle(nearVehicleNow.def); return; }
   if(!nearPoint){
+    /* v969：手里握着用不上的东西按互动，给一句提示，不再毫无反应 */
+    if(di>=0&&bag[di]&&!bag[di].tool&&bag[di].kind!=='dish'){
+      var _nu=bag[di], _nuMsg='';
+      if(_nu.kind==='fert') _nuMsg='肥料要走到菜地边上，对着地按互动才用得上～';
+      else if(_nu.kind==='goods') _nuMsg='这是进货的商品，走到公园按互动就能摆地摊卖掉～';
+      else if(_nu.kind==='decor') _nuMsg='这是拍卖场的摆件，只能收着收藏，不能吃哦';
+      else if(_nu.kind==='seed') _nuMsg='种子要走到菜地边上，对着耕地按互动才种得下～';
+      else if(_nu.kind==='wetCloth') _nuMsg='湿衣服要拿到阳台晾衣架上挂起来晾干～';
+      if(_nuMsg){ toast(_nuMsg); sClick(); return; }
+    }
     // 场景交互优先；都不沾时才上车
     if(!fromP2 && nearVehicleNow){ toggleVehicle(nearVehicleNow.def); }
     return;
@@ -13067,6 +13091,7 @@ function tryInteract(){
           return p2Worn[k]&&k!=='glasses'&&k!=='gauge';
         });
         if(pdirty.length===0){ openDialog(p2Name(),[p2Name()+'身上没有衣服可洗啦～']); break; }
+        if(!adminUnlimited && (100-(p2.clean==null?100:p2.clean))<=2){ openDialog(p2Name(),[p2Name()+'身上衣服干干净净的，不用手洗啦～']); break; }   /* v969：衣服不脏就不白耗肥皂 */
         if(!adminUnlimited && soap<1 && detergent<1){ toast('盆里还缺一块肥皂或一袋洗衣粉，没法手洗'); sClick(); break; }   /* v967：二号兔手洗也要消耗肥皂 */
         if(!adminUnlimited){ if(soap>=1) soap-=1; else detergent-=1; }
         var psnap={};
@@ -13634,7 +13659,7 @@ function p2EatBag(i){
   }
   if(it.kind==='charcoal'){   /* v968：二号兔吃糊菜也吐、也弄脏，还会留脏碗 */
     var p2LeaveDish=it.dish||null;
-    bag.splice(i,1); if(p2Sel>=bag.length) p2Sel=-1;
+    bag.splice(i,1); p2Sel=-1;   /* v969：吃完清空黄框 */
     p2.hunger=Math.max(0,p2.hunger-8); p2.mood=Math.max(0,p2.mood-20);
     p2.clean=Math.max(0,(p2.clean==null?100:p2.clean)-25);
     p2Eat={item:it,t:0,dur:1.6};
@@ -13656,7 +13681,7 @@ function p2EatBag(i){
   if(it.kind==='dish'||it.kind==='tool'){ toast('这个不能吃哦'); return; }
   /* v967：二号兔喝饮料也留空瓶、涨膀胱，和绵绵喝同一套规矩 */
   if(it.kind==='drink'){
-    bag.splice(i,1); if(p2Sel>=bag.length) p2Sel=bag.length-1<0?-1:bag.length-1;
+    bag.splice(i,1); p2Sel=-1;   /* v969：喝完清空黄框 */
     var dv=(it.val!=null?it.val:10);
     var dBad2=it.freshT!=null&&it.freshT<35;   /* v968：饮料变味二号兔也不给好脸 */
     p2.hunger=Math.min(100,p2.hunger+dv*(dBad2?0.6:1));
@@ -13673,8 +13698,7 @@ function p2EatBag(i){
   if(it.noodle){ toast('这是没煮的挂面，拿到厨房灶台煮成热汤面再吃吧'); return; }
   if(it.raw){   /* v968：二号兔吃生食材和绵绵一样掉心情 */
     var rv=(it.val!=null?it.val:15);
-    bag.splice(i,1); if(p2Sel>=bag.length) p2Sel=bag.length-1<0?-1:bag.length-1;
-    if(p2Sel>=bag.length) p2Sel=-1;
+    bag.splice(i,1); p2Sel=-1;   /* v969：吃完清空黄框 */
     p2.hunger=Math.min(100,p2.hunger+rv);
     p2.mood=Math.max(0,p2.mood-8);
     p2.bladder=Math.min(100,p2.bladder+rv*0.25);
@@ -13684,8 +13708,7 @@ function p2EatBag(i){
     return;
   }
   var p2Dish=it.dish||null;   /* v967：碗装菜吃完要还一只脏碗 */
-  bag.splice(i,1); if(p2Sel>=bag.length) p2Sel=bag.length-1<0?-1:bag.length-1;
-  if(p2Sel>=bag.length) p2Sel=-1;
+  bag.splice(i,1); p2Sel=-1;   /* v969：吃完清空黄框 */
   var fBad2=it.freshT!=null&&it.freshT<35;   /* v968：变质食物二号兔也会嫌弃、也扣心情 */
   var v=(it.val!=null?it.val:15);
   p2.hunger=Math.min(100,p2.hunger+v*(fBad2?0.6:1));
@@ -17558,7 +17581,7 @@ function drawCover(t){
   })();
   /* v805：封面右下角版本号角标，两边核对版本用（最后画，不被场景盖住） */
   try{ ctx.save(); ctx.textAlign='right'; ctx.font='700 34.3px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v968',W-14,H-10); ctx.restore(); }catch(e){}
+    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v969',W-14,H-10); ctx.restore(); }catch(e){}
 }
 
 function drawBigTree(t){
@@ -31884,7 +31907,7 @@ function update(dt){
         }
       } else if(at==='fish'){
         var fr=Math.random(), caught=null;
-        var _fwho=(actionAnim&&actionAnim.who==='p2')?p2Name():playerName;   /* v960：2P 钓上来的由二号兔报喜 */
+        var _fwho=(animWho==='p2')?p2Name():playerName;   /* v969：actionAnim 上方已清空，改用提前存下的 animWho，2P 钓鱼才真由二号兔报喜 */
         /* v631：背包里有鱼饵就自动用一份，鱼口更好、稀有鱼概率更高 */
         var _bait=null;
         for(var _bi=0;_bi<bag.length;_bi++){ if(bag[_bi].tool==='bait'&&(bag[_bi].uses||0)>0){ _bait=bag[_bi]; break; } }
