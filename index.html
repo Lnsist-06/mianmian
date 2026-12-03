@@ -30801,7 +30801,7 @@ function drawToast(t){
   /* v869：对话打开时，提示条原来贴在屏幕最顶，会盖住"主屋/厨房"地点胶囊；下移到胶囊下方 */
   var _talk=!!dialog && !panel && !petPanel && !fridgeOpen && !albumOpen && !collectionOpen && !diaryOpen && !musicOpen && !mapOpen && !achOpen && !sinkStage && !cutStage && state!=='settings';
   /* v931：提示条整体放大——字更大、气泡更高，长句下限也抬高，不让人看不清 */
-  var _fs=_modal?22:30, _th=_modal?44:62, _ty=_talk?100:(_modal?92:146), _py=_talk?141:(_modal?121:187);   /* v977：面板提示条下移，不再压住顶部地点胶囊 */
+  var _fs=_modal?22:30, _th=_modal?44:62, _ty=_talk?100:(_modal?(fridgeOpen?92:9):146), _py=_talk?141:(_modal?(fridgeOpen?121:38):187);   /* v977：冰箱面板提示条下移，不再压住顶部地点胶囊 */
   /* v951：店铺内室后墙招牌在 110~166，提示条 100/146 起都会压住招牌字；店内改到招牌下方(招呼气泡 196~240 之后) */
   if(SHOP_INTERIOR[indoorRoom] && _ty>=90){ _ty=252; _py=292; }
   /* v955：新手引导卡在 y92~228，提示条默认 146 起会叠在卡片文字上，引导还开着时把提示条移到卡片下方 */
