@@ -11291,7 +11291,7 @@ function duoUpdateP2(dt,gAx,gAy,gA,gX,gLB,gRB,gB2){
   /* 2P 头顶互动提示：站在可互动的东西旁边就冒出来（v844：扫地提示与 1P 同判定，不再额外提示） */
   if(!blocked){
     var _np0=duoPtIn();
-    p2.hint=_np0?(_np0.hint||_np0.name||'互动'):(p2HeldEdible()>=0?'吃东西':'');   /* v953 */
+    p2.hint=_np0?(_np0.hint||_np0.name||'互动'):(p2HeldEdible()>=0?((bag[p2Sel]&&bag[p2Sel].thermometer)?'量体温':'吃东西'):'');   /* v953 */
   } else p2.hint='';
   if(p2ToolAnim){ p2ToolAnim.t-=dt; if(p2ToolAnim.t<=0) p2ToolAnim=null; }   /* v844：2P 扫把动作计时 */
   /* v887：2P 躺床等待安全阀——1P 的睡觉被打断（比如闹出糗事）就自动起床，不再卡死 */
@@ -11357,6 +11357,8 @@ function duoUpdateP2(dt,gAx,gAy,gA,gX,gLB,gRB,gB2){
     p2.bladder+=100/1200*dt;
     if(p2.bladder>=100){ p2.bladder=55; p2.mood=Math.max(0,p2.mood-12); toast('呜……二号兔尿裤子啦，快带 TA 上厕所'); sDuang(); }
     p2.hunger=Math.max(0,p2.hunger-100/3600*dt);
+    if(p2.hungerWarn>0) p2.hungerWarn-=dt;   /* v968：二号兔饿了也会提醒，别让它饿到 0 没人管 */
+    if(p2.hunger<=20&&!(p2.hungerWarn>0)){ p2.hungerWarn=10; toast(p2.hunger<=5?'二号兔快饿虚脱了，赶紧给它找吃的～':'二号兔肚子饿扁啦，快给它弄点吃的吧'); }
     p2.clean=Math.max(0,(p2.clean==null?100:p2.clean)-100/1800*dt);
     p2.mood=Math.max(0,Math.min(100,p2.mood-100/1600*dt));
     if(scene==='outside'&&outRoom==='park') p2.mood=Math.min(100,p2.mood+3*dt);
@@ -13604,6 +13606,7 @@ function p2HeldTool(){ if(p2Sel>=0&&p2Sel<bag.length&&bag[p2Sel]&&bag[p2Sel].too
 function p2HeldEdible(){
   if(p2Sel<0||p2Sel>=bag.length||!bag[p2Sel]) return -1;
   var it=bag[p2Sel];
+  if(it.thermometer) return p2Sel;   /* v968：体温计不是饭，但二号兔也能拿来量温度 */
   if(it.noodle||it.kind==='tool'||it.kind==='dish'||it.kind==='goods'||it.kind==='decor'||it.kind==='fert'||it.kind==='seed') return -1;
   if(it.kind==='food'||it.kind==='takeout'||it.kind==='drink'||it.kind==='charcoal') return p2Sel;
   if(it.val!=null&&!it.tool) return p2Sel;
@@ -13629,13 +13632,24 @@ function p2EatBag(i){
     toast('二号兔拆开外卖袋：得到 '+names.join('、')); sChime(); saveGame();
     return;
   }
-  if(it.kind==='charcoal'){
+  if(it.kind==='charcoal'){   /* v968：二号兔吃糊菜也吐、也弄脏，还会留脏碗 */
+    var p2LeaveDish=it.dish||null;
     bag.splice(i,1); if(p2Sel>=bag.length) p2Sel=-1;
     p2.hunger=Math.max(0,p2.hunger-8); p2.mood=Math.max(0,p2.mood-20);
+    p2.clean=Math.max(0,(p2.clean==null?100:p2.clean)-25);
     p2Eat={item:it,t:0,dur:1.6};
-    toast('二号兔吃了炒糊的菜，表情扭曲……'); sChime();
+    vomits.push({x:p2.x, y:p2.y+14, scene:scene, room:scene==='inside'?indoorRoom:outRoom, rainT:0});
+    if(scene==='inside'&&indoorRoom==='main') floorDirt=Math.min(100,floorDirt+15);
+    var p2DishBack=false, p2Dirty0='';
+    if(p2LeaveDish && bagCount()<bagMax){
+      p2Dirty0=p2LeaveDish==='白瓷碗'?'脏白瓷碗':'脏盘子';
+      bag.push({kind:'dish',dirty:true,name:p2Dirty0,emoji:p2LeaveDish==='白瓷碗'?'':'',cleanOf:p2LeaveDish});
+      p2DishBack=true;
+    }
+    toast('呕——二号兔也吐了一地，糊菜太焦了，得拿扫把清理一下……'+(p2DishBack?'还留下一只'+p2Dirty0+'，记得拿去洗～':'')); sChime();
     return;
   }
+  if(it.thermometer){ toast('二号兔也量了量：'+currentTemp()+'℃ · '+tempLabel()); sChime(); return; }   /* v968：体温计不是零食，二号兔也能量温度 */
   if(it.kind==='feverMed'||it.kind==='icepack'||it.kind==='medicine'){   /* v967：药品不是零食，二号兔不会生病，别白白吃掉 */
     toast('二号兔没生病，'+it.name+'先留着吧，别当零食吃哦'); sClick(); return;
   }
@@ -13644,8 +13658,10 @@ function p2EatBag(i){
   if(it.kind==='drink'){
     bag.splice(i,1); if(p2Sel>=bag.length) p2Sel=bag.length-1<0?-1:bag.length-1;
     var dv=(it.val!=null?it.val:10);
-    p2.hunger=Math.min(100,p2.hunger+dv);
+    var dBad2=it.freshT!=null&&it.freshT<35;   /* v968：饮料变味二号兔也不给好脸 */
+    p2.hunger=Math.min(100,p2.hunger+dv*(dBad2?0.6:1));
     p2.bladder=Math.min(100,p2.bladder+dv*0.6);
+    if(dBad2) p2.mood=Math.max(0,p2.mood-8);
     p2Eat={item:it,t:0,dur:1.2};
     unlockFood(it);
     var p2Bottle=(bagCount()<bagMax);
@@ -13653,12 +13669,28 @@ function p2EatBag(i){
     toast('二号兔喝完了「'+it.name+'」'+(p2Bottle?'，留下一个空塑料瓶':'（背包满了，空瓶没处放）')); sDrink(); saveGame();
     return;
   }
+  if(it.fish&&!it.fishCut){ toast('二号兔不敢啃生鱼，先拿到厨房砧板上处理成鱼块吧'); return; }   /* v968 */
+  if(it.noodle){ toast('这是没煮的挂面，拿到厨房灶台煮成热汤面再吃吧'); return; }
+  if(it.raw){   /* v968：二号兔吃生食材和绵绵一样掉心情 */
+    var rv=(it.val!=null?it.val:15);
+    bag.splice(i,1); if(p2Sel>=bag.length) p2Sel=bag.length-1<0?-1:bag.length-1;
+    if(p2Sel>=bag.length) p2Sel=-1;
+    p2.hunger=Math.min(100,p2.hunger+rv);
+    p2.mood=Math.max(0,p2.mood-8);
+    p2.bladder=Math.min(100,p2.bladder+rv*0.25);
+    p2Eat={item:it,t:0,dur:1.4};
+    unlockFood(it);
+    toast(it.name==='豆腐'?'二号兔啃了口生豆腐，寡淡得直皱眉……':'二号兔把生的「'+it.name+'」咽下去了，腥得直皱鼻子，下次煮熟再吃吧'); sEat(); saveGame();
+    return;
+  }
   var p2Dish=it.dish||null;   /* v967：碗装菜吃完要还一只脏碗 */
   bag.splice(i,1); if(p2Sel>=bag.length) p2Sel=bag.length-1<0?-1:bag.length-1;
   if(p2Sel>=bag.length) p2Sel=-1;
+  var fBad2=it.freshT!=null&&it.freshT<35;   /* v968：变质食物二号兔也会嫌弃、也扣心情 */
   var v=(it.val!=null?it.val:15);
-  p2.hunger=Math.min(100,p2.hunger+v);
-  p2.mood=Math.min(100,p2.mood+5);
+  p2.hunger=Math.min(100,p2.hunger+v*(fBad2?0.6:1));
+  p2.mood=Math.min(100,p2.mood+(fBad2?0:5));
+  if(fBad2) p2.mood=Math.max(0,p2.mood-8);
   p2Eat={item:it,t:0,dur:1.6};
   unlockFood(it);
   if(p2Dish){
@@ -13666,7 +13698,7 @@ function p2EatBag(i){
     bag.push({kind:'dish',dirty:true,name:p2DirtyName,emoji:p2Dish==='白瓷碗'?'':'',cleanOf:p2Dish});
     toast('二号兔吃了「'+it.name+'」，留下一只'+p2DirtyName+'，记得拿去厨房水槽洗'); sChime(); saveGame();
   } else {
-    toast('二号兔开吃「'+it.name+'」，饱腹 +'+v); sChime(); saveGame();
+    toast(fBad2?'菜有点变味了，二号兔勉强垫垫肚子……':'二号兔开吃「'+it.name+'」，饱腹 +'+v); sChime(); saveGame();
   }
 }
 /* 物品分类短标签：食物标饱腹、食材标可烹饪、道具标用途 */
@@ -17526,7 +17558,7 @@ function drawCover(t){
   })();
   /* v805：封面右下角版本号角标，两边核对版本用（最后画，不被场景盖住） */
   try{ ctx.save(); ctx.textAlign='right'; ctx.font='700 34.3px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v967',W-14,H-10); ctx.restore(); }catch(e){}
+    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v968',W-14,H-10); ctx.restore(); }catch(e){}
 }
 
 function drawBigTree(t){
