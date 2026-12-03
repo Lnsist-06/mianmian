@@ -17595,7 +17595,7 @@ function drawCover(t){
   })();
   /* v805：封面右下角版本号角标，两边核对版本用（最后画，不被场景盖住） */
   try{ ctx.save(); ctx.textAlign='right'; ctx.font='700 34.3px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v975',W-14,H-10); ctx.restore(); }catch(e){}
+    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v976',W-14,H-10); ctx.restore(); }catch(e){}
 }
 
 function drawBigTree(t){
@@ -33185,44 +33185,20 @@ function drawSplashPaw(x, y, s, a){
 }
 
 function drawSplashBunny(x, y, s, tt){
-  ctx.save();
-  ctx.translate(x, y); ctx.scale(s, s);
-  var bob = Math.sin(tt * 2.2) * 2;
-  ell(0, 31, 28, 7, 'rgba(176,116,84,0.22)', null);
-  ctx.translate(0, bob);
-  var line = '#E9D0BE';
-  ell(0, 4, 23, 26, '#FFFDF8', line, 2);
-  ell(-13, 28, 11, 6, '#FFFDF8', line, 1.5);
-  ell(13, 28, 11, 6, '#FFFDF8', line, 1.5);
-  circ(0, -28, 21, '#FFFDF8', line, 2);
-  /* 耳朵 */
-  ctx.save(); ctx.translate(-10, -50); ctx.rotate(-0.14);
-  ell(0, 0, 7, 20, '#FFFDF8', line, 1.5);
-  ell(0, 2, 3.6, 13.5, '#F8BFCB', null);
-  ctx.restore();
-  ctx.save(); ctx.translate(10, -50); ctx.rotate(0.14);
-  ell(0, 0, 7, 20, '#FFFDF8', line, 1.5);
-  ell(0, 2, 3.6, 13.5, '#F8BFCB', null);
-  ctx.restore();
-  /* 眨眼 */
-  var open = Math.sin(tt * 3.4) > 0.93 ? 0.18 : 1;
-  ell(-7.5, -29, 3.1, 4.5 * open, '#5B4432', null);
-  ell(7.5, -29, 3.1, 4.5 * open, '#5B4432', null);
-  ell(-7.5, -31.8, 1.1, 1.1 * open, '#FFFFFF', null);
-  ell(7.5, -31.8, 1.1, 1.1 * open, '#FFFFFF', null);
-  ell(0, -23.5, 2.4, 1.8, '#E9899C', null);
-  ctx.strokeStyle = 'rgba(120,82,58,0.55)'; ctx.lineWidth = 1.2;
-  ctx.beginPath(); ctx.moveTo(-2, -20.5); ctx.quadraticCurveTo(0, -18.6, 2, -20.5); ctx.stroke();
-  circ(-13, -24, 4.2, 'rgba(246,154,167,0.38)', null);
-  circ(13, -24, 4.2, 'rgba(246,154,167,0.38)', null);
-  /* 左手扶着，右手挥挥 */
-  ell(-18, -7, 6.5, 12, '#FFFDF8', line, 1.2);
-  ctx.save();
-  ctx.translate(18, -13); ctx.rotate(-0.52 + Math.sin(tt * 4.3) * 0.34);
-  ell(0, 8, 6.5, 13, '#FFFDF8', line, 1.2);
-  ell(0, 20, 5.2, 5.2, '#FFFDF8', line, 1.2);
-  ctx.restore();
-  ctx.restore();
+  /* v976：不再手搓一只“像兔子”的兔子，直接调用游戏本体的 drawBunny。
+     临时压掉衣服/背包/手持物/脏污/情绪，只保留最原始的奶油兔本体，
+     so 开屏这只和主屋里的绵绵是同一套头身、耳朵、圆豆眼和 W 嘴。 */
+  var _pm = previewMood, _pw = previewWorn, _pho = previewHeldOn, _ph = previewHeld;
+  var _phn = previewHeldName, _phi = previewHeldItem, _pbv = previewBagVal;
+  var _pc = clean, _bl = bladder, _wf = weather;
+  previewMood = { eat: -1, sad: false, tired: false, fever: false };
+  previewWorn = {};
+  previewHeldOn = true; previewHeld = null; previewHeldName = ''; previewHeldItem = ''; previewBagVal = 0;
+  clean = 100; bladder = 0; weather = 'sun';
+  drawBunny(x, y, s, 0, 0, 0, Math.sin(tt * 3.2) > 0.93, true, null, 0);
+  previewMood = _pm; previewWorn = _pw; previewHeldOn = _pho; previewHeld = _ph;
+  previewHeldName = _phn; previewHeldItem = _phi; previewBagVal = _pbv;
+  clean = _pc; bladder = _bl; weather = _wf;
 }
 
 function drawSplashOverlay(tt){
@@ -33431,7 +33407,7 @@ function drawSplashOverlay(tt){
       ctx.fillText('再等一下下～', 149, 429);
     }
     ctx.globalAlpha = a * bunA;
-    drawSplashBunny(164, 574, 1.35, tt);
+    drawSplashBunny(164, 612, 1.10, tt);
   }
   ctx.restore();
 }
