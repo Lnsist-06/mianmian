@@ -894,7 +894,7 @@ try{
     /* 新初始音量：音效拉满、背景音乐 10%；老存档只迁移一次，之后仍跟随玩家设置 */
     if(!saved.volInit){ S.se=100; S.bg=10; S.sfx=100; S.volInit=true; try{ localStorage.setItem('treebunny_settings',JSON.stringify(S)); }catch(e){} }
     if('track' in saved) S.track=saved.track;
-    if('fps' in saved) S.fps=saved.fps; if(S.fps>0&&S.fps<30) S.fps=0;   // 清掉旧存档里误存的低帧率锁
+    if('fps' in saved) S.fps=saved.fps;
     if('res' in saved && saved.res>0) S.res=saved.res;   // 老设置里的“自动(0)”不再覆盖
     if(saved.resManual) S.resManual=1;
     /* v685：未手动选过分辨率时，按显卡/处理器 + 屏幕短边自动匹配；
@@ -1546,7 +1546,6 @@ var previewBladder=0;   /* v803：联机同步手持食物/背包/动作 */
 var previewMood=null;   // v792：联机影子兔的表情覆盖 {eat:秒|-1,fever,sad,tired}
 var previewEatItem={kind:'food',name:'面包',val:20,emoji:'',hold:false};   // v792：影子兔吃东西用的占位食物   // v788：drawBunny 手持物覆盖（联机时显示对方手里的东西）  // 服装店试穿预览的临时穿戴（不落盘）
 var bag=[];          // 背包 {name,val,emoji,kind:'food'|'tool',tool,amt}
-var bagTxtCache=new WeakMap();   // v983：背包长名字排版缓存，避免每帧反复量字
 var displayItems=[null,null,null,null,null,null,null,null,null,null];   // v647：收藏室 10 个展台
 var bagMax=2, bagTier=0, bagStyle=0, hasBackpack=false, selBag=-1;  // bagTier:0无 1小5格 2中7格 3大9格
 /* v843：双人同屏——2P 手持格 / 衣服 / 吃相 / 互动与衣柜归属 */
@@ -2360,7 +2359,8 @@ function stallPlaceFromBag(bi){
   if(fs<0){ toast('摊上 5 个格子都满啦'); sDuang(); return true; }
   stallSlots[fs]=bag.splice(bi,1)[0];
   stallSlots[fs].price=Math.ceil(stallMkt(stallSlots[fs].name,stallSlots[fs].val)*1.2);
-  syncBagSelAfterRemove(bi);
+  if(p2Sel===bi) p2Sel=-1; else if(p2Sel>bi) p2Sel--;   /* v964：2P 上架后黄框别悬在空格上 */
+  selBag=-1;
   toast('「'+stallSlots[fs].name+'」上架，定价 ¥'+stallSlots[fs].price+'（市场价 ¥'+stallMkt(stallSlots[fs].name,stallSlots[fs].val)+'，点摊位上的它可改价）');
   sClick(); saveGame(); return true;
 }
@@ -3467,7 +3467,7 @@ function rtThrowFood(){
   var _send={c:rt.cid,kind:'give',n:playerName||'绵绵',item:JSON.parse(JSON.stringify(it))};
   try{ rt.client.publish('mianmian-rt-'+rt.code,JSON.stringify(_send)); }catch(e){ toast('发送失败，稍后再试'); return; }
   var _nm=String(it.name||'吃的');
-  bag.splice(selBag,1); syncBagSelAfterRemove(selBag);
+  bag.splice(selBag,1); selBag=-1;
   throwAnim={t:0.8,dur:0.8,x0:player.x+player.dir*10,y0:player.y-34,
     x1:(rtDraw&&rtDraw.x!=null)?rtDraw.x:(rtRemote.x||player.x), y1:(rtDraw&&rtDraw.y!=null)?rtDraw.y:(rtRemote.y||player.y), arc:60,
     scene:scene,room:(scene==='inside'?indoorRoom:outRoom),page:(scene==='outside'&&outRoom==='shop'?shopPage:null),give:true,item:it};
@@ -12820,7 +12820,7 @@ function tryInteract(){
       break;
     case 'exit': switchScene('outside'); break;
     case 'home': switchScene('inside'); break;
-    case 'displayStand': useDisplayStand(pt.idx, fromP2); break;
+    case 'displayStand': useDisplayStand(pt.idx); break;
     case 'toCollection':
       indoorRoom='collect'; player.x=230; player.y=620; player.tx=player.x; player.ty=player.y; toast('走进了收藏室'); sClick(); break;
     case 'backKitchen':
@@ -13285,7 +13285,8 @@ function tryInteract(){
       if(_hSel>=0 && bag[_hSel] && (bag[_hSel].kind==='waste'||bag[_hSel].kind==='bottle'||bag[_hSel].kind==='charcoal')) wi=_hSel;
       if(wi<0){ openDialog(fromP2?p2Name():playerName,['厨房垃圾桶空空的，背包里没有便便、烂食物或空瓶子可以扔哦～']); break; }
       var discarded=bag.splice(wi,1)[0];
-      syncBagSelAfterRemove(wi);
+      if(fromP2){ if(p2Sel===wi) p2Sel=-1; else if(p2Sel>wi) p2Sel--; }
+      else { if(selBag===wi) selBag=-1; else if(selBag>wi) selBag--; }
       toast('把 '+discarded.name+' 丢进厨房垃圾桶啦'); sChime(); saveGame();
       break;
     }
@@ -13666,15 +13667,16 @@ function p2EatBag(i){
   if(it.kind==='takeout'){
     var its=it.items||[{name:it.name,val:it.val}];
     if(bagCount()-1+its.length>bagMax){ toast('拆开要放 '+its.length+' 样东西，背包先腾出 '+(its.length-1)+' 格吧'); sClick(); return; }
-    bag.splice(i,1); syncBagSelAfterRemove(i);
+    bag.splice(i,1);
     var names=[];
     its.forEach(function(x){ bag.push({kind:x.drink?'drink':'food',name:x.name,val:x.val,raw:x.raw,emoji:''}); names.push(x.name); });
+    p2Sel=-1;
     toast('二号兔拆开外卖袋：得到 '+names.join('、')); sChime(); saveGame();
     return;
   }
   if(it.kind==='charcoal'){   /* v968：二号兔吃糊菜也吐、也弄脏，还会留脏碗 */
     var p2LeaveDish=it.dish||null;
-    bag.splice(i,1); syncBagSelAfterRemove(i);   /* v969：吃完清空黄框 */
+    bag.splice(i,1); p2Sel=-1;   /* v969：吃完清空黄框 */
     p2.hunger=Math.max(0,p2.hunger-8); p2.mood=Math.max(0,p2.mood-20);
     p2.clean=Math.max(0,(p2.clean==null?100:p2.clean)-25);
     p2Eat={item:it,t:0,dur:1.6};
@@ -13696,7 +13698,7 @@ function p2EatBag(i){
   if(it.kind==='dish'||it.kind==='tool'){ toast('这个不能吃哦'); return; }
   /* v967：二号兔喝饮料也留空瓶、涨膀胱，和绵绵喝同一套规矩 */
   if(it.kind==='drink'){
-    bag.splice(i,1); syncBagSelAfterRemove(i);   /* v969：喝完清空黄框 */
+    bag.splice(i,1); p2Sel=-1;   /* v969：喝完清空黄框 */
     var dv=(it.val!=null?it.val:10);
     var dBad2=it.freshT!=null&&it.freshT<35;   /* v968：饮料变味二号兔也不给好脸 */
     p2.hunger=Math.min(100,p2.hunger+dv*(dBad2?0.6:1));
@@ -13713,7 +13715,7 @@ function p2EatBag(i){
   if(it.noodle){ toast('这是没煮的挂面，拿到厨房灶台煮成热汤面再吃吧'); return; }
   if(it.raw){   /* v968：二号兔吃生食材和绵绵一样掉心情 */
     var rv=(it.val!=null?it.val:15);
-    bag.splice(i,1); syncBagSelAfterRemove(i);   /* v969：吃完清空黄框 */
+    bag.splice(i,1); p2Sel=-1;   /* v969：吃完清空黄框 */
     p2.hunger=Math.min(100,p2.hunger+rv);
     p2.mood=Math.max(0,p2.mood-8);
     p2.bladder=Math.min(100,p2.bladder+rv*0.25);
@@ -13723,7 +13725,7 @@ function p2EatBag(i){
     return;
   }
   var p2Dish=it.dish||null;   /* v967：碗装菜吃完要还一只脏碗 */
-  bag.splice(i,1); syncBagSelAfterRemove(i);   /* v969：吃完清空黄框 */
+  bag.splice(i,1); p2Sel=-1;   /* v969：吃完清空黄框 */
   var fBad2=it.freshT!=null&&it.freshT<35;   /* v968：变质食物二号兔也会嫌弃、也扣心情 */
   var v=(it.val!=null?it.val:15);
   p2.hunger=Math.min(100,p2.hunger+v*(fBad2?0.6:1));
@@ -15552,7 +15554,7 @@ function giftToOwner(kind,displayName){
   var it=bag[selBag]; var g=giftAff(it);
   if(g<=0){ toast('这个不好送出手，选点吃的喝的吧'); sClick(); return; }
   var before=affOf(kind), nm=displayName||npcName(kind);
-  bag.splice(selBag,1); syncBagSelAfterRemove(selBag);
+  bag.splice(selBag,1); selBag=-1;
   gainAff(kind,g);
   var after=affOf(kind);
   if(after>=100&&before<100) toast(nm+'和你已经是最要好的朋友啦～');
@@ -17592,7 +17594,7 @@ function drawCover(t){
   })();
   /* v805：封面右下角版本号角标，两边核对版本用（最后画，不被场景盖住） */
   try{ ctx.save(); ctx.textAlign='right'; ctx.font='700 34.3px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v983',W-14,H-10); ctx.restore(); }catch(e){}
+    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v984',W-14,H-10); ctx.restore(); }catch(e){}
 }
 
 function drawBigTree(t){
@@ -22008,18 +22010,17 @@ function drawCollectionRoom(t){
   for(var di=0;di<10;di++) drawDisplayStand(di);
 }
 
-function useDisplayStand(i,fromP2){
+function useDisplayStand(i){
   i=Number(i)||0; if(i<0||i>9) return;
   var sit=displayItems[i];
-  /* v884：2P 选中摆件（p2Sel）也能摆/换展台；v979：按操作者取选中，1P 不再抢用 2P 的摆件 */
-  var _si=(fromP2?(typeof p2Sel==='number'&&p2Sel>=0&&p2Sel<bag.length?p2Sel:-1):selBag);
+  /* v884：2P 选中摆件（p2Sel）也能摆/换展台 */
+  var _si=(typeof p2Sel==='number'&&p2Sel>=0&&p2Sel<bag.length)?p2Sel:selBag;
   var sel=(_si>=0&&_si<bag.length)?bag[_si]:null;
   if(sit&&sel&&sel.kind==='decor'){
     var at=Math.min(_si,bag.length-1);
     displayItems[i]=bag.splice(_si,1)[0];
     bag.splice(Math.max(0,at),0,sit);
-    if(!fromP2 && selBag===_si) selBag=-1;
-    if(fromP2 && p2Sel===_si) p2Sel=-1;
+    if(selBag===_si) selBag=-1; p2Sel=-1;
     toast('换上了 '+displayItems[i].name+'，'+sit.name+'放回背包'); sChime(); saveGame(); return;
   }
   if(sit){
@@ -22029,8 +22030,7 @@ function useDisplayStand(i,fromP2){
   }
   if(sel&&sel.kind==='decor'){
     displayItems[i]=bag.splice(_si,1)[0];
-    if(selBag===_si) selBag=-1; else if(selBag>_si) selBag--;
-    if(p2Sel===_si) p2Sel=-1; else if(p2Sel>_si) p2Sel--;
+    if(selBag===_si) selBag=-1; p2Sel=-1;
     toast('摆上 '+displayItems[i].name+' 啦'); sChime(); saveGame(); return;
   }
   toast(sel?'这个不是拍卖摆件，展台只放收藏品':'先在物品栏选中拍卖摆件，再来摆'); sClick();
@@ -30092,26 +30092,9 @@ function drawBagBar(){
         ctx.save(); ctx.shadowColor='rgba(52,30,16,0.62)'; ctx.shadowBlur=3; ctx.shadowOffsetY=1;
         ctx.fillStyle='#FFFDF8';
         var slotLabel=item.kind==='letter'?('给 '+item.name):(item.kind==='poopBag'?('×'+poopBagCount()+'袋'):(item.kind==='seed'?item.name+'×'+(item.amt||1):(item.noodle?item.name+'×'+(item.uses==null?3:item.uses):item.name)));
-        var _labelMax=r.w-8;
-        var _lc=bagTxtCache.get(item), _lk=slotLabel+'|'+_labelMax+'|'+(item.kind==='letter'?24:26);
-        if(!_lc || _lc.k!==_lk){
-          var _base=(item.kind==='letter'?24:26);
-          ctx.font='700 '+_base+'px "Douyin Sans","PingFang SC",sans-serif';
-          var _f=_base, _txt=slotLabel;
-          var _lw=ctx.measureText(slotLabel).width;
-          if(_lw>_labelMax){
-            _f=Math.max(17,Math.floor(_base*_labelMax/_lw));
-            ctx.font='700 '+_f+'px "Douyin Sans","PingFang SC",sans-serif';
-            while(_f>12 && ctx.measureText(slotLabel).width>_labelMax){ _f--; ctx.font='700 '+_f+'px "Douyin Sans","PingFang SC",sans-serif'; }
-            while(_txt.length>1 && ctx.measureText(_txt+'…').width>_labelMax) _txt=_txt.slice(0,-1);
-            if(_txt!==slotLabel) _txt+='…';
-          }
-          _lc={k:_lk,f:_f,t:_txt}; bagTxtCache.set(item,_lc);
-        }
-        ctx.font='700 '+_lc.f+'px "Douyin Sans","PingFang SC",sans-serif';
-        ctx.save(); ctx.shadowColor='rgba(52,30,16,0.62)'; ctx.shadowBlur=3; ctx.shadowOffsetY=1;
-        ctx.fillStyle='#FFFDF8';
-        ctx.fillText(_lc.t,r.x+r.w/2,r.y+r.h-(item.kind==='letter'?22:6)); ctx.restore();
+        var _lw=ctx.measureText(slotLabel).width;
+        if(_lw>r.w-10){ var _f=Math.max(17,Math.floor((item.kind==='letter'?24:26)*(r.w-10)/_lw)); ctx.font='700 '+_f+'px "Douyin Sans","PingFang SC",sans-serif'; }
+        ctx.fillText(slotLabel,r.x+r.w/2,r.y+r.h-(item.kind==='letter'?22:6)); ctx.restore();
       }
     } else {
       /* 空格：淡淡的爪印 */
@@ -30212,16 +30195,17 @@ function eatBag(i){
   if(it.kind==='takeout'){
     var its=it.items||[{name:it.name,val:it.val}];
     if(bagCount()-1+its.length>bagMax){ toast('拆开要放 '+its.length+' 样东西，背包先腾出 '+(its.length-1)+' 格吧'); sClick(); return; }
-    bag.splice(i,1); syncBagSelAfterRemove(i);
+    bag.splice(i,1);
     var names=[];
     its.forEach(function(x){ bag.push({kind:x.drink?'drink':'food',name:x.name,val:x.val,raw:x.raw,emoji:''}); names.push(x.name); });
+    selBag=-1;
     toast('拆开外卖袋：得到 '+names.join('、')+'，都放在身上了'); sChime(); saveGame();
     return;
   }
   /* 腐烂的食物不是食物：靠近垃圾桶就丢，离得远只提醒去垃圾桶，绝不吃进肚子 */
   if(it.kind==='waste'){
     if(nearTrashBin()){
-      bag.splice(i,1); syncBagSelAfterRemove(i);
+      bag.splice(i,1); selBag=-1;
       toast('腐烂的食物丢进垃圾桶啦'); sChime(); saveGame();
     } else {
       toast('腐烂的食物不能吃哦，走到垃圾桶旁边再扔掉吧'); sClick();
@@ -30233,7 +30217,7 @@ function eatBag(i){
   if(it.kind==='decor'){ toast(it.name+'是拍卖场的摆件，不能吃，留着收藏吧'); sClick(); return; }
   if(it.kind==='charcoal'){
     var leaveDish=it.dish||null;
-    bag.splice(i,1); syncBagSelAfterRemove(i);
+    bag.splice(i,1); selBag=-1;
     hunger=Math.max(0,hunger-8); mood=Math.max(0,mood-20); bodyOrClothDirt(25,25);
     startEat(it,1.6);
     actionAnim={type:'vomit',t:1.4,dur:1.4};
@@ -30255,21 +30239,21 @@ function eatBag(i){
   }
   if(it.kind==='feverMed'){
     if(!fever){ toast('现在没发烧，不用急着吃退烧药哦～'); sChime(); return; }
-    bag.splice(i,1); syncBagSelAfterRemove(i);
+    bag.splice(i,1); selBag=-1;
     fever=false; feverT=0;
     startEat(it,1.2);
     toast('吃完退烧药，高烧退下来啦，头不那么烫了'); sChime(); saveGame(); return;
   }
   if(it.kind==='icepack'){
     if(!heatstroke){ toast('现在没中暑，先把冰袋留着吧～'); sChime(); return; }
-    bag.splice(i,1); syncBagSelAfterRemove(i);
+    bag.splice(i,1); selBag=-1;
     heatstroke=false; heatT=0;
     startEat(it,1.2,{hold:true});
     toast('敷上冰袋，凉快多啦，暑气消下去了'); sChime(); saveGame(); return;
   }
   if(it.kind==='medicine'){
     if(!cold){ toast('现在没感冒，不用急着吃药哦～'); sChime(); return; }
-    bag.splice(i,1); syncBagSelAfterRemove(i);
+    bag.splice(i,1); selBag=-1;
     cold=false; coldT=0;
     startEat(it,1.2);
     toast('吃完感冒药，鼻子不堵啦，舒服多了'); sChime(); saveGame(); return;
@@ -30280,7 +30264,7 @@ function eatBag(i){
     hunger=Math.min(100,hunger+it.val*(dBad?0.6:1));
     bladder=Math.min(100,bladder+it.val*0.6);
     if(dBad) mood=Math.max(0,mood-8);
-    bag.splice(i,1); syncBagSelAfterRemove(i);
+    bag.splice(i,1); selBag=-1;
     unlockFood(it);
     startEat(it,1.2,{liquid:true});
     if(bagCount()<bagMax) bag.push({kind:'bottle',name:'塑料瓶',emoji:''});
@@ -30291,7 +30275,7 @@ function eatBag(i){
     hunger=Math.min(100,hunger+it.val);
     mood=Math.max(0,mood-8);
     bladder=Math.min(100,bladder+it.val*0.25);
-    bag.splice(i,1); syncBagSelAfterRemove(i);
+    bag.splice(i,1); selBag=-1;
     unlockFood(it);
     startEat(it,1.4);
     toast(it.name==='豆腐'?'生豆腐寡淡无味，还是下锅煮汤做菜吧……':'蛋壳里的蛋腥腥的，勉强咽下去了，还是煮熟再吃吧……');
@@ -30303,7 +30287,7 @@ function eatBag(i){
   if(fBad) mood=Math.max(0,mood-8);
   bladder=Math.min(100,bladder+it.val*0.5);
   var leaveDish=it.dish||null;
-  bag.splice(i,1); syncBagSelAfterRemove(i);
+  bag.splice(i,1); selBag=-1;
   unlockFood(it);
   startEat(it,1.4);
   if(leaveDish){
@@ -30371,7 +30355,7 @@ function discardSelectedWaste(){
   if(!nearTrashBin()){
     if(it.kind==='bottle'){
       /* 空瓶不用非得走到垃圾桶：直接丢在脚边地上，还能再捡起来卖钱 */
-      bag.splice(selBag,1); syncBagSelAfterRemove(selBag);
+      bag.splice(selBag,1); selBag=-1;
       var _bx=player.x+player.dir*40, _by=player.y+22;
       /* 空瓶先飞出去再落地：恢复抛物动画，落点仍可捡回卖钱 */
       throwAnim={t:0.8,dur:0.8,x0:player.x+player.dir*10,y0:player.y-34,x1:_bx,y1:_by,arc:42,
@@ -30380,7 +30364,7 @@ function discardSelectedWaste(){
     }
     toast('得走到垃圾桶旁边才能扔哦'); sClick(); return;
   }
-  bag.splice(selBag,1); syncBagSelAfterRemove(selBag);
+  bag.splice(selBag,1); selBag=-1;
   toast(it.kind==='bottle'?'空瓶子丢进垃圾桶啦':'丢进垃圾桶啦，地上干干净净'); sClick();
   saveGame();
 }
@@ -33931,7 +33915,6 @@ if(false) drawMaterialPass(t);
 var frameAcc=0;
 var fpsEMA=60;          /* 平滑后的实测帧率，给设置页显示用 */
 var autoQ={n:0,sum:0,tries:0};
-var _slowN=0;
 var _frameErrN=0,_frameErrS='',_errThis=false,_lastErr=null;
 function loop(ts){
   try{ if(wantVW()!==VW) resize(); }catch(e){}
@@ -33962,17 +33945,6 @@ function loop(ts){
         try{ resize(); }catch(e){}
         try{ toast('有点掉帧，已自动降到 '+resLabel()+'（设置→画面可改）',3.2); }catch(e){}
       }
-    }
-  }
-  /* v983：不管设备多强，进游戏后实测低于 26 帧且缓冲高于 1080p，就自动降一档，先保住流畅 */
-  if(state!=='cover' && S.res>720 && S.fps===0){
-    if(fpsEMA<26) _slowN++; else _slowN=0;
-    if(_slowN>=45){
-      _slowN=0; S.res=(fpsEMA<20)?720:((S.res>1080)?1080:720); S.resManual=0; S.resAuto=1;
-      try{ console.warn('[v983] low fps drop ->', Math.round(fpsEMA), S.res); }catch(e){}
-      try{ saveSettings(); }catch(e){}
-      try{ resize(); }catch(e){}
-      try{ toast('帧率过低，已自动降到 '+resLabel()+'（设置→画面可改回去）',3.2); }catch(e){}
     }
   }
   try{
