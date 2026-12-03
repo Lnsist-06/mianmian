@@ -17591,7 +17591,7 @@ function drawCover(t){
   })();
   /* v805：封面右下角版本号角标，两边核对版本用（最后画，不被场景盖住） */
   try{ ctx.save(); ctx.textAlign='right'; ctx.font='700 34.3px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v979',W-14,H-10); ctx.restore(); }catch(e){}
+    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v980',W-14,H-10); ctx.restore(); }catch(e){}
 }
 
 function drawBigTree(t){
@@ -33935,6 +33935,7 @@ function loop(ts){
   lastT=ts;
   if(rawReal<0.2){ var _fr=1/rawReal; fpsEMA=fpsEMA*0.92+_fr*0.08; }
   var dt=raw;
+  coopAnimDt=dt;
   if(S.fps>0){
     frameAcc+=raw*1000;
     var minFrame=1000/S.fps;
@@ -34011,22 +34012,80 @@ setTimeout(function(){ try{ currentDeviceLabel(); }catch(e){} },0);
 requestAnimationFrame(loop);
 /* v946：旧 WebSocket 中转不再自动连接；多人游戏统一走云端房间（封面「多人游戏」入口） */
 
-/* ===== v946：云端多人房间（纯前端，打开网页就能联机，不用后台挂服务器） ===== */
-var COOP_NS='mianmian-coop-7b3a91d4';
-var COOP_BASE='https://mantledb.sh/v2/';
-var COOP_NS_ROOM='mianmian-r-', COOP_NS_ROOM_TAIL='-x7a';
-function coopRoomNs(code){ return COOP_NS_ROOM+code+COOP_NS_ROOM_TAIL; }
-var COOP_MAX=4, COOP_TTL=20000;
-var coop={room:false,code:'',ns:'',slot:-1,cid:(typeof devIdGet==='function'?devIdGet():'0000'),host:false,hostCid:'',hostGone:0,
-  slots:[null,null,null,null],remotes:{},chat:[],mine:[],status:'未连接',lastOk:0,busy:false};
-function coopUrl(code,path,ns){ return COOP_BASE+(ns||coop.ns||COOP_NS)+'/r/'+code+(path||''); }
+/* ===== v980：WebRTC 多人房间（参考《吃席了-3D》的点对点方案） =====
+   房主建房 → 四位房号 → 客人用 PeerJS 敲房门 → 连上后走 WebRTC DataChannel。
+   位置包 0.12 秒一发；房主只做星型转发，客人之间不互相轮询。
+   远端坐标每帧插值，网络只有 8Hz，画面仍然平滑。 */
+var COOP_MAX=4, COOP_TTL=20000, COOP_SEND_MS=120, COOP_REMOTE_TTL=3000;
+var COOP_PEER_PREFIX='mianmian-v980-7b3a-';
+var COOP_ICE={iceServers:[
+  {urls:'stun:stun.l.google.com:19302'},
+  {urls:'stun:global.stun.twilio.com:3478'},
+  {urls:'turn:openrelay.metered.ca:80', username:'openrelayproject', credential:'openrelayproject'},
+  {urls:'turn:openrelay.metered.ca:443', username:'openrelayproject', credential:'openrelayproject'},
+  {urls:'turn:openrelay.metered.ca:443?transport=tcp', username:'openrelayproject', credential:'openrelayproject'}
+]};
+var coopAnimDt=0.016;
+var coop={room:false,code:'',slot:-1,cid:(typeof devIdGet==='function'?devIdGet():'0000'),host:false,hostCid:'',hostGone:0,
+  slots:[null,null,null,null],remotes:{},chat:[],mine:[],status:'未连接',
+  peer:null,conns:[],hostConn:null,lastSend:0,lastPing:0,welcomed:false,creating:false,joining:false};
 function coopName(){ var n=playerName||'绵绵'; return n==='绵绵'?('绵绵·'+coop.cid.slice(-2)):n; }
-function coopPost(path,obj,cb){
-  fetch(coopUrl(coop.code,path),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(obj),cache:'no-store'})
-    .then(function(r){ if(cb) cb(!!r.ok); }).catch(function(){ if(cb) cb(false); });
+function coopPeerId(code){ return COOP_PEER_PREFIX+code; }
+function coopStatus(s){ coop.status=s; }
+function coopLoadPeer(){
+  return new Promise(function(res,rej){
+    try{
+      if(window.Peer) return res();
+      var s=document.createElement('script');
+      s.src='https://cdn.bootcdn.net/ajax/libs/peerjs/1.5.4/peerjs.min.js';
+      s.onload=function(){ res(); };
+      s.onerror=function(){
+        try{ s.remove(); }catch(e){}
+        var s2=document.createElement('script');
+        s2.src='https://cdn.staticfile.org/peerjs/1.5.4/peerjs.min.js';
+        s2.onload=function(){ res(); };
+        s2.onerror=function(){ rej(new Error('CDN 加载失败')); };
+        document.head.appendChild(s2);
+      };
+      document.head.appendChild(s);
+    }catch(e){ rej(e); }
+  });
 }
-function coopRandCode(){ return String(Math.floor(1000+Math.random()*9000)); }
-function coopPlayerCount(){ var n=0; for(var i=0;i<COOP_MAX;i++){ if(coop.slots[i]&&coop.slots[i].cid) n++; } return n; }
+function coopPushChat(f,txt,ts,quiet){
+  f=String(f||'').slice(0,16); txt=String(txt||'').slice(0,60); ts=Number(ts)||Date.now();
+  for(var i=0;i<coop.chat.length;i++){
+    var c=coop.chat[i];
+    if(c&&c.t===ts&&c.f===f&&c.txt===txt) return;
+  }
+  coop.chat.push({f:f,txt:txt,t:ts});
+  coop.chat.sort(function(a,b){ return a.t-b.t; });
+  if(coop.chat.length>24) coop.chat=coop.chat.slice(-24);
+  if(!quiet&&state==='game'){ try{ toast(f+'：'+txt); }catch(e){} }
+}
+function coopLobbyPayload(){
+  var ps=[];
+  for(var i=0;i<COOP_MAX;i++){
+    var s=coop.slots[i];
+    ps.push(s&&s.cid?{cid:s.cid,name:s.name||'小兔子',t:Number(s.t)||0}:null);
+  }
+  return {t:'lobby',slots:ps};
+}
+function coopBcast(m,except){
+  try{
+    var s=JSON.stringify(m);
+    for(var i=0;i<coop.conns.length;i++){
+      var c=coop.conns[i];
+      if(c&&c!==except&&c.open){ try{ c.send(s); }catch(e){} }
+    }
+  }catch(e){}
+}
+function coopSendToHost(m){
+  try{ if(coop.hostConn&&coop.hostConn.open){ coop.hostConn.send(JSON.stringify(m)); } }catch(e){}
+}
+function coopSlotForCid(cid){
+  for(var i=0;i<COOP_MAX;i++){ if(coop.slots[i]&&coop.slots[i].cid===cid) return i; }
+  return -1;
+}
 function coopSelfSlot(){
   var d={cid:coop.cid,name:coopName(),t:Date.now(),st:null,chat:coop.chat.slice(-24)};
   if(state==='game'&&gameReady){
@@ -34042,186 +34101,248 @@ function coopSelfSlot(){
   }
   return d;
 }
-function coopWrite(){
-  if(!coop.room||coop.slot<0||coop.busy) return;
-  var _wc=coop.code,_ws=coop.slot;   /* v972：房间解散后别被迟到的回包改回「已连接」 */
-  coop.busy=true;
-  coopPost('/s'+_ws,coopSelfSlot(),function(ok){
-    coop.busy=false;
-    if(!coop.room||coop.code!==_wc) return;
-    if(ok){ coop.lastOk=Date.now(); coop.status='已连接 · 房间 '+_wc; }
-    else coop.status='云端同步失败，重试中';
-  });
-}
-function coopReadSlots(code,cb){
-  var ps=[];
-  for(var i=0;i<COOP_MAX;i++){
-    (function(k){ ps.push(fetch(coopUrl(code,'/s'+k)+'?t='+Date.now(),{cache:'no-store'})
-      .then(function(r){ return r.status===404?null:(r.ok?r.json():null); })
-      .catch(function(){ return null; })); })(i);
-  }
-  Promise.all(ps).then(function(arr){ try{ cb(arr); }catch(e){} });
-}
-function coopMerge(arr){
-  coop.slots=arr||[null,null,null,null];
-  var rm={},msgs=[],seen={},i,j;
-  for(i=0;i<COOP_MAX;i++){
+function coopFreeSlot(){
+  for(var i=1;i<COOP_MAX;i++){
     var s=coop.slots[i];
-    if(!s||!s.cid) continue;
-    if(Date.now()-(Number(s.t)||0)>COOP_TTL){ coop.slots[i]=null; continue; }
-    if(s.cid!==coop.cid&&s.st) rm[s.cid]={name:s.name||'玩家',st:s.st,t:Number(s.t)||0};
-    if(s.chat&&s.chat.length){
-      for(j=0;j<s.chat.length;j++){
-        var c=s.chat[j],key=(c.t||'')+'|'+(c.f||'')+'|'+(c.txt||'');
-        if(seen[key]) continue; seen[key]=1;
-        msgs.push({f:c.f||'',txt:c.txt||'',t:Number(c.t)||0});
-      }
-    }
+    if(!s||!s.cid||Date.now()-(Number(s.t)||0)>COOP_TTL) return i;
   }
-  coop.remotes=rm;
-  msgs.sort(function(a,b){ return a.t-b.t; });
-  /* v950：自己刚说的话不能因为这一轮没读到自己的槽就被清掉 */
-  if(coop.mine&&coop.mine.length){
-    var have={};
-    for(j=0;j<msgs.length;j++){ have[msgs[j].t+'|'+msgs[j].f+'|'+msgs[j].txt]=1; }
-    for(j=0;j<coop.mine.length;j++){
-      var m0=coop.mine[j];
-      if(Date.now()-m0.t<120000&&!have[m0.t+'|'+m0.f+'|'+m0.txt]) msgs.push(m0);
-    }
-    msgs.sort(function(a,b){ return a.t-b.t; });
+  return -1;
+}
+function coopHostAccept(conn){
+  if(coop.conns.length>=COOP_MAX-1){
+    try{ conn.send(JSON.stringify({t:'full'})); }catch(e){}
+    setTimeout(function(){ try{ conn.close(); }catch(e){} },300);
+    return;
   }
-  var prev=coop.chat.length?coop.chat[coop.chat.length-1].t:0;
-  coop.chat=msgs.slice(-24);
-  if(state==='game'&&coop.chat.length&&coop.chat[coop.chat.length-1].t>prev){
-    var last=coop.chat[coop.chat.length-1];
-    try{ toast(last.f+'：'+last.txt); }catch(e){}
+  var slot=coopFreeSlot();
+  if(slot<0){ try{ conn.send(JSON.stringify({t:'full'})); }catch(e){} return; }
+  conn._slot=slot; conn._cid=''; conn._name='宾客';
+  coop.slots[slot]={cid:'pending-'+slot+'-'+Date.now(),name:'连接中…',t:Date.now()};
+  coop.conns.push(conn);
+  try{ conn.send(JSON.stringify({t:'welcome',slot:slot,code:coop.code,hostCid:coop.cid,slots:coop.slots,chat:coop.chat.slice(-24)})); }catch(e){}
+  coopBcast(coopLobbyPayload());
+}
+function coopDropConn(conn){
+  var idx=coop.conns.indexOf(conn);
+  if(idx<0) return;
+  var slot=conn._slot;
+  var cid=conn._cid;
+  var name=conn._name||'一位桌友';
+  coop.conns.splice(idx,1);
+  if(slot>=0) coop.slots[slot]=null;
+  if(cid) delete coop.remotes[cid];
+  try{ conn.close(); }catch(e){}
+  coopBcast(coopLobbyPayload());
+  if(coop.room&&name){ try{ toast(name+' 离开了'); }catch(e){} }
+}
+function coopOnHostData(conn,raw){
+  try{
+    var d=typeof raw==='string'?JSON.parse(raw):raw;
+    if(!d||!d.t) return;
+    if(d.t==='hello'){
+      if(d.cid) conn._cid=String(d.cid);
+      conn._name=String(d.name||'宾客').slice(0,16);
+      if(conn._slot>=0){ coop.slots[conn._slot]={cid:conn._cid,name:conn._name,t:Date.now()}; }
+      coopBcast(coopLobbyPayload());
+    } else if(d.t==='state'&&d.st){
+      if(d.cid) conn._cid=String(d.cid);
+      var cid=conn._cid;
+      if(!cid) return;
+      var st=d.st;
+      var now=Number(d.ts)||Date.now();
+      conn._name=String(d.name||conn._name||'宾客').slice(0,16);
+      coop.remotes[cid]={name:conn._name,st:st,t:now};
+      if(conn._slot>=0){ coop.slots[conn._slot]={cid:cid,name:conn._name,t:now}; }
+      coopBcast({t:'state',cid:cid,name:conn._name,st:st,ts:now},conn);
+    } else if(d.t==='chat'){
+      coopPushChat(d.f,d.txt,d.ts,false);
+      coopBcast({t:'chat',f:d.f,txt:d.txt,ts:d.ts},conn);
+    } else if(d.t==='ping'){
+      if(conn._slot>=0&&coop.slots[conn._slot]) coop.slots[conn._slot].t=Date.now();
+    } else if(d.t==='bye'){
+      coopDropConn(conn);
+    }
+  }catch(e){}
+}
+function coopOnGuestData(raw){
+  try{
+    var d=typeof raw==='string'?JSON.parse(raw):raw;
+    if(!d||!d.t) return;
+    if(d.t==='welcome'){
+      coop.room=true; coop.host=false; coop.slot=Number(d.slot);
+      if(d.slots) coop.slots=d.slots.slice(0,COOP_MAX);
+      if(d.chat){ coop.chat=[]; for(var i=0;i<d.chat.length;i++){ var c=d.chat[i]; coopPushChat(c.f,c.txt,c.t,true); } }
+      coop.hostCid=d.hostCid||coop.hostCid||'';
+      coop.status='已加入 · 房间 '+coop.code;
+      if(!coop.welcomed){ coop.welcomed=true; try{ toast('进入房间 '+coop.code+'，位置同步已接通'); }catch(e){} }
+    } else if(d.t==='lobby'){
+      if(d.slots) coop.slots=d.slots.slice(0,COOP_MAX);
+    } else if(d.t==='state'&&d.st){
+      if(d.cid===coop.cid) return;
+      var cid=d.cid||'';
+      if(!cid) return;
+      coop.remotes[cid]={name:String(d.name||'小兔子').slice(0,16),st:d.st,t:Number(d.ts)||Date.now()};
+      var si=coopSlotForCid(cid);
+      if(si>=0) coop.slots[si]={cid:cid,name:d.name||coop.slots[si].name,t:Number(d.ts)||Date.now()};
+    } else if(d.t==='chat'){
+      coopPushChat(d.f,d.txt,d.ts,false);
+    } else if(d.t==='full'){
+      coopReset('这张桌坐满了（最多 4 只兔子）',false);
+    } else if(d.t==='bye'){
+      coopReset('房主已经离开，房间解散啦',false);
+    }
+  }catch(e){}
+}
+function coopSendState(force){
+  if(!coop.room) return;
+  var now=Date.now();
+  if(!(state==='game'&&gameReady)){
+    if(now-(coop.lastPing||0)<1000) return;
+    coop.lastPing=now;
+    if(coop.host){
+      if(coop.slots[0]) coop.slots[0].t=now;
+      coopBcast(coopLobbyPayload());
+    } else {
+      coopSendToHost({t:'ping',cid:coop.cid,name:coopName(),ts:now});
+    }
+    return;
+  }
+  if(!force&&now-(coop.lastSend||0)<COOP_SEND_MS) return;
+  coop.lastSend=now;
+  var d=coopSelfSlot();
+  d.cid=coop.cid; d.name=coopName(); d.t=now;
+  if(coop.host){
+    coop.slots[0]={cid:coop.cid,name:d.name,t:now};
+    coopBcast({t:'state',cid:d.cid,name:d.name,st:d.st,ts:now});
+  } else {
+    coopSendToHost({t:'state',cid:d.cid,name:d.name,st:d.st,ts:now});
   }
 }
-function coopTick(){
-  if(!coop.room||!coop.code) return;
-  coopReadSlots(coop.code,function(arr){
-    coopMerge(arr);
-    /* v972：房主走了，客人别一直显示「已连接」挂在空房间里 */
-    if(!coop.host&&coop.room&&coop.hostCid){
-      var _hostS=coop.slots[0];
-      if(!_hostS||_hostS.cid!==coop.hostCid){
-        coop.hostGone=(coop.hostGone||0)+1;
-        if(coop.hostGone>=15){
-          coop.room=false; coop.code=''; coop.ns=''; coop.slot=-1; coop.host=false; coop.hostCid=''; coop.hostGone=0;
-          coop.chat=[]; coop.mine=[]; coop.remotes={}; coop.slots=[null,null,null,null]; coop.status='未连接';
-          try{ toast('房主已经离开，房间解散啦'); }catch(e){}
-          return;
-        }
-      } else coop.hostGone=0;
-    }
-    /* v949：自己的槽被别的设备占了（例如旧版本抢过 0 号槽），自动挪到空槽，不跟房主互踢 */
-    try{
-      if(!coop.host&&coop.slot>=0){
-        var mine=coop.slots[coop.slot];
-        if(mine&&mine.cid&&mine.cid!==coop.cid){
-          for(var i=1;i<COOP_MAX;i++){
-            var s2=coop.slots[i];
-            if(!s2||!s2.cid||Date.now()-(Number(s2.t)||0)>COOP_TTL){ coop.slot=i; break; }
-          }
-        }
-      }
-    }catch(e){}
-  });
-  coopWrite();
+function coopNetTick(){ if(coop.room) coopSendState(false); }
+function coopReset(msg,quiet){
+  var wasRoom=coop.room;
+  try{ if(coop.peer) coop.peer.destroy(); }catch(e){}
+  for(var i=0;i<coop.conns.length;i++){ try{ coop.conns[i].close(); }catch(e){} }
+  try{ if(coop.hostConn) coop.hostConn.close(); }catch(e){}
+  coop.room=false; coop.code=''; coop.slot=-1; coop.host=false; coop.hostCid=''; coop.hostGone=0;
+  coop.chat=[]; coop.mine=[]; coop.remotes={}; coop.slots=[null,null,null,null];
+  coop.peer=null; coop.conns=[]; coop.hostConn=null; coop.lastSend=0; coop.lastPing=0; coop.welcomed=false;
+  coop.creating=false; coop.joining=false;
+  coop.status='未连接';
+  if(!quiet&&wasRoom&&msg){ try{ toast(msg); }catch(e){} }
 }
 function coopCreate(){
-  var code=coopRandCode(),tries=0;
-  function attempt(){
-    var ns=coopRoomNs(code);
-    fetch(coopUrl(code,'/meta',ns)+'?t='+Date.now(),{cache:'no-store'}).then(function(r){
-      if(r.status!==404){
-        tries++; if(tries>9){ toast('房间码暂时用完，再点一次创建'); return; }
-        code=coopRandCode(); attempt(); return;
-      }
-      var meta={host:coop.cid,hostName:coopName(),created:Date.now(),t:Date.now()};
-      fetch(coopUrl(code,'/meta',ns),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(meta),cache:'no-store'})
-        .then(function(r){
-          if(!r.ok){
-            tries++; if(tries>4){ toast('创建房间失败，稍后再点一次'); return; }
-            code=coopRandCode(); attempt(); return;
-          }
-          coop.room=true; coop.code=code; coop.ns=ns; coop.slot=0; coop.host=true; coop.hostCid=coop.cid; coop.hostGone=0;   /* v973 */
-          coop.chat=[]; coop.mine=[]; coop.remotes={}; coop.slots=[null,null,null,null];
-          coop.status='已创建 · 等待玩家';
-          coopWrite(); coopTick();
-          toast('房间 '+code+' 创建好啦，把房间码发给好友'); sChime();
-        }).catch(function(){ toast('创建房间失败，检查一下网络'); });
-    }).catch(function(){ toast('网都没连上，检查网络后再试'); });
-  }
-  attempt();
+  if(coop.room||coop.creating) return;
+  coop.creating=true;
+  coopStatus('正在创建房间…');
+  coopLoadPeer().then(function(){
+    var tries=0;
+    function attempt(){
+      var code=String(Math.floor(1000+Math.random()*9000));
+      var peer=new Peer(coopPeerId(code),{debug:0,config:COOP_ICE});
+      var opened=false, dead=false;
+      var wd=setTimeout(function(){
+        if(opened||dead) return; dead=true;
+        try{ peer.destroy(); }catch(e){}
+        coop.creating=false;
+        if(!coop.room){ coopStatus('建房超时，再点一次创建'); try{ toast('信令服务器有点慢，再点一次创建房间'); }catch(e){} }
+      },35000);
+      peer.on('open',function(){
+        if(opened||dead) return; opened=true; clearTimeout(wd);
+        coop.creating=false;
+        coop.peer=peer; coop.code=code; coop.host=true; coop.slot=0; coop.room=true;
+        coop.hostCid=coop.cid; coop.slots=[null,null,null,null];
+        coop.slots[0]={cid:coop.cid,name:coopName(),t:Date.now()};
+        coop.chat=[]; coop.mine=[]; coop.remotes={}; coop.conns=[]; coop.hostConn=null;
+        coop.lastSend=0; coop.lastPing=0; coop.welcomed=false;
+        coopStatus('已创建 · 等待玩家');
+        try{ toast('房间 '+code+' 创建好啦，把房间码发给好友'); sChime(); }catch(e){}
+      });
+      peer.on('connection',function(conn){
+        conn.on('open',function(){ coopHostAccept(conn); });
+        conn.on('data',function(d){ coopOnHostData(conn,d); });
+        conn.on('close',function(){ coopDropConn(conn); });
+        conn.on('error',function(){ coopDropConn(conn); });
+      });
+      peer.on('error',function(err){
+        if(!opened&&err&&err.type==='unavailable-id'){
+          try{ peer.destroy(); }catch(e){}
+          clearTimeout(wd);
+          if(tries++<8){ attempt(); return; }
+          clearTimeout(wd); coop.creating=false;
+          coopStatus('房间码撞车了，再点一次创建'); return;
+        }
+        if(!coop.room){ clearTimeout(wd); coop.creating=false; try{ peer.destroy(); }catch(e){} coopStatus('联机线路出错：'+((err&&err.type)||err||'网络问题')); }
+      });
+    }
+    attempt();
+  }).catch(function(){ coop.creating=false; coopStatus('联机组件加载失败，检查网络后再试'); });
 }
 function coopJoin(code){
   code=String(code||'').replace(/\D/g,'').slice(0,4);
-  if(code.length!==4){ toast('请输入 4 位数字房间码'); return; }
-  var nss=[coopRoomNs(code),COOP_NS];
-  function probe(k){
-    if(k>=nss.length){ toast('没找到这个房间，房间码对吗？'); return; }
-    var ns=nss[k];
-    fetch(coopUrl(code,'/meta',ns)+'?t='+Date.now(),{cache:'no-store'})
-      .then(function(r){ return r.status===404?null:(r.ok?r.json():null); })
-      .then(function(meta){
-        if(!meta){ probe(k+1); return; }
-        coop.ns=ns;
-        joinMeta(meta);
-      }).catch(function(){ if(k+1<nss.length) probe(k+1); else toast('网都没连上，检查网络后再试'); });
-  }
-  function joinMeta(meta){
-    coopReadSlots(code,function(arr){
-      /* v949：0 号槽永远留给房主（meta.host）。
-         以前房主刚建房、0 号槽还没写进云端时，客人会把自己写进 0 号槽，
-         两人互相覆盖，房主就被「顶掉」了。客人只从 1 号槽往后挑。 */
-      var slot=-1,i,s,hostCid=(meta&&meta.host)||'',guestStart=(hostCid&&hostCid!==coop.cid)?1:0;
-      /* v972：房主退房后 /meta 还留着，别让好友用旧房间码进到空房间 */
-      if(hostCid&&hostCid!==coop.cid){
-        var _hs=arr[0], _ht=Number(meta&&meta.created)||0;
-        var _hostAlive=!!(_hs&&_hs.cid===hostCid&&Date.now()-(Number(_hs.t)||0)<=COOP_TTL);
-        var _hostCleared=!!(_hs&&!_hs.cid);
-        if(!_hostAlive && (_hostCleared || Date.now()-_ht>12000)){ toast('这个房间已经解散啦，让房主重新建一个吧'); return; }
-      }
-      for(i=0;i<COOP_MAX;i++){
-        s=arr[i];
-        if(s&&s.cid===coop.cid){ slot=i; break; }
-      }
-      if(slot<0){
-        for(i=guestStart;i<COOP_MAX;i++){
-          s=arr[i];
-          if(!s||!s.cid||Date.now()-(Number(s.t)||0)>COOP_TTL){ slot=i; break; }
-        }
-      }
-      if(slot<0){ toast('房间满啦，一个房间最多 4 人'); return; }
-      coop.room=true; coop.code=code; coop.slot=slot; coop.host=false; coop.hostCid=hostCid; coop.hostGone=0;   /* v972 */
-      coop.chat=[]; coop.mine=[]; coop.remotes={}; coop.slots=arr;
-      coop.status='已加入 · 房间 '+code;
-      coopWrite(); coopTick();
-      toast('进入房间 '+code+'，你是第 '+(slot+1)+' 位'); sChime();
+  if(code.length!==4){ try{ toast('请输入 4 位数字房间码'); }catch(e){} return; }
+  if(coop.room||coop.joining) return;
+  coop.joining=true;
+  coopStatus('正在连接房间 '+code+'…');
+  coopLoadPeer().then(function(){
+    var peer=new Peer({debug:0,config:COOP_ICE});
+    coop.peer=peer; coop.code=code; coop.host=false; coop.room=false; coop.slot=-1;
+    coop.conns=[]; coop.hostConn=null; coop.chat=[]; coop.mine=[]; coop.remotes={}; coop.slots=[null,null,null,null];
+    coop.lastSend=0; coop.lastPing=0; coop.welcomed=false;
+    var joined=false, dead=false;
+    var watchdog=setTimeout(function(){
+      if(joined) return; dead=true;
+      coop.joining=false;
+      try{ peer.destroy(); }catch(e){}
+      if(coop.peer===peer){ coop.peer=null; coop.hostConn=null; }
+      coop.room=false; coop.slot=-1; coop.status='直连失败，检查房号或换网络';
+      try{ toast('直连失败：房号不对、房主没开房，或网络打洞没成功'); }catch(e){}
+    },30000);
+    peer.on('open',function(){
+      var conn=peer.connect(coopPeerId(code),{reliable:true});
+      coop.hostConn=conn;
+      conn.on('open',function(){
+        if(joined||dead) return; joined=true; clearTimeout(watchdog);
+        coop.joining=false;
+        coop.room=true; coop.slot=coop.slot>=0?coop.slot:-1; coop.lastSend=0; coop.lastPing=0;
+        coopStatus('已连接 · 房间 '+code);
+        try{ conn.send(JSON.stringify({t:'hello',cid:coop.cid,name:coopName(),g:''})); }catch(e){}
+        try{ toast('已连上房间 '+code+'，等房主开始'); }catch(e){}
+      });
+      conn.on('data',function(d){ coopOnGuestData(d); });
+      conn.on('close',function(){ coopReset('房主已经离开，房间解散啦',false); });
+      conn.on('error',function(){ coopReset('联机断开，检查网络后重进房间',false); });
     });
-  }
-  probe(0);
+    peer.on('error',function(err){
+      if(dead) return;
+      clearTimeout(watchdog);
+      if(!coop.room){
+        coop.joining=false;
+        try{ peer.destroy(); }catch(e){}
+        if(coop.peer===peer){ coop.peer=null; coop.hostConn=null; }
+        coop.status=(err&&err.type==='peer-unavailable')?'没找到这个房间':'联机线路出错：'+((err&&err.type)||err||'网络问题');
+      }
+      try{ toast(coop.status); }catch(e){}
+    });
+  }).catch(function(){ coop.joining=false; coop.status='联机组件加载失败，检查网络后再试'; });
 }
 function coopLeave(){
   if(!coop.room) return;
-  try{
-    fetch(coopUrl(coop.code,'/s'+coop.slot),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cid:'',t:0,st:null,chat:[]}),cache:'no-store'}).catch(function(){});
-  }catch(e){}
-  coop.room=false; coop.code=''; coop.ns=''; coop.slot=-1; coop.host=false; coop.hostCid=''; coop.hostGone=0;   /* v972 */
-  coop.chat=[]; coop.mine=[]; coop.remotes={}; coop.slots=[null,null,null,null]; coop.status='未连接';
-  toast('已退出房间'); sClick();
+  if(coop.host){ coopBcast({t:'bye'}); }
+  else { coopSendToHost({t:'bye'}); }
+  coopReset('已退出房间',false);
+  try{ sClick(); }catch(e){}
 }
 function coopSay(text){
   text=(text||'').trim().slice(0,60); if(!text||!coop.room) return;
-  coop.chat.push({f:coopName(),txt:text,t:Date.now()});
-  coop.mine.push({f:coopName(),txt:text,t:Date.now()});
-  if(coop.mine.length>12) coop.mine.shift();
-  if(coop.chat.length>24) coop.chat.shift();
-  coopWrite();
+  var f=coopName(), ts=Date.now();
+  coopPushChat(f,text,ts,true);
+  if(coop.host) coopBcast({t:'chat',f:f,txt:text,ts:ts});
+  else coopSendToHost({t:'chat',f:f,txt:text,ts:ts});
 }
+function coopPlayerCount(){ var n=0; for(var i=0;i<COOP_MAX;i++){ if(coop.slots[i]&&coop.slots[i].cid) n++; } return n; }
 function coopOpenSay(){
-  dlgOpen({mode:'rename',title:'说点什么',value:'',hint:'房间里的 4 只兔子都能看到',
+  dlgOpen({mode:'rename',title:'说点什么',value:'',hint:'房间里的兔子都能看到',
     buttons:[{label:'取 消',cls:'ghost',fn:function(){ dlgClose(); }},
              {label:'发 送',cls:'primary',fn:function(){ var v=(dlgInput.value||'').trim(); dlgClose(); coopSay(v); }}]});
 }
@@ -34254,7 +34375,7 @@ function drawMultiplayer(t){
     ctx.fillStyle='#8E704F'; ctx.font='700 27px "Douyin Sans","PingFang SC",sans-serif';
     ctx.fillText('创建房间后把 4 位房间码发给好友',W/2,u.card.y+208);
     ctx.fillStyle='#B08A62'; ctx.font='600 22px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillText('一个房间最多 4 只兔子 · 手机和电脑都能进',W/2,u.card.y+258);
+    ctx.fillText(coop.status==='未连接'?'一个房间最多 4 只兔子 · 手机和电脑都能进':coop.status,W/2,u.card.y+258);
     drawButton(u.create,'创 建 房 间',false,34);
     drawButton(u.join,'加 入 房 间',false,34);
     drawButton(u.back,'返 回 封 面',false,32);
@@ -34268,7 +34389,7 @@ function drawMultiplayer(t){
     ctx.fillText('复制房间码',u.copy.x+u.copy.w/2,u.copy.y+30);
     var yy=u.card.y+238;
     ctx.fillStyle='#A37B62'; ctx.font='600 22px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillText(coop.host?'你是房主 · 等好友进来':'已加入房间 · 等人到齐',W/2,yy);
+    ctx.fillText((coop.host?'你是房主 · WebRTC 直连':'已加入 · WebRTC 直连')+' · '+coopPlayerCount()+' 人在线',W/2,yy);
     for(var i=0;i<COOP_MAX;i++){
       var rowY=yy+20+i*40, s=coop.slots[i];
       var occupied=s&&s.cid&&Date.now()-(Number(s.t)||0)<COOP_TTL;
@@ -34291,20 +34412,24 @@ function drawMultiplayer(t){
     drawButton(u.say,'说 句 话',false,32);
     drawButton(u.leave,'退 出 房 间',false,30);
   }
-  drawToast(t);   /* v973：多人面板也显示轻提示，创建失败不再点了没反应 */
+  drawToast(t);
   ctx.textAlign='left'; ctx.textBaseline='alphabetic';
 }
 function drawCoopRemotes(){
   if(!coop.room||state!=='game') return;
-  var n=0,cid,r,st;
+  var n=0,cid,r,st,now=Date.now();
   for(cid in coop.remotes){
     r=coop.remotes[cid];
-    if(!r||!r.st||Date.now()-r.t>COOP_TTL) continue;
+    if(!r||!r.st||now-r.t>COOP_REMOTE_TTL) continue;
     st=r.st;
     if(st.sc!==scene||st.rm!==((scene==='inside')?(indoorRoom||''):(outRoom||''))) continue;
     if(n>=3) break;
     var _pw=previewWorn,_ph=previewHeld,_pho=previewHeldOn,_pm=previewMood;
     var _hi=previewHeldItem,_hn=previewHeldName,_bv=previewBagVal,_pa=previewAct,_bl=previewBladder,_eg=previewEatGlyph;
+    var _k=Math.min(1,(coopAnimDt||0.016)*7);
+    if(r.dx===undefined||r.dy===undefined||Math.abs(st.x-r.dx)>260||Math.abs(st.y-r.dy)>220){ r.dx=st.x; r.dy=st.y; }
+    else { r.dx+=(st.x-r.dx)*_k; r.dy+=(st.y-r.dy)*_k; }
+    var _sx=Math.round(r.dx),_sy=Math.round(r.dy);
     try{
       previewWorn=rtWornUnpack(st.w);
       previewHeld=st.h||null; previewHeldOn=true;
@@ -34312,8 +34437,8 @@ function drawCoopRemotes(){
       previewAct=(st.a&&st.a!=='fish'&&st.a!=='toyPlay')?st.a:null;
       previewBladder=st.bl||0; previewEatGlyph='';
       previewMood={eat:-1,fever:!!st.ef,sad:!!st.es,tired:!!st.et};
-      drawBunny(st.x,st.y,1.2,st.d||1,0,0,false,false,previewAct,0);
-      drawNameTag(st.x,st.y-118,r.name);
+      drawBunny(_sx,_sy,1.2,st.d||1,0,0,false,false,previewAct,0);
+      drawNameTag(_sx,_sy-118,r.name);
     }catch(e){}
     previewWorn=_pw;previewHeld=_ph;previewHeldOn=_pho;previewMood=_pm;
     previewHeldItem=_hi;previewHeldName=_hn;previewBagVal=_bv;previewAct=_pa;previewBladder=_bl;previewEatGlyph=_eg;
@@ -34328,7 +34453,7 @@ function drawCoopRemotes(){
     ctx.fillText(label,W/2,171); ctx.textAlign='left';
   }
 }
-setInterval(function(){ try{ coopTick(); }catch(e){} },700);
+setInterval(function(){ try{ coopNetTick(); }catch(e){} },120);
 try{
   window.mmCoop={
     open:function(){ state='multiplayer'; return true; },
@@ -34337,9 +34462,16 @@ try{
     code:function(){ return coop.code; },
     count:function(){ return coopPlayerCount(); },
     say:function(t){ coopSay(t); },
-    leave:function(){ coopLeave(); }
+    leave:function(){ coopLeave(); },
+    start:function(){ startGame(); return true; },
+    mode:function(){ return state; },
+    ready:function(){ return !!gameReady; },
+    status:function(){ return coop.status; },
+    state:function(){ var rs={}; for(var k in coop.remotes){ var r=coop.remotes[k]; if(r&&r.st) rs[k]={x:r.st.x,y:r.st.y,t:r.t,name:r.name}; } return {room:coop.room,slot:coop.slot,host:coop.host,conns:coop.conns.length,remotes:rs,chat:coop.chat.slice(-3),slots:coop.slots}; }
+    ,send:function(){ coopSendState(true); return true; }
   };
 }catch(e){}
+
 /* v797：全局报错兜底，避免个别 WebView 上未捕获异常把整个页面卡死 */
 try{
   window.addEventListener('error',function(ev){
