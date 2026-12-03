@@ -11738,6 +11738,7 @@ cv.addEventListener('pointerdown',function(e){
     return;
   }
   if(state==='cover'){
+    if(splashT<SPLASH_DUR){ splashSkip(); return; }
     if(quitAsk){
       if(hit(UI.quitYes,uiP)){
         quitAsk=false; quitSay='下次再见了，'+playerName+'会在家里等你回来'; quitSayStart=time; sClick(); return;
@@ -17594,7 +17595,7 @@ function drawCover(t){
   })();
   /* v805：封面右下角版本号角标，两边核对版本用（最后画，不被场景盖住） */
   try{ ctx.save(); ctx.textAlign='right'; ctx.font='700 34.3px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v973',W-14,H-10); ctx.restore(); }catch(e){}
+    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v974',W-14,H-10); ctx.restore(); }catch(e){}
 }
 
 function drawBigTree(t){
@@ -31557,6 +31558,7 @@ function update(dt){
         if(!duoOn){ if(gLB&&!wasLB) cycleBag(-1); if(gRB&&!wasRB) cycleBag(1); }   /* v843：同屏时 LB/RB 归 2P 切包 */
       }
     } else if(state==='cover'){
+      if(splashT<SPLASH_DUR){ if((gA&&!wasA)||(gB&&!wasB)||(gStart&&!wasStart)) splashSkip(); return; }
       if(quitAsk){
         if(gA&&!wasA){ quitAsk=false; quitSay='下次再见了，'+playerName+'会在家里等你回来'; quitSayStart=time; sClick(); }
         else if(gB&&!wasB){ quitAsk=false; quitSay='太好了，我知道你舍不得我'; quitSayStart=time; sClick(); }
@@ -33089,6 +33091,194 @@ function drawDreamLight(t){
   ctx.restore();
 }
 
+
+/* ===== v974：开屏动画 =====
+   每次打开页面，先在封面上盖一层暖色加载卡；2.45 秒后自动淡出。
+   首 0.45 秒不响应跳过，之后点一下 / 按任意键直接进封面。 */
+var SPLASH_DUR = 2.45, splashT = 0;
+function splashActive(){ return state === 'cover' && splashT < SPLASH_DUR; }
+function splashEase(x){ x = Math.max(0, Math.min(1, x)); return 1 - Math.pow(1 - x, 3); }
+function splashSkip(){
+  if(splashT < 0.45) return;
+  splashT = Math.max(splashT, SPLASH_DUR - 0.18);
+}
+
+function drawSplashTree(cx, cy, s, tt){
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(s, s);
+  var bob = Math.sin(tt * 2.6) * 2;
+  circ(0, 0, 52, '#FFF9EE', '#EFC9AB', 3);
+  ctx.globalAlpha = 0.30;
+  circ(0, -2, 47, null, '#F7B9C6', 2);
+  ctx.globalAlpha = 1;
+  /* 树冠：三团粉云，下面露出树干和小屋 */
+  ell(0, -25 + bob, 37, 29, '#F4B3C3', null);
+  ell(-24, -14 + bob, 21, 17, '#F9C8D3', null);
+  ell(24, -14 + bob, 21, 17, '#F9C8D3', null);
+  ell(-13, -34 + bob, 13, 10, '#FBD8DF', null);
+  ell(10, -38 + bob, 11, 9, '#FBD8DF', null);
+  rrect(-6, -7 + bob, 12, 35, 5, '#B9855B');
+  /* 小屋 */
+  rrect(-18, 3 + bob, 36, 28, 7, '#FFE9D2');
+  ctx.strokeStyle = 'rgba(183,133,94,0.55)'; ctx.lineWidth = 2;
+  rrect(-18, 3 + bob, 36, 28, 7); ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(-24, 5 + bob); ctx.lineTo(0, -16 + bob); ctx.lineTo(24, 5 + bob);
+  ctx.closePath(); ctx.fillStyle = '#E98BA6'; ctx.fill();
+  ctx.strokeStyle = 'rgba(190,105,128,0.55)'; ctx.lineWidth = 2; ctx.stroke();
+  rrect(-7, 16 + bob, 14, 15, 6, '#C98A5F');
+  circ(-11, 10 + bob, 2.2, '#FFF3D8', null);
+  circ(11, 10 + bob, 2.2, '#FFF3D8', null);
+  /* 树屋旁边探头的小兔 */
+  ell(31, 27 + bob, 10, 12, '#FFFDF8', null);
+  circ(31, 15 + bob, 8.6, '#FFFDF8', null);
+  ell(27, 2 + bob, 3.3, 10, '#FFFDF8', null);
+  ell(35, 2 + bob, 3.3, 10, '#FFFDF8', null);
+  ell(27, 3 + bob, 1.5, 6, '#F8BFCB', null);
+  ell(35, 3 + bob, 1.5, 6, '#F8BFCB', null);
+  circ(27.6, 15 + bob, 1.25, '#6B4A32', null);
+  circ(34.4, 15 + bob, 1.25, '#6B4A32', null);
+  circ(31, 18.5 + bob, 1.1, '#E9899C', null);
+  circ(23.6, 19.5 + bob, 2.1, 'rgba(246,154,167,0.55)', null);
+  circ(38.4, 19.5 + bob, 2.1, 'rgba(246,154,167,0.55)', null);
+  ctx.restore();
+}
+
+function drawSplashOverlay(tt){
+  if(!splashActive()) return;
+  var p = splashT / SPLASH_DUR;
+  var a = Math.min(1, splashT / 0.32);
+  if(p > 0.82) a = Math.max(0, 1 - (p - 0.82) / 0.18);
+  ctx.save();
+  ctx.globalAlpha = a;
+
+  /* 暖米色底，和封面同一套奶油＋蜜桃色 */
+  var g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#FFF7E8');
+  g.addColorStop(0.52, '#FFEEDA');
+  g.addColorStop(1, '#FFDCC6');
+  ctx.fillStyle = g;
+  ctx.fillRect(-VDX, 0, VW, H);
+
+  var sun = ctx.createRadialGradient(1030, 120, 10, 1030, 120, 330);
+  sun.addColorStop(0, 'rgba(255,244,203,0.95)');
+  sun.addColorStop(0.45, 'rgba(255,226,183,0.30)');
+  sun.addColorStop(1, 'rgba(255,226,183,0)');
+  ctx.fillStyle = sun;
+  ctx.fillRect(-VDX, 0, VW, 420);
+
+  /* 飘落的花瓣：慢一点，别抢卡片 */
+  for(var i = 0; i < 18; i++){
+    var ph = i * 1.71;
+    var px = ((i * 113 + tt * 17 + Math.sin(tt * 0.35 + ph) * 26) % 1380) - 50;
+    var py = ((i * 79 + tt * 11 + Math.sin(tt * 0.28 + ph) * 12) % 620) - 40;
+    var pa = (0.16 + (i % 5) * 0.035) * a;
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.rotate(Math.sin(tt * 0.55 + ph) * 0.9 + ph);
+    ctx.globalAlpha = pa;
+    ell(0, 0, 5.2, 2.7, (i % 3 === 0) ? '#F6A9BA' : ((i % 3 === 1) ? '#FFE3B7' : '#F9C6D1'), null);
+    ctx.restore();
+  }
+
+  /* 草地基线，让画面不是纯卡片浮空 */
+  ctx.globalAlpha = a * 0.55;
+  ell(640, 638, 430, 42, '#F3C6AD', null);
+  ell(640, 654, 360, 26, '#EDB99D', null);
+  ctx.globalAlpha = a;
+
+  var pop = splashEase(Math.min(1, splashT / 0.48));
+  ctx.save();
+  ctx.translate(640, 360);
+  ctx.scale(0.93 + 0.07 * pop, 0.93 + 0.07 * pop);
+  ctx.translate(-640, -360);
+
+  ctx.shadowColor = 'rgba(170,112,72,0.18)';
+  ctx.shadowBlur = 36;
+  ctx.shadowOffsetY = 14;
+  ctx.fillStyle = '#FFFBF2';
+  rrect(268, 146, 744, 390, 34);
+  ctx.fill();
+  ctx.shadowColor = 'transparent';
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = 'rgba(217,166,132,0.62)';
+  rrect(268, 146, 744, 390, 34);
+  ctx.stroke();
+  ctx.lineWidth = 1.6;
+  ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+  rrect(277, 155, 726, 372, 28);
+  ctx.stroke();
+
+  /* 顶部两枚小胶带，像贴在手账里 */
+  ctx.save();
+  ctx.translate(360, 151); ctx.rotate(-0.12); ctx.globalAlpha = a * 0.72;
+  ctx.fillStyle = '#F7C4CF'; rrect(-34, -10, 68, 20, 6); ctx.fill();
+  ctx.restore();
+  ctx.save();
+  ctx.translate(920, 151); ctx.rotate(0.12); ctx.globalAlpha = a * 0.72;
+  ctx.fillStyle = '#FBE0AD'; rrect(-34, -10, 68, 20, 6); ctx.fill();
+  ctx.restore();
+
+  drawSplashTree(640, 218, 1, tt);
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#5C4230';
+  ctx.font = '800 54px "Douyin Sans","PingFang SC","Microsoft YaHei",sans-serif';
+  ctx.fillText('绵绵打工日记', 640, 330 + Math.sin(tt * 2.2) * 1.4);
+  ctx.fillStyle = '#A27356';
+  ctx.font = '700 25px "Douyin Sans","PingFang SC","Microsoft YaHei",sans-serif';
+  ctx.fillText('今天也要好好打工呀', 640, 368);
+
+  /* 小分隔：两条细线夹一颗心 */
+  ctx.strokeStyle = 'rgba(214,165,131,0.55)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(486, 392); ctx.lineTo(570, 392); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(710, 392); ctx.lineTo(794, 392); ctx.stroke();
+  var hp = 0.85 + Math.sin(tt * 3.2) * 0.15;
+  ctx.save(); ctx.translate(640, 392); ctx.scale(hp, hp);
+  ctx.fillStyle = '#E98BA6';
+  ctx.beginPath();
+  ctx.moveTo(0, 7); ctx.bezierCurveTo(-13, -3, -9, -15, 0, -8);
+  ctx.bezierCurveTo(9, -15, 13, -3, 0, 7); ctx.closePath(); ctx.fill();
+  ctx.restore();
+
+  /* 进度：前 1.45 秒走满，后面留一点呼吸时间 */
+  var loadP = splashEase(Math.min(1, splashT / 1.45));
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#8D654C';
+  ctx.font = '700 21px "Douyin Sans","PingFang SC","Microsoft YaHei",sans-serif';
+  ctx.fillText('正在布置小屋', 448, 438);
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#B48568';
+  ctx.font = '700 19px "Douyin Sans","PingFang SC","Microsoft YaHei",sans-serif';
+  ctx.fillText(String(Math.round(loadP * 100)) + '%', 830, 438);
+  ctx.fillStyle = '#F3D5C0';
+  rrect(448, 452, 384, 17, 9); ctx.fill();
+  var fg = ctx.createLinearGradient(448, 0, 832, 0);
+  fg.addColorStop(0, '#F6B7A0');
+  fg.addColorStop(0.55, '#EF9AAF');
+  fg.addColorStop(1, '#E98BA6');
+  ctx.fillStyle = fg;
+  rrect(448, 452, Math.max(16, 384 * loadP), 17, 9); ctx.fill();
+  if(loadP > 0.06){
+    ctx.globalAlpha = a * (0.26 + 0.16 * Math.sin(tt * 4.4));
+    ctx.fillStyle = '#FFFFFF';
+    rrect(456 + 372 * loadP, 455, 18, 11, 6); ctx.fill();
+    ctx.globalAlpha = a;
+  }
+
+  /* 跳字：首 0.45 秒不出现，避免一进来就让人点掉 */
+  if(splashT > 0.45){
+    ctx.globalAlpha = a * Math.min(1, (splashT - 0.45) / 0.25);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(155,112,84,0.85)';
+    ctx.font = '700 19px "Douyin Sans","PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.fillText('点一下跳过', 640, 510);
+  }
+  ctx.restore();
+  ctx.restore();
+}
+
 function render(t,dt){
   ctx.setTransform(viewSX*viewDPR,0,0,viewSY*viewDPR,VDX*viewSX*viewDPR,0);
   ctx.clearRect(-VDX,0,VW,H);
@@ -33096,7 +33286,7 @@ function render(t,dt){
   if(state==='multiplayer'){
     uiScaleStart(); drawMultiplayer(t); uiScaleEnd(); drawGpStatus();
   } else if(state==='cover'){
-    drawCover(t); uiScaleStart(); drawCoverButtons(); uiScaleEnd(); drawGpStatus();
+    drawCover(t); uiScaleStart(); drawCoverButtons(); uiScaleEnd(); drawGpStatus(); drawSplashOverlay(t);
     if(dbgShow) drawDebugPanel();   /* v866：封面也能看调试面板 */
   } else if(state==='end'){
     uiScaleStart(); drawEnd(t); uiScaleEnd();
@@ -33591,6 +33781,7 @@ function loop(ts){
     dt=Math.min(frameAcc/1000,0.05); frameAcc=0;
   }
   time=t;
+  if(state==='cover' && splashT<SPLASH_DUR) splashT=Math.min(SPLASH_DUR, splashT+dt);
   /* 高分屏自动兜底：连续掉帧就把像素缓冲降一档（1440→1080），绝不为了清晰牺牲流畅 */
   if(!PLAT.cap){
     autoQ.n++; autoQ.sum+=raw;
