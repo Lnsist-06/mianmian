@@ -2343,10 +2343,9 @@ function openStall(by){
 }
 function closeStall(){
   if(stallDeal){ toast('先跟客人谈完这一单再收摊吧'); return; }
-  for(var i=0;i<5;i++){
-    var s2=stallSlots[i];
-    if(s2){ if(bagCount()>=bagMax){ toast('背包满啦，收不回「'+s2.name+'」，先卖掉一些或腾格子'); return; } }
-  }
+  var _stN=0; for(var i=0;i<5;i++){ if(stallSlots[i]) _stN++; }
+  var _stFree=bagMax-bagCount();
+  if(_stN>_stFree){ toast('背包只剩 '+Math.max(0,_stFree)+' 格，摊上还有 '+_stN+' 件收不回来，先卖掉或吃掉一些再收摊'); sDuang(); return; }   /* v971：按总件数算空格，别把多件硬塞进背包 */
   for(var j=0;j<5;j++){ if(stallSlots[j]){ bag.push(stallSlots[j]); stallSlots[j]=null; } }
   stallOpen=false; stallCusts=[]; stallPriceSlot=-1;
   if(seated){ seated=null; if(player._stallDy){ player.y+=player._stallDy; player._stallDy=0; } }
@@ -2405,8 +2404,11 @@ function updateStall(dt){
   updateStallHearts(dt);
   if(!stallOpen||scene!=='outside'||outRoom!=='park'){ stallCusts=[]; return; }
   if(weather==='rain'){   /* v765：下雨自动收货 */
+    var _rn=0; for(var _ri=0;_ri<5;_ri++){ if(stallSlots[_ri]) _rn++; }
+    var _rfree=bagMax-bagCount();
+    if(_rn>_rfree){ toast('背包只剩 '+Math.max(0,_rfree)+' 格，摊上还有 '+_rn+' 件淋雨收不回来，先卖掉或吃掉一些～'); return; }   /* v971：下雨收货也按总件数算空格 */
     var _had=false;
-    for(var _ri=0;_ri<5;_ri++){ if(stallSlots[_ri]&&bagCount()<bagMax){ bag.push(stallSlots[_ri]); stallSlots[_ri]=null; _had=true; } }
+    for(var _ri2=0;_ri2<5;_ri2++){ if(stallSlots[_ri2]){ bag.push(stallSlots[_ri2]); stallSlots[_ri2]=null; _had=true; } }
     stallCusts=[]; stallDeal=null;
     if(_had) toast('下雨了，摊上的东西先收回背包吧～');
     return;
@@ -7626,10 +7628,14 @@ function auctionPlayerBid(){
 }
 function auctionCloseLot(){
   var A=auctionLive; if(!A||A.phase!=='live') return;
-  var lot=A.lot;
+  var lot=A.lot, won=false, failMsg='';
   if(lot.leader==='你'){
     var payLot=phoneAuctionPay(lot.current);
-    if(gold>=payLot){
+    if(gold<payLot){
+      failMsg='金币不够，这件被让给别人了'+(payLot<lot.current?'（9折后要 '+payLot+' 金币）':'')+'。';
+    } else if(bagCount()>=bagMax){
+      failMsg='背包满啦，这件先让给别人了，金币没扣。';   /* v971：成交前再查空格，别把拍品塞进看不见的格子 */
+    } else {
       gold-=payLot;
       var it=lot.item;
       if(it.kind==='phone'){
@@ -7642,18 +7648,17 @@ function auctionCloseLot(){
         bag.push({kind:'decor',name:it.name,desc:it.desc,auction:true,emoji:''});
         if(!lifetime) lifetime={fruit:0,snack:0,farm:0,fish:0};
         lifetime.auction=(lifetime.auction||0)+1;
-        toast('拍到了'+it.name+'！已经放进背包'+(payLot<lot.current?'（今日9折，实付 '+payLot+' 金币）':'')); sCoin();
+        toast('拍到了'+it.name+'！已经放进背包'+(payLot<lot.current?'（今日9折，实付 '+payLot+' 金币）':'')+'。'); sCoin();
       }
-      checkAchExtra(); saveGame();
-    } else {
-      toast('金币不够，这件被让给别人了'+(payLot<lot.current?'（9折后要 '+payLot+' 金币）':'')+'。'); sClick();
+      checkAchExtra(); saveGame(); won=true;
     }
+    if(!won){ toast(failMsg); sClick(); }
   } else {
     toast(lot.leader+' 以 '+lot.current+' 金币拍走了'+lot.item.name); sClick();
   }
   A.phase='between'; A.betweenT=2.6;
-  A.result=(lot.leader==='你'?'成交！':'被 '+lot.leader+' 拍走');
-  auctionSay('成交！'+lot.leader+' 以 '+lot.current+' 金币拍走'+lot.item.name+'。',3.0);
+  A.result=won?'成交！':(lot.leader==='你'?'没拍到':'被 '+lot.leader+' 拍走');   /* v971：没成交别写成交 */
+  auctionSay(won?('成交！你以 '+lot.current+' 金币拍走'+lot.item.name+'。'):(lot.leader==='你'?('这一件没拍成。'+failMsg):('成交！'+lot.leader+' 以 '+lot.current+' 金币拍走'+lot.item.name+'。')),3.0);
 }
 function updateAuctionLive(dt){
   if(auctionDoorMsgT>0) auctionDoorMsgT-=dt;
@@ -13959,11 +13964,7 @@ function cookRecipe(recipe){
   if(needPan && !hasPan && !adminUnlimited){ toast('需要平底锅'); sClick(); return; }
   var needPot=(recipe.need||{}).pot;
   if(needPot && !hasPot && !adminUnlimited){ toast('需要汤锅，先去小商店买一口'); sClick(); return; }
-  if(!canCook(recipe)){
-    if(bagCount()>=bagMax) toast('背包满啦，先吃掉一些再做饭');
-    else toast('食材不够');
-    return;
-  }
+  if(!canCook(recipe)){ toast('食材不够'); return; }   /* v971：做菜先扣食材再出锅，净占格不会增加，背包满也能做 */
   var _cWho=cookWho; cookWho=null;   /* v967：谁开的灶台谁炒 */
   closePanel();
   if(_cWho==='p2'){
@@ -14248,7 +14249,7 @@ function toggleCarryPet(p,who){
     p.page=(scene==='outside'&&outRoom==='shop')?shopPage:null;
     toast(is2?('二号兔把 '+petName(p)+' 放到地上啦'):('把 '+petName(p)+' 放到地上啦'));
   } else {
-    if(is2){ p2Carried=p; } else { carriedPet=p; }
+    if(is2){ if(carriedPet===p) carriedPet=null; p2Carried=p; } else { if(p2Carried===p) p2Carried=null; carriedPet=p; }   /* v971：同一只宠物只能被一只兔抱，抱走时从另一只手上放下 */
     p.follow=false; p.goingHome=false; p.alpha=1;
     p.scene=scene; p.room=(scene==='inside'?indoorRoom:outRoom);
     toast(is2?('二号兔抱起了 '+petName(p)+'，它乖乖待在二号兔手上'):('抱起了 '+petName(p)+'，它乖乖待在你手上'));
@@ -17592,7 +17593,7 @@ function drawCover(t){
   })();
   /* v805：封面右下角版本号角标，两边核对版本用（最后画，不被场景盖住） */
   try{ ctx.save(); ctx.textAlign='right'; ctx.font='700 34.3px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v970',W-14,H-10); ctx.restore(); }catch(e){}
+    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v971',W-14,H-10); ctx.restore(); }catch(e){}
 }
 
 function drawBigTree(t){
