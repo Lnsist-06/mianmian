@@ -2288,6 +2288,8 @@ function updatePhone(dt){
   for(var oi=phoneData.orders.length-1;oi>=0;oi--){
     var o=phoneData.orders[oi];
     if(!o||o.due>now) continue;
+    /* v987：门口那份还没取走时先不放下新的，否则旧外卖被顶掉、白花钱 */
+    if(deliveryAtDoor){ if(!o.doorWait){ o.doorWait=1; toast('门口还有一份外卖没取，骑手先等一等～'); sPhoneNotify(); } continue; }
     phoneData.orders.splice(oi,1); changed=true;
     deliveryAtDoor={title:o.title,food:o.food,val:o.val,unpack:o.unpack||null};   /* v705：骑手送到树屋门口 */
     sPhoneNotify();
@@ -4190,15 +4192,24 @@ function drawPhoneChat(t){
     ctx.fillText('发一句问候，'+f.name+'会回你的',sx+sw/2,sy+250);
   }
   /* 快捷短语 */
-  var chips=[{t:'在吗？',w:78},{t:'今天忙吗？',w:112},{t:'今天有福利吗？',w:150},{t:'晚安',w:68}];
+  /* v987：短语气泡按文字实测宽度排版，长句不再挤出气泡、糊成一串 */
+  var chips=[{t:'在吗？'},{t:'今天忙吗？'},{t:'今天有福利吗？'},{t:'晚安'}];
+  var _cf='700 31.2px "Douyin Sans","PingFang SC",sans-serif', _cw=[], _ctot=0;
+  var _cfTry=['700 31.2px "Douyin Sans","PingFang SC",sans-serif','700 28.1px "Douyin Sans","PingFang SC",sans-serif','700 25px "Douyin Sans","PingFang SC",sans-serif','700 22px "Douyin Sans","PingFang SC",sans-serif'];
+  for(var _ti=0;_ti<_cfTry.length;_ti++){
+    _cf=_cfTry[_ti]; ctx.save(); ctx.font=_cf; _cw=[]; _ctot=0;
+    for(var _ci=0;_ci<chips.length;_ci++){ var _cwOne=Math.ceil(ctx.measureText(chips[_ci].t).width)+20; _cw.push(_cwOne); _ctot+=_cwOne; }
+    ctx.restore();
+    if(_ctot+8*(chips.length-1)<=sw-36) break;
+  }
   var cx=sx+18, cy=sy+sh-108;
   for(var ci=0;ci<chips.length;ci++){
-    var ch=chips[ci];
-    rrect(cx,cy,ch.w,30,12,'rgba(255,255,255,0.75)','rgba(190,145,120,0.3)',1);
-    ctx.textAlign='center'; ctx.fillStyle='#8E5A45'; ctx.font='700 31.2px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillText(ch.t,cx+ch.w/2,cy+20);
-    phoneUI.hit.push({kind:'quick',data:{key:f.key,text:ch.t},x:cx,y:cy,w:ch.w,h:30});
-    cx+=ch.w+8;
+    var ch=chips[ci], chw=_cw[ci];
+    rrect(cx,cy,chw,30,12,'rgba(255,255,255,0.75)','rgba(190,145,120,0.3)',1);
+    ctx.textAlign='center'; ctx.fillStyle='#8E5A45'; ctx.font=_cf;
+    ctx.fillText(ch.t,cx+chw/2,cy+20);
+    phoneUI.hit.push({kind:'quick',data:{key:f.key,text:ch.t},x:cx,y:cy,w:chw,h:30});
+    cx+=chw+8;
   }
   var inp={x:sx+18,y:sy+sh-64,w:sw-36,h:42};
   rrect(inp.x,inp.y,inp.w,inp.h,14,'#FFF7EA','rgba(190,145,120,0.32)',1);
@@ -4243,7 +4254,7 @@ function drawPhoneFood(){
     ctx.textAlign='left'; ctx.fillStyle='#6B4436'; ctx.font='800 32.8px "Douyin Sans","PingFang SC",sans-serif';
     ctx.fillText(phoneEllipsis(f.food,240,'800 32.8px "Douyin Sans"'),sx+72,ry+24);
     ctx.font='600 25px "Douyin Sans","PingFang SC",sans-serif'; ctx.fillStyle='#A37B62';
-    ctx.fillText(f.shop+' · '+f.desc.slice(0,17),sx+72,ry+46);
+    ctx.fillText(phoneEllipsis(f.shop+' · '+f.desc,300,'600 25px "Douyin Sans"'),sx+72,ry+46);   /* v987：副标题限宽，别钻到「下单」按钮底下 */
     ctx.fillStyle='#B4633E'; ctx.font='800 32.8px "Douyin Sans","PingFang SC",sans-serif';
     ctx.fillText('¥'+f.price,sx+72,ry+72);
     var ob={x:sx+sw-86,y:ry+17,w:64,h:28};
@@ -4290,14 +4301,15 @@ function drawPhoneStock(){
     ctx.fillStyle=chg>=0?'#7FAF5A':'#E06A5A';
     ctx.fillText('¥'+st.price+'（今日 '+(chg>=0?'+':'')+chg.toFixed(1)+'）',sx+74,ry+50);
     var pb={x:sx+sw-158,y:ry+22,w:64,h:32}, sb={x:sx+sw-88,y:ry+22,w:64,h:32};
+    var _sHold=stockHold[row.i]||0;   /* v987：没持仓时卖出键直接变灰、点不动 */
     rrect(pb.x,pb.y,pb.w,pb.h,12,'#7FAF5A','rgba(90,120,60,0.3)',1);
-    rrect(sb.x,sb.y,sb.w,sb.h,12,'#E06A5A','rgba(150,70,60,0.3)',1);
+    rrect(sb.x,sb.y,sb.w,sb.h,12,_sHold>0?'#E06A5A':'#D8CFC4',_sHold>0?'rgba(150,70,60,0.3)':'rgba(150,130,110,0.4)',1);
     ctx.textAlign='center'; ctx.fillStyle='#FFF8EC'; ctx.font='800 31.2px "Douyin Sans","PingFang SC",sans-serif';
     ctx.fillText('买1股',pb.x+pb.w/2,pb.y+21);
-    ctx.fillText('卖1股',sb.x+sb.w/2,sb.y+21);
+    ctx.fillStyle=_sHold>0?'#FFF8EC':'#8A8078'; ctx.fillText('卖1股',sb.x+sb.w/2,sb.y+21);
     if(pb.y>=y&&pb.y+pb.h<=listBottom){
       phoneUI.hit.push({kind:'stockBuy',data:{idx:row.i},x:pb.x,y:pb.y,w:pb.w,h:pb.h});
-      phoneUI.hit.push({kind:'stockSell',data:{idx:row.i},x:sb.x,y:sb.y,w:sb.w,h:sb.h});
+      if(_sHold>0) phoneUI.hit.push({kind:'stockSell',data:{idx:row.i},x:sb.x,y:sb.y,w:sb.w,h:sb.h});
     }
     ctx.textAlign='left';
   }
@@ -4310,11 +4322,11 @@ function drawPhoneBank(){
   var cx=sx+sw/2;
   rrect(sx+30,sy+104,sw-60,120,18,'rgba(255,255,255,0.78)','rgba(190,145,120,0.24)',1);
   ctx.textAlign='center'; ctx.fillStyle='#6B4436'; ctx.font='800 34.3px "Douyin Sans","PingFang SC",sans-serif';
-  ctx.fillText('存款余额',cx,sy+140);
+  ctx.fillText('存款余额',cx,sy+132);
   ctx.font='900 62.4px "Douyin Sans","PingFang SC",sans-serif'; ctx.fillStyle='#B4633E';
-  ctx.fillText(bankBal+' 金币',cx,sy+180);
+  ctx.fillText(bankBal+' 金币',cx,sy+188);
   ctx.textAlign='left'; ctx.font='600 26.5px "Douyin Sans","PingFang SC",sans-serif'; ctx.fillStyle='#A37B62';
-  ctx.fillText('每天利息 '+Math.round(bankRate*100)+'%，自动存进余额',sx+48,sy+206);
+  ctx.fillText('每天利息 '+Math.round(bankRate*100)+'%，自动存进余额',sx+48,sy+212);
   var b1={x:sx+30,y:sy+244,w:(sw-72)/2,h:52}, b2={x:sx+42+(sw-72)/2,y:sy+244,w:(sw-72)/2,h:52};
   rrect(b1.x,b1.y,b1.w,b1.h,14,'#7FAF5A','rgba(90,120,60,0.3)',1.2);
   rrect(b2.x,b2.y,b2.w,b2.h,14,'#E0895A','rgba(150,90,50,0.3)',1.2);
@@ -4402,7 +4414,7 @@ function drawPhoneShop(){
         circ(sx+44,ry2+33,21,'#EAF2E2','rgba(120,150,100,0.3)',1);
         drawRestockGlyph(pc.name,sx+44,ry2+33,2);
         ctx.textAlign='left'; ctx.fillStyle='#6B4436'; ctx.font='800 32.8px "Douyin Sans","PingFang SC",sans-serif';
-        ctx.fillText(pc.name+'（进货 ¥'+pc.cost+'）',sx+74,ry2+26);
+        ctx.fillText(phoneEllipsis(pc.name+'（进货 ¥'+pc.cost+'）',300,'800 32.8px "Douyin Sans"'),sx+74,ry2+26);   /* v987：限宽避开「去签收」按钮 */
         ctx.font='600 26.5px "Douyin Sans","PingFang SC",sans-serif';
         if(pc.status==='shipping'){ ctx.fillStyle='#A37B62'; ctx.fillText('运输中 · '+(pc.dueDay-dayCount>=2?'后天到邮局':pc.dueDay-dayCount>=1?'明天到邮局':'马上就到邮局啦'),sx+74,ry2+50); }
         else if(pc.status==='post'){ ctx.fillStyle='#E47C76'; ctx.fillText('已到邮局 · 快去签收！',sx+74,ry2+50); }
@@ -4421,7 +4433,7 @@ function drawPhoneShop(){
         ctx.textAlign='left'; ctx.fillStyle='#6B4436'; ctx.font='800 32.8px "Douyin Sans","PingFang SC",sans-serif';
         ctx.fillText(phoneEllipsis(g.name,270,'800 32.8px "Douyin Sans"'),sx+74,ry2+26);
         ctx.font='600 26.5px "Douyin Sans","PingFang SC",sans-serif'; ctx.fillStyle='#A37B62';
-        ctx.fillText('市场价 ¥'+g.mkt+' · 今日进货价 '+(price<g.mkt?'低于市场价':'高于市场价'),sx+74,ry2+50);
+        ctx.fillText(phoneEllipsis('市场价 ¥'+g.mkt+' · 今日进货价 '+(price<g.mkt?'低于市场价':'高于市场价'),300,'600 26.5px "Douyin Sans"'),sx+74,ry2+50);   /* v987：限宽避开「进货」按钮 */
         ctx.fillStyle=price<g.mkt?'#7FAF5A':'#B4633E'; ctx.font='800 34.3px "Douyin Sans","PingFang SC",sans-serif';
         ctx.fillText('¥'+price,sx+74,ry2+76);
         /* v727：按钮放大两倍；已经有在途一单的商品按钮变灰 */
@@ -13724,6 +13736,16 @@ function p2EatBag(i){
     toast(it.name==='豆腐'?'二号兔啃了口生豆腐，寡淡得直皱眉……':'二号兔把生的「'+it.name+'」咽下去了，腥得直皱鼻子，下次煮熟再吃吧'); sEat(); saveGame();
     return;
   }
+  /* v987：腐烂的食物不是食物——二号兔也不能吃，靠近垃圾桶才丢 */
+  if(it.kind==='waste'){
+    if(p2NearTrashBin()){
+      selShiftAfterRemove(i); bag.splice(i,1); p2Sel=-1;
+      toast('腐烂的食物丢进垃圾桶啦'); sChime(); saveGame();
+    } else {
+      toast('腐烂的食物不能吃哦，走到垃圾桶旁边再扔掉吧'); sClick();
+    }
+    return;
+  }
   var p2Dish=it.dish||null;   /* v967：碗装菜吃完要还一只脏碗 */
   selShiftAfterRemove(i); bag.splice(i,1); p2Sel=-1;   /* v969：吃完清空黄框；v986：1P 白框跟着挪 */
   var fBad2=it.freshT!=null&&it.freshT<35;   /* v968：变质食物二号兔也会嫌弃、也扣心情 */
@@ -17594,7 +17616,7 @@ function drawCover(t){
   })();
   /* v805：封面右下角版本号角标，两边核对版本用（最后画，不被场景盖住） */
   try{ ctx.save(); ctx.textAlign='right'; ctx.font='700 34.3px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v986',W-14,H-10); ctx.restore(); }catch(e){}
+    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v987',W-14,H-10); ctx.restore(); }catch(e){}
 }
 
 function drawBigTree(t){
@@ -30367,6 +30389,19 @@ function nearTrashBin(){
   return false;
 }
 function makeHandFree(){ if(selBag>=0){ selBag=-1; saveGame(); sClick(); toast('已收起物品，空手啦'); } }
+function p2NearTrashBin(){
+  if(scene==='inside'&&indoorRoom==='kitchen'&&hasTrash){
+    if(Math.hypot(p2.x-homeTrashPos.x,p2.y-homeTrashPos.y)<120) return true;
+  }
+  for(var i=0;i<POINTS_OUT.length;i++){
+    var p=POINTS_OUT[i];
+    if(p.type!=='trash'||scene!=='outside') continue;
+    if(p.room!==outRoom) continue;
+    if(p.page!==undefined&&p.page!==shopPage) continue;
+    if(Math.hypot(p2.x-p.ax,p2.y-p.ay)<120) return true;
+  }
+  return false;
+}
 function discardSelectedWaste(){
   if(selBag<0||!bag[selBag]){ return; }
   var it=bag[selBag];
