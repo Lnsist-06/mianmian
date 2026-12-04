@@ -2966,10 +2966,10 @@ function drawPhoneAppGlyph(app,x,y,s){
     ctx.fillStyle='#5D9FD6'; ctx.font='800 32.8px "Douyin Sans",sans-serif'; ctx.textAlign='center'; ctx.fillText('饿',0,8);
     ctx.textAlign='left';
   } else if(app==='shop'){
-    ctx.fillStyle='#FFFDF6'; ctx.font='900 42.1px "Douyin Sans","PingFang SC",sans-serif'; ctx.textAlign='center';
-    ctx.fillText('拼',0,10);
+    ctx.fillStyle='#FFFDF6'; ctx.font='900 33px "Douyin Sans","PingFang SC",sans-serif'; ctx.textAlign='center';
+    ctx.fillText('拼',0,6);
     ctx.textAlign='left';
-    ctx.strokeStyle='#FFFDF6'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(-22,17); ctx.lineTo(22,17); ctx.stroke();
+    ctx.strokeStyle='#FFFDF6'; ctx.lineWidth=2.2; ctx.beginPath(); ctx.moveTo(-19,16); ctx.lineTo(19,16); ctx.stroke();
   } else if(app==='music'){
     ctx.strokeStyle='#FFFDF6'; ctx.lineWidth=4; ctx.lineCap='round';
     ctx.beginPath(); ctx.moveTo(5,-18); ctx.lineTo(5,10); ctx.moveTo(5,-18); ctx.lineTo(18,-22); ctx.lineTo(18,4); ctx.stroke();
@@ -4102,11 +4102,11 @@ function drawPhoneWechat(){
   }
   var per=3, y0=sy+112+56+14, rh=92;   /* v833：好友列表紧跟页签，像微信一样不留大空隙 */
   if(!friends.length){
-    drawPhoneAvatar('rabbit',sx+sw/2,sy+220,38,'#F7D9C8');
+    drawPhoneAvatar('rabbit',sx+sw/2,sy+196,34,'#F7D9C8');
     ctx.textAlign='center'; ctx.fillStyle='#6B4436'; ctx.font='800 42.1px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillText('通讯录还空着',sx+sw/2,sy+285);
+    ctx.fillText('通讯录还空着',sx+sw/2,sy+306);
     ctx.font='600 32.8px "Douyin Sans","PingFang SC",sans-serif'; ctx.fillStyle='#A37B62';
-    ctx.fillText('加几个店里的朋友，给她们发消息吧',sx+sw/2,sy+310);
+    ctx.fillText('加几个店里的朋友，给她们发消息吧',sx+sw/2,sy+348);
   } else {
     phonePage=Math.max(0,Math.min(Math.ceil(friends.length/per)-1,phonePage));
     for(var i=phonePage*per;i<Math.min(friends.length,(phonePage+1)*per);i++){
@@ -4343,7 +4343,7 @@ function drawPhoneBank(){
   if(_bOut) phoneUI.hit.push({kind:'bankOut',x:b2.x,y:b2.y,w:b2.w,h:b2.h});
   ctx.textAlign='left'; ctx.font='600 28.1px "Douyin Sans","PingFang SC",sans-serif'; ctx.fillStyle='#A37B62';
   ctx.textAlign='center';
-  /* v992：金额上七八位后这行会顶出白卡，先量宽缩字号再兜一层 maxWidth */
+  /* v993：金额上七八位后这行会顶出白卡，先量宽缩字号再兜一层 maxWidth */
   var _bLine='现金 '+Math.round(gold)+' 金币 · 昨天利息 +'+lastInterest+' 金币', _bMax=sw-80;
   ctx.font='600 28.1px "Douyin Sans","PingFang SC",sans-serif';
   var _bw=ctx.measureText(_bLine).width;
@@ -7200,7 +7200,7 @@ function loadGame(){
       for(var p=0;p<pools.length;p++){ var arr=pools[p]; for(var i=0;i<arr.length;i++){ var x=arr[i]; if(x&&(x.tool===t||x.name===n)) return true; } }
       return false;
     }
-    /* v992：老版本买锄头把 tool 存成了 true，读档时补成 hoe 并把 hasHoe 打开 */
+    /* v993：老版本买锄头把 tool 存成了 true，读档时补成 hoe 并把 hasHoe 打开 */
     for(var _hi0=0;_hi0<bag.length;_hi0++){ if(bag[_hi0]&&bag[_hi0].kind==='tool'&&bag[_hi0].tool===true){ bag[_hi0].tool='hoe'; hasHoe=true; } }
     if(hasHoe && !_toolTaken('hoe','锄头')) bag.push({kind:'tool',tool:'hoe',name:'锄头',emoji:''});
     if(hasCan && !_toolTaken('can','洒水壶')) bag.push({kind:'tool',tool:'can',name:'洒水壶',emoji:'',amt:canAmt});
@@ -14581,7 +14581,7 @@ function claimPhoneTreat(row){
   done('免费拿到「'+row.name+'」！'+t.friend.name+'送你哒～');
 }
 
-/* v992：金币不够时给一句提示，别点了没反应 */
+/* v993：金币不够时给一句提示，别点了没反应 */
 function _needGold(row){
   if(adminUnlimited) return false;
   if(row&&row.price!=null&&gold<row.price){ toast('金币不够，这件要 '+row.price+' 金币'); sDuang(); return true; }
@@ -17653,7 +17653,7 @@ function drawCover(t){
   })();
   /* v805：封面右下角版本号角标，两边核对版本用（最后画，不被场景盖住） */
   try{ ctx.save(); ctx.textAlign='right'; ctx.font='700 34.3px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v992',W-14,H-10); ctx.restore(); }catch(e){}
+    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v993',W-14,H-10); ctx.restore(); }catch(e){}
 }
 
 function drawBigTree(t){
@@ -30624,7 +30624,7 @@ function drawGameHUD(t,dt){
   /* v899：去掉「第 N 天」后面的深色椭圆底，只留字 */
   ctx.save(); ctx.shadowColor='rgba(50,29,17,0.58)'; ctx.shadowBlur=2.5; ctx.shadowOffsetY=1;
   ctx.fillStyle=hudTagInk; ctx.font='700 23.4px "Douyin Sans","PingFang SC",sans-serif'; ctx.textAlign='center';
-  ctx.fillText('第 '+dayCount+' 天',272,48,112);   /* v992：天数变大也别顶出卡片 */ ctx.restore(); ctx.textAlign='left';
+  ctx.fillText('第 '+dayCount+' 天',272,48,112);   /* v993：天数变大也别顶出卡片 */ ctx.restore(); ctx.textAlign='left';
 
   var lines=status.split('\n');
   ctx.save(); ctx.shadowColor='rgba(50,29,17,0.66)'; ctx.shadowBlur=3; ctx.shadowOffsetY=1;
@@ -30882,7 +30882,7 @@ function drawToast(t){
   if(!toastMsg||toastTimer<=0) return;
   /* v628：面板/对话/图鉴等遮罩打开时，提示条改到最上方窄条，
      不再压住面板第一条商品或页签标题 */
-  var _phone=!!phoneOpen;   /* v992：手机打开时提示条缩成最上方细条，别压页签和列表首行 */
+  var _phone=!!phoneOpen;   /* v993：手机打开时提示条缩成最上方细条，别压页签和列表首行 */
   var _modal=!!(panel||dialog||petPanel||fridgeOpen||mapOpen||achOpen||albumOpen||collectionOpen||diaryOpen||musicOpen||mini.open||sinkStage||cutStage||_phone||state==='settings');
   /* v869：对话打开时，提示条原来贴在屏幕最顶，会盖住"主屋/厨房"地点胶囊；下移到胶囊下方 */
   var _talk=!!dialog && !panel && !petPanel && !fridgeOpen && !albumOpen && !collectionOpen && !diaryOpen && !musicOpen && !mapOpen && !achOpen && !sinkStage && !cutStage && state!=='settings';
@@ -34485,6 +34485,11 @@ var I18N_EN = {
   '日 记':'DIARY','睡前小结':'Bedtime note','待记录':'blank',
   '今天的故事还没写下':"Today's story isn't written yet",
   '睡一觉，明天这里就会有一页啦～':'Sleep, and tomorrow there will be a page here～',
+  /* —— v993：手机主屏 / 小商店基础物资 —— */
+  '今天也要开心呀':'Have a lovely day','饿了':'Food','微聊':'Chat','拼夕夕':'Shop','炒股':'Stocks','银行':'Bank',
+  '小商店':'Little shop','解锁后院种地':'Unlock the backyard garden','浇菜加速生长':'Speeds up crop growth',
+  '肥料':'Fertilizer','白瓷碗':'Porcelain bowl','盛菜用的小碗':'A little bowl for serving','小盘子':'Small plate',
+  '好看的小碟子':'A pretty little saucer','送礼':'Gift','去打工':'Start work','能赚多少':'Earnings','森林医院':'Forest Clinic',
   /* —— 互动提示 —— */
   '回厨房':'Back to kitchen','出门':'Out','商店':'Shop','打工':'Work','菜地':'Garden plot',
   '水井':'Well','农具架':'Tool rack','看地图':'Map','采集浆果':'Pick berries','信箱':'Mailbox',
@@ -34570,6 +34575,11 @@ var I18N_JP = {
   '日 记':'日 記','睡前小结':'寝る前のまとめ','待记录':'未記入',
   '今天的故事还没写下':'今日の物語はまだ書かれていない',
   '睡一觉，明天这里就会有一页啦～':'寝たら明日ここに1ページ増えるよ～',
+  /* —— v993：手机主屏 / 小商店基础物资 —— */
+  '今天也要开心呀':'今日もハッピーに','饿了':'フード','微聊':'チャット','拼夕夕':'ショップ','炒股':'株','银行':'銀行',
+  '小商店':'ちいさなお店','解锁后院种地':'裏庭の畑を解放','浇菜加速生长':'野菜の成長を早める',
+  '肥料':'肥料','白瓷碗':'白磁の器','盛菜用的小碗':'料理を盛る小鉢','小盘子':'小皿',
+  '好看的小碟子':'かわいい小皿','送礼':'ギフト','去打工':'バイトする','能赚多少':'稼げる金額','森林医院':'森の病院',
   '回厨房':'キッチンへ','出门':'外へ','商店':'お店','打工':'バイト','菜地':'畑','水井':'井戸',
   '农具架':'農具ラック','看地图':'地図','采集浆果':'ベリー摘み','信箱':'ポスト','进邮局':'郵便局へ',
   '烧烤摊':'焼き物屋','零食店':'スナック屋','宠物店':'ペットショップ','服装店':'服屋','车店':'車屋',
@@ -34633,6 +34643,7 @@ var I18N_RULES = {
     [/^第 (\d+) 天$/, 'Day $1'],
     [/^共 (\d+) 天 · 点开卡片看这一天都做了什么$/, '$1 days · tap a card to see that day'],
     [/^(\S+) · 心情 (\d+) · 共 (\d+) 条记录$/, '$1 · Mood $2 · $3 entries'],
+    [/^第 (\d+) 天 · (.+?) · (\d{1,2}:\d{2})$/, function(m){ return 'Day '+m[1]+' · '+(I18N_EN[m[2]]||m[2])+' · '+m[3]; }],
     [/^金币 (\d+) · 心情 (\d+) · 饱腹 (\d+) · 干净 (\d+)$/, 'Gold $1 · Mood $2 · Full $3 · Clean $4'],
     [/^金币 (\d+)  ·  心情 (\d+)  ·  好友 (\d+)$/, 'Gold $1 · Mood $2 · Friends $3'],
     [/^金币 (\d+) · 心情 (\d+) · 饱腹 (\d+) · 干净 (\d+)$/, 'Gold $1 · Mood $2 · Full $3 · Clean $4'],
@@ -34656,6 +34667,7 @@ var I18N_RULES = {
     [/^第 (\d+) 天$/, '$1日目'],
     [/^共 (\d+) 天 · 点开卡片看这一天都做了什么$/, '$1日分 · カードを押すとその日が見える'],
     [/^(\S+) · 心情 (\d+) · 共 (\d+) 条记录$/, '$1 · 気分 $2 · $3件'],
+    [/^第 (\d+) 天 · (.+?) · (\d{1,2}:\d{2})$/, function(m){ return m[1]+'日目 · '+(I18N_JP[m[2]]||m[2])+' · '+m[3]; }],
     [/^金币 (\d+) · 心情 (\d+) · 饱腹 (\d+) · 干净 (\d+)$/, 'コイン $1 · 気分 $2 · 満腹 $3 · 清潔 $4'],
     [/^金币 (\d+)  ·  心情 (\d+)  ·  好友 (\d+)$/, 'コイン $1 · 気分 $2 · 友達 $3'],
     [/^金币 \+1000（现有 (\d+)）$/, 'コイン +1000（現在 $1）'],
