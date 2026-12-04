@@ -4342,7 +4342,13 @@ function drawPhoneBank(){
   if(_bIn) phoneUI.hit.push({kind:'bankIn',x:b1.x,y:b1.y,w:b1.w,h:b1.h});
   if(_bOut) phoneUI.hit.push({kind:'bankOut',x:b2.x,y:b2.y,w:b2.w,h:b2.h});
   ctx.textAlign='left'; ctx.font='600 28.1px "Douyin Sans","PingFang SC",sans-serif'; ctx.fillStyle='#A37B62';
-  ctx.textAlign='center'; ctx.fillText('现金 '+Math.round(gold)+' 金币 · 昨天利息 +'+lastInterest+' 金币',cx,sy+330); ctx.textAlign='left';   /* v988：这行居中，别偏在左边 */
+  ctx.textAlign='center';
+  /* v992：金额上七八位后这行会顶出白卡，先量宽缩字号再兜一层 maxWidth */
+  var _bLine='现金 '+Math.round(gold)+' 金币 · 昨天利息 +'+lastInterest+' 金币', _bMax=sw-80;
+  ctx.font='600 28.1px "Douyin Sans","PingFang SC",sans-serif';
+  var _bw=ctx.measureText(_bLine).width;
+  if(_bw>_bMax){ ctx.font='600 '+Math.max(18,28.1*_bMax/_bw).toFixed(1)+'px "Douyin Sans","PingFang SC",sans-serif'; }
+  ctx.fillText(_bLine,cx,sy+330,_bMax); ctx.textAlign='left';   /* v988：这行居中，别偏在左边 */
 }
 function drawPhoneScrollBar(listTop,listBottom){
   if(phoneScrollMax<=0) return;
@@ -7194,6 +7200,8 @@ function loadGame(){
       for(var p=0;p<pools.length;p++){ var arr=pools[p]; for(var i=0;i<arr.length;i++){ var x=arr[i]; if(x&&(x.tool===t||x.name===n)) return true; } }
       return false;
     }
+    /* v992：老版本买锄头把 tool 存成了 true，读档时补成 hoe 并把 hasHoe 打开 */
+    for(var _hi0=0;_hi0<bag.length;_hi0++){ if(bag[_hi0]&&bag[_hi0].kind==='tool'&&bag[_hi0].tool===true){ bag[_hi0].tool='hoe'; hasHoe=true; } }
     if(hasHoe && !_toolTaken('hoe','锄头')) bag.push({kind:'tool',tool:'hoe',name:'锄头',emoji:''});
     if(hasCan && !_toolTaken('can','洒水壶')) bag.push({kind:'tool',tool:'can',name:'洒水壶',emoji:'',amt:canAmt});
     /* 管理员开关跟着进度一起存：重进游戏不该自己关掉 */
@@ -7389,7 +7397,7 @@ function advanceDialog(){
 
 /* ============ 商品 / 工作 ============ */
 var goods=[
-  {name:'锄头',   price:25, desc:'解锁后院种地', tool:true},
+  {name:'锄头',   price:25, desc:'解锁后院种地', tool:'hoe'},
   {name:'洒水壶', price:18, desc:'浇菜加速生长', water:true},
   {name:'肥料',   price:14, desc:'撒进一格菜地：这格永久快 1.5 倍', fert:true},
   {name:'白瓷碗', price:10, emoji:'', dish:true, desc:'盛菜用的小碗'},
@@ -14573,6 +14581,12 @@ function claimPhoneTreat(row){
   done('免费拿到「'+row.name+'」！'+t.friend.name+'送你哒～');
 }
 
+/* v992：金币不够时给一句提示，别点了没反应 */
+function _needGold(row){
+  if(adminUnlimited) return false;
+  if(row&&row.price!=null&&gold<row.price){ toast('金币不够，这件要 '+row.price+' 金币'); sDuang(); return true; }
+  return false;
+}
 function buyRow(info,i){
   if(info.rows[i]&&info.rows[i].freeTreat){ claimPhoneTreat(info.rows[i]); return; }
   /* v639：早餐店 14:00 收摊后，留在店里的玩家也不能再买 */
@@ -14587,7 +14601,8 @@ function buyRow(info,i){
   var buyQty=_dbl?4:1;
   if(info.kind==='food'){
     if(row.tool==='hoe'){
-      if(hasHoe||(!adminUnlimited&&gold<row.price)) return;
+      if(hasHoe) return;
+  if(_needGold(row)) return;
       if(bagCount()>=bagMax){ toast('背包满啦，先腾出格子再买'); return; }
       if(!adminUnlimited) gold-=row.price; hasHoe=true;
       bag.push({kind:'tool',tool:'hoe',name:'锄头',emoji:''});
@@ -14614,50 +14629,55 @@ function buyRow(info,i){
       if(got===0){ toast('钱不够、背包已满或这种种子叠到 9 包啦'); return; }
       toast('买了 '+got+' 包'+seedName+'，放到背包里播种'); sCoin();
     } else if(row.water){
-      if(hasCan||(!adminUnlimited&&gold<row.price)) return;
+      if(hasCan) return;
+  if(_needGold(row)) return;
       if(bagCount()>=bagMax){ toast('背包满啦，先腾出格子再买'); return; }
       if(!adminUnlimited) gold-=row.price; hasCan=true; canAmt=9;
       bag.push({kind:'tool',tool:'can',name:'洒水壶',emoji:'',amt:9});
       toast('洒水壶放进背包！一壶可以浇 9 次'); sCoin();
     } else if(row.fert){
-      if((!adminUnlimited&&gold<row.price)) return;
+      if(_needGold(row)) return;
       if(bagCount()>=bagMax){ toast('背包满啦，先腾出格子再买'); return; }
       if(!adminUnlimited) gold-=row.price;
       bag.push({kind:'fert',fert:true,fertilizer:true,name:'肥料',emoji:''});
       toast('买了一袋肥料，选中它对着菜地撒就行（一格一袋）'); sCoin();
     } else if(row.bag){
-      if(row.bagTier!==bagTier+1||(!adminUnlimited&&gold<row.price)) return;
+      if(row.bagTier!==bagTier+1) return;
+  if(_needGold(row)) return;
       if(!adminUnlimited) gold-=row.price;
       /* 只扩容不缩格：已因其它途径拿到更多格子时保留最大值 */
       bagMax=Math.max(bagMax,row.bagMax); bagTier=Math.max(bagTier,row.bagTier); bagStyle=bagTier; hasBackpack=true;
       guideCheckShopPrep();
       toast('获得'+row.name+'！背包扩容到 '+bagMax+' 格'); sCoin();
     } else if(row.dish){
-      if((!adminUnlimited&&gold<row.price)) return;
+      if(_needGold(row)) return;
       if(bagCount()>=bagMax){ toast('背包满啦，先腾出格子再买'); return; }
       if(!adminUnlimited) gold-=row.price;
       bag.push({kind:'dish',name:row.name,emoji:row.emoji||''});
       toast('买了'+row.name+'，已放进背包～'); sChime();
     } else if(row.tofu){
-      if((!adminUnlimited&&gold<row.price)) return;
+      if(_needGold(row)) return;
       if(bagCount()>=bagMax){ toast('背包满啦，先腾出格子再买'); return; }
       if(!adminUnlimited) gold-=row.price;
       bag.push({kind:'food',name:'豆腐',emoji:'',raw:true,val:10});
       toast('买了一块豆腐，已放进背包～'); sChime();
     } else if(row.broom){
-      if(hasBroom||(!adminUnlimited&&gold<row.price)) return;
+      if(hasBroom) return;
+  if(_needGold(row)) return;
       if(bagCount()>=bagMax){ toast('背包满啦，先腾出格子再买'); return; }
       if(!adminUnlimited) gold-=row.price; hasBroom=true;
       bag.push({kind:'tool',tool:'broom',name:'扫把',emoji:''});
       toast('扫把放进背包！可以扫地板和呕吐物'); sCoin();
     } else if(row.umbrella){
-      if(bag.some(function(b){return b.tool==='umbrella';})||(!adminUnlimited&&gold<row.price)) return;
+      if(bag.some(function(b){return b.tool==='umbrella';})) return;
+  if(_needGold(row)) return;
       if(bagCount()>=bagMax){ toast('背包满啦，先腾出格子再买'); return; }
       if(!adminUnlimited) gold-=row.price;
       bag.push({kind:'tool',tool:'umbrella',name:'雨伞',emoji:'',open:true});
       toast('雨伞放进背包！撑开就能挡雨啦'); sCoin();
     } else if(row.umbrellaBear){
-      if(bag.some(function(b){return b.tool==='bearUmbrella';})||(!adminUnlimited&&gold<row.price)) return;
+      if(bag.some(function(b){return b.tool==='bearUmbrella';})) return;
+  if(_needGold(row)) return;
       if(bagCount()>=bagMax){ toast('背包满啦，先腾出格子再买'); return; }
       if(!adminUnlimited) gold-=row.price;
       bag.push({kind:'tool',tool:'bearUmbrella',name:'小熊雨伞',emoji:'',open:true});
@@ -14668,7 +14688,7 @@ function buyRow(info,i){
         if(washerStyle===wst){ toast('现在用的就是这台'); sClick(); return; }
         washerStyle=wst; toast('换上了'+row.name+'！'); sChime(); saveGame(); return;
       }
-      if(!adminUnlimited&&gold<row.price) return;
+      if(_needGold(row)) return;
       if(!adminUnlimited) gold-=row.price;
       if(wst===1) washerCuteOwned=true; else washerOldOwned=true;
       hasWasher=true; washerStyle=wst;
@@ -14679,7 +14699,7 @@ function buyRow(info,i){
         if(curtainStyle===cst){ toast('现在挂的就是这款窗帘'); sClick(); return; }
         curtainStyle=cst; toast('换上了'+row.name+'！'); sChime(); saveGame(); return;
       }
-      if(!adminUnlimited&&gold<row.price) return;
+      if(_needGold(row)) return;
       if(!adminUnlimited) gold-=row.price;
       if(cst===1) curtainBearOwned=true; else curtainPinkOwned=true;
       curtainStyle=cst;
@@ -14690,52 +14710,60 @@ function buyRow(info,i){
         if(basinStyle===bsn){ toast('现在用的就是这个盆'); sClick(); return; }
         basinStyle=bsn; toast('换上了'+row.name+'！'); sChime(); saveGame(); return;
       }
-      if(!adminUnlimited&&gold<row.price) return;
+      if(_needGold(row)) return;
       if(!adminUnlimited) gold-=row.price;
       if(bsn===1) hasBasinCute=true; else hasBasinOld=true;
       hasBasin=true; basinStyle=bsn;
       toast(row.name+'摆进卫生间啦，靠近就能手洗衣服'); sCoin(); saveGame();
     } else if(row.lamp){
-      if(lampFlowerOwned||(!adminUnlimited&&gold<row.price)) return;
+      if(lampFlowerOwned) return;
+  if(_needGold(row)) return;
       if(!adminUnlimited) gold-=row.price;
       lampFlowerOwned=true; lampStyle=1;
       toast('小花路灯装到街道啦，晚上会亮起暖暖的花灯'); sCoin(); saveGame();
     } else if(row.pan){
-      if(hasPan||(!adminUnlimited&&gold<row.price)) return;
+      if(hasPan) return;
+  if(_needGold(row)) return;
       if(!adminUnlimited) gold-=row.price; hasPan=true;
       toast('平底锅摆进厨房啦，现在可以做煎蛋'); sCoin();
     } else if(row.pot){
-      if(hasPot||(!adminUnlimited&&gold<row.price)) return;
+      if(hasPot) return;
+  if(_needGold(row)) return;
       if(!adminUnlimited) gold-=row.price; hasPot=true;
       toast('汤锅摆到灶台左边啦，现在能煮汤炖菜'); sCoin(); saveGame();
     } else if(row.hanger){
-      if(hasHanger||(!adminUnlimited&&gold<row.price)) return;
+      if(hasHanger) return;
+  if(_needGold(row)) return;
       if(!adminUnlimited) gold-=row.price; hasHanger=true;
       toast('衣架挂上阳台晾衣架，洗完衣服会自动晾过去'); sCoin();
     } else if(row.trashCan){
-      if(hasTrash||(!adminUnlimited&&gold<row.price)) return;
+      if(hasTrash) return;
+  if(_needGold(row)) return;
       if(!adminUnlimited) gold-=row.price; hasTrash=true;
       toast('家用垃圾桶摆进厨房啦，粪便和烂食物可以直接丢掉'); sCoin();
     } else if(row.soap){
-      if((!adminUnlimited&&gold<row.price)) return;
+      if(_needGold(row)) return;
       if(!adminUnlimited) gold-=row.price; soap+=2;
       toast('买了两块肥皂（×'+soap+'）'); sChime();
     } else if(row.detergent){
-      if((!adminUnlimited&&gold<row.price)) return;
+      if(_needGold(row)) return;
       if(!adminUnlimited) gold-=row.price; detergent+=6;
       toast('买了一袋洗衣粉，可用 6 次（剩余 '+detergent+' 次）'); sChime();
     } else if(row.toiletSet){
-      if(toiletSet||(!adminUnlimited&&gold<row.price)) return;
+      if(toiletSet) return;
+  if(_needGold(row)) return;
       if(!adminUnlimited) gold-=row.price; toiletSet=true;
       toast('牙刷、牙杯、牙膏都摆上洗漱台啦，整整齐齐～'); sCoin();
     } else if(row.rod){
-      if(bag.some(function(b){return b.tool==='rod';})||(!adminUnlimited&&gold<row.price)) return;
+      if(bag.some(function(b){return b.tool==='rod';})) return;
+  if(_needGold(row)) return;
       if(bagCount()>=bagMax){ toast('背包满啦，先腾出格子再买'); return; }
       if(!adminUnlimited) gold-=row.price;
       bag.push({kind:'tool',tool:'rod',name:'鱼竿',emoji:''});
       toast('鱼竿放进背包！去公园湖边就能钓鱼啦'); sCoin();
     } else if(row.camera){
-      if(hasCamera||(!adminUnlimited&&gold<row.price)) return;
+      if(hasCamera) return;
+  if(_needGold(row)) return;
       if(!adminUnlimited) gold-=row.price; hasCamera=true;
       toast('买到相机！点右上角相机按钮就能拍照，照片会挂进墙上相框'); sCoin(); saveGame();
     } else if(row.poopBag){
@@ -14750,37 +14778,37 @@ function buyRow(info,i){
       toast('便便袋放进背包（×'+poopBagCount()+' 袋，可装 5 坨/袋）'); sChime(); saveGame();
     } else if(row.heater){
       if(hasHeater){ toast('树屋里已经装了暖气啦'); return; }
-      if((!adminUnlimited&&gold<row.price)) return;
+      if(_needGold(row)) return;
       if(!adminUnlimited) gold-=row.price; hasHeater=true; heaterOn=false;
       toast('暖气装到树屋墙边啦，靠近点一下就能开关'); sChime(); saveGame();
     } else if(row.aircon){
       if(hasAC){ toast('树屋里已经装了空调啦'); return; }
-      if((!adminUnlimited&&gold<row.price)) return;
+      if(_needGold(row)) return;
       if(!adminUnlimited) gold-=row.price; hasAC=true; acOn=false;
       toast('立体空调装到墙上啦，靠近点一下就能开关'); sChime(); saveGame();
     } else if(row.fridge){
       if(hasFridge){ toast('厨房里已经有冰箱啦'); return; }
-      if((!adminUnlimited&&gold<row.price)) return;
+      if(_needGold(row)) return;
       if(!adminUnlimited) gold-=row.price; hasFridge=true;
       toast('冰箱搬进厨房啦，食材可以存进去保鲜'); sChime(); saveGame();
     } else if(row.medbox){
       if(hasMedBox){ toast('家里已经挂了药箱啦'); return; }
-      if((!adminUnlimited&&gold<row.price)) return;
+      if(_needGold(row)) return;
       if(!adminUnlimited) gold-=row.price; hasMedBox=true;
       toast('药箱挂在家里啦，医院买的药品都会收进药箱'); sChime(); saveGame();
     } else if(row.bearBed){
       if(hasBearBed){ toast('已经是小熊床啦'); return; }
-      if((!adminUnlimited&&gold<row.price)) return;
+      if(_needGold(row)) return;
       if(!adminUnlimited) gold-=row.price; hasBearBed=true;
       toast('小熊床搬进来啦，原来的床自动换掉～'); sChime(); saveGame();
     } else if(row.bearNight){
       if(hasBearNight){ toast('已经是小熊床头柜啦'); return; }
-      if((!adminUnlimited&&gold<row.price)) return;
+      if(_needGold(row)) return;
       if(!adminUnlimited) gold-=row.price; hasBearNight=true;
       toast('小熊床头柜摆好啦，原来的床头柜自动换掉～'); sChime(); saveGame();
     } else if(row.creamSink){
       if(hasCreamSink){ toast('已经是奶油洗手池啦'); return; }
-      if((!adminUnlimited&&gold<row.price)) return;
+      if(_needGold(row)) return;
       if(!adminUnlimited) gold-=row.price; hasCreamSink=true;
       toast('奶油洗手池装上啦，原来的洗手池自动换掉～'); sChime(); saveGame();
     } else if(row.bearWardrobe||row.bearShelf||row.bearRug||row.bearPlant||row.bearTub){
@@ -14790,7 +14818,7 @@ function buyRow(info,i){
       else if(row.bearRug){ bfName='小熊地毯'; if(hasBearRug){ toast('已经换上小熊地毯啦'); return; } }
       else if(row.bearPlant){ bfName='小熊绿植'; if(hasBearPlant){ toast('已经换上小熊绿植啦'); return; } }
       else { bfName='小熊浴缸'; if(hasBearTub){ toast('已经换上小熊浴缸啦'); return; } }
-      if(!adminUnlimited&&gold<row.price) return;
+      if(_needGold(row)) return;
       if(!adminUnlimited) gold-=row.price;
       if(row.bearWardrobe) hasBearWardrobe=true;
       else if(row.bearShelf) hasBearShelf=true;
@@ -14803,7 +14831,7 @@ function buyRow(info,i){
       if(row.bearLamp){ bf2='小熊落地灯'; if(hasBearLamp){ toast('已经换上小熊落地灯啦'); return; } }
       else if(row.bearClock){ bf2='小熊挂钟'; if(hasBearClock){ toast('已经换上小熊挂钟啦'); return; } }
       else { bf2='小熊马桶'; if(hasBearToilet){ toast('已经换上小熊马桶啦'); return; } }
-      if(!adminUnlimited&&gold<row.price) return;
+      if(_needGold(row)) return;
       if(!adminUnlimited) gold-=row.price;
       if(row.bearLamp) hasBearLamp=true;
       else if(row.bearClock) hasBearClock=true;
@@ -14811,7 +14839,7 @@ function buyRow(info,i){
       toast(bf2+'装上啦，原来的家具自动换掉～'); sChime(); saveGame();
     } else if(row.medicine||row.feverMed||row.icepack){
       if(row.thermometer&&ownedThermo()){ toast('已经有一支体温计啦，不用再买'); return; }
-      if((!adminUnlimited&&gold<row.price)) return;
+      if(_needGold(row)) return;
       if(!hasMedBox && bagCount()>=bagMax){ toast('背包满啦，先腾出格子再买'); return; }
       if(!adminUnlimited) gold-=row.price;
       var medKind=row.feverMed?'feverMed':(row.icepack?'icepack':'medicine');
@@ -14820,7 +14848,7 @@ function buyRow(info,i){
       else{ bag.push(medItem); }
       toast(hasMedBox?'医院的药品都收进药箱，回家点药箱就能取用':(row.thermometer?'体温计放进背包，选中就能量体温':(row.feverMed?'退烧药放进背包，发烧时服用':(row.icepack?'冰袋放进背包，中暑时敷一敷':'感冒药放进背包，感冒时选中服用')))); sChime();
     } else if(row.collectible){
-      if((!adminUnlimited&&gold<row.price)) return;
+      if(_needGold(row)) return;
       if(bagCount()>=bagMax){ toast('背包满啦，先腾出格子再收摆件'); return; }
       if(!adminUnlimited) gold-=row.price;
       bag.push({kind:'decor',name:row.name,desc:row.desc,auction:true,emoji:''});
@@ -14828,13 +14856,13 @@ function buyRow(info,i){
       checkAchExtra();
       toast('买下'+row.name+'，这是拍卖场的摆件，放进背包收藏，不能吃～'); sCoin(); saveGame(); return;
     } else if(row.tool){
-      if((!adminUnlimited&&gold<row.price)) return;
+      if(_needGold(row)) return;
       if(bagCount()>=bagMax){ toast('背包满啦，先腾出格子再买'); return; }
       if(!adminUnlimited) gold-=row.price;
       bag.push({kind:'tool',tool:row.tool,name:row.name,emoji:'',uses:row.uses||5});
       toast('买了'+row.name+'，放进背包选中就能用'); sChime(); saveGame(); return;
     } else {
-      if((!adminUnlimited&&gold<row.price)) return;
+      if(_needGold(row)) return;
       if(bagCount()>=bagMax){ toast('背包满啦，先吃掉一些再买'); return; }
       if(!adminUnlimited) gold-=row.price;
       var bought={kind:row.drink?'drink':'food',name:row.name,val:row.val,emoji:row.emoji||''};
@@ -14879,13 +14907,14 @@ function buyRow(info,i){
     }
     if(row.bag){
       if(bagTier>=row.bagTier){ toast('已经有更大的背包啦'); sClick(); return; }
-      if(!adminUnlimited&&gold<row.price) return;
+      if(_needGold(row)) return;
       if(!adminUnlimited) gold-=row.price;
       bagMax=Math.max(bagMax,row.bagMax); bagTier=Math.max(bagTier,row.bagTier); bagStyle=bagTier; hasBackpack=true;
       guideCheckShopPrep();
       toast('获得'+row.name+'！背包扩容到 '+bagMax+' 格'); sChime(); saveGame(); return;
     }
-    if(ownedCloth[row.id]||worn[row.id]||(!adminUnlimited&&gold<row.price)) return;
+    if(ownedCloth[row.id]||worn[row.id]) return;
+  if(_needGold(row)) return;
     if(!adminUnlimited) gold-=row.price; ownedCloth[row.id]=true;
     guideCheckShopPrep();
     var pajToo=(row.id==='pajBlue'||row.id==='pajPink'||row.id==='pajBear')&&!inHome();
@@ -14899,7 +14928,8 @@ function buyRow(info,i){
     toast(pajToo?'买下了'+row.name+'，睡衣得回家再换上哦～':'穿上了'+row.name+'！真好看～'); sChime();
     closePanel(); saveGame();
   } else if(info.kind==='vehicle'){
-    if(vehicles[row.id]||(!adminUnlimited&&gold<row.price)) return;
+    if(vehicles[row.id]) return;
+  if(_needGold(row)) return;
     if(!adminUnlimited) gold-=row.price; vehicles[row.id]=true;
     unlockAch('rider');
     vehiclePos[row.id]=parkedVehiclePos(row.id);
@@ -14916,28 +14946,28 @@ function buyRow(info,i){
       toast('买了 '+gotF+' 袋宠物粮，饭碗还够吃 '+bowlFood+' 次，小家伙饿了会自己来吃'); sCoin();
     } else if(row.id==='toy_ball'){
       if(hasYarn){ toast('阳台已经有一只毛线球啦'); return; }
-      if((!adminUnlimited&&gold<row.price)) return;
+      if(_needGold(row)) return;
       if(!adminUnlimited) gold-=row.price; ownedToys+=1; hasYarn=true;
       for(var ti=0;ti<pets.length;ti++){ pets[ti].mood=Math.min(100,pets[ti].mood+15); }
       toast('毛线球放到阳台啦，小家伙会自己追着玩，也能拿起来逗它'); sChime(); saveGame();
     } else if(row.id==='toy_rod'){
       if(hasRod){ toast('阳台已经有一根逗猫棒啦'); return; }
-      if((!adminUnlimited&&gold<row.price)) return;
+      if(_needGold(row)) return;
       if(!adminUnlimited) gold-=row.price; ownedToys+=1; hasRod=true;
       for(var ti=0;ti<pets.length;ti++){ pets[ti].mood=Math.min(100,pets[ti].mood+15); }
       toast('逗猫棒挂到阳台啦，走近点一下就能逗小家伙玩'); sChime(); saveGame();
     } else if(row.id==='petBed'){
       if(hasPetBed){ toast('家里已经有一只小窝啦'); return; }
-      if((!adminUnlimited&&gold<row.price)) return;
+      if(_needGold(row)) return;
       if(!adminUnlimited) gold-=row.price; hasPetBed=true;
       toast('小窝摆到阳台左侧啦，累了它会蜷进去睡'); sCoin();
     } else if(row.id==='litterBox'){
       if(hasLitterBox){ toast('家里已经有猫砂盆啦'); return; }
-      if((!adminUnlimited&&gold<row.price)) return;
+      if(_needGold(row)) return;
       if(!adminUnlimited) gold-=row.price; hasLitterBox=true;
       toast('猫砂盆摆到阳台左侧，记得再买点猫砂倒进去'); sCoin();
     } else if(row.id==='litter'){
-      if((!adminUnlimited&&gold<row.price)) return;
+      if(_needGold(row)) return;
       if(!adminUnlimited) gold-=row.price; litterAmt+=1;
       toast('猫砂倒进了砂盆，还能用上好一阵'); sCoin();
     } else if(row.id==='poopBag'){
@@ -14952,7 +14982,7 @@ function buyRow(info,i){
       toast('便便袋放进背包（×'+poopBagCount()+' 袋，可装 5 坨/袋）'); sChime(); saveGame();
     } else {
       if(!adminUnlimited&&petMaxed(row.id)){ toast(row.id==='chick'?'小鸡最多养三只啦，先陪陪这几只吧':'已经养过这只小家伙啦'); return; }
-      if((!adminUnlimited&&gold<row.price)) return;
+      if(_needGold(row)) return;
       if(!adminUnlimited) gold-=row.price;
       var np=makePet(row.id);
       np.follow=true;                                   // 刚买先跟在身边
@@ -14970,7 +15000,7 @@ function buyRow(info,i){
     }
   } else if(info.kind==='medicine'){
     if(row.thermometer&&ownedThermo()){ toast('已经有一支体温计啦，不用再买'); return; }
-    if((!adminUnlimited&&gold<row.price)) return;
+    if(_needGold(row)) return;
     if(!hasMedBox && bagCount()>=bagMax){ toast('背包满啦，先腾出格子再买'); return; }
     if(!adminUnlimited) gold-=row.price;
     var hMedKind=row.feverMed?'feverMed':(row.icepack?'icepack':'medicine');
@@ -17623,7 +17653,7 @@ function drawCover(t){
   })();
   /* v805：封面右下角版本号角标，两边核对版本用（最后画，不被场景盖住） */
   try{ ctx.save(); ctx.textAlign='right'; ctx.font='700 34.3px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v991',W-14,H-10); ctx.restore(); }catch(e){}
+    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v992',W-14,H-10); ctx.restore(); }catch(e){}
 }
 
 function drawBigTree(t){
@@ -30594,7 +30624,7 @@ function drawGameHUD(t,dt){
   /* v899：去掉「第 N 天」后面的深色椭圆底，只留字 */
   ctx.save(); ctx.shadowColor='rgba(50,29,17,0.58)'; ctx.shadowBlur=2.5; ctx.shadowOffsetY=1;
   ctx.fillStyle=hudTagInk; ctx.font='700 23.4px "Douyin Sans","PingFang SC",sans-serif'; ctx.textAlign='center';
-  ctx.fillText('第 '+dayCount+' 天',272,48); ctx.restore(); ctx.textAlign='left';
+  ctx.fillText('第 '+dayCount+' 天',272,48,112);   /* v992：天数变大也别顶出卡片 */ ctx.restore(); ctx.textAlign='left';
 
   var lines=status.split('\n');
   ctx.save(); ctx.shadowColor='rgba(50,29,17,0.66)'; ctx.shadowBlur=3; ctx.shadowOffsetY=1;
@@ -30852,11 +30882,12 @@ function drawToast(t){
   if(!toastMsg||toastTimer<=0) return;
   /* v628：面板/对话/图鉴等遮罩打开时，提示条改到最上方窄条，
      不再压住面板第一条商品或页签标题 */
-  var _modal=!!(panel||dialog||petPanel||fridgeOpen||mapOpen||achOpen||albumOpen||collectionOpen||diaryOpen||musicOpen||mini.open||sinkStage||cutStage||state==='settings');
+  var _phone=!!phoneOpen;   /* v992：手机打开时提示条缩成最上方细条，别压页签和列表首行 */
+  var _modal=!!(panel||dialog||petPanel||fridgeOpen||mapOpen||achOpen||albumOpen||collectionOpen||diaryOpen||musicOpen||mini.open||sinkStage||cutStage||_phone||state==='settings');
   /* v869：对话打开时，提示条原来贴在屏幕最顶，会盖住"主屋/厨房"地点胶囊；下移到胶囊下方 */
   var _talk=!!dialog && !panel && !petPanel && !fridgeOpen && !albumOpen && !collectionOpen && !diaryOpen && !musicOpen && !mapOpen && !achOpen && !sinkStage && !cutStage && state!=='settings';
   /* v931：提示条整体放大——字更大、气泡更高，长句下限也抬高，不让人看不清 */
-  var _fs=_modal?22:30, _th=_modal?44:62, _ty=_talk?100:(_modal?(fridgeOpen?92:9):146), _py=_talk?141:(_modal?(fridgeOpen?121:38):187);   /* v977：冰箱面板提示条下移，不再压住顶部地点胶囊 */
+  var _fs=(_modal||_phone)?22:30, _th=_phone?36:(_modal?44:62), _ty=_phone?4:(_talk?100:(_modal?(fridgeOpen?92:9):146)), _py=_phone?28:(_talk?141:(_modal?(fridgeOpen?121:38):187));   /* v977：冰箱面板提示条下移，不再压住顶部地点胶囊 */
   /* v951：店铺内室后墙招牌在 110~166，提示条 100/146 起都会压住招牌字；店内改到招牌下方(招呼气泡 196~240 之后) */
   if(SHOP_INTERIOR[indoorRoom] && _ty>=90){ _ty=252; _py=292; }
   /* v955：新手引导卡在 y92~228，提示条默认 146 起会叠在卡片文字上，引导还开着时把提示条移到卡片下方 */
