@@ -4296,14 +4296,14 @@ function drawPhoneStock(){
       ctx.fillText('股价每天变一变，跌了别哭，涨了别飘',sx+30,ry+64);
       continue;
     }
-    var st=STOCKS[row.i], chg=st.price-stockPrev[row.i];
+    var st=STOCKS[row.i], chg=st.price-stockPrev[row.i], _up=chg>=0;   /* v991：按当日涨跌显示“涨/跌” */
     circ(sx+44,ry+34,20,'#FFF0DA','rgba(220,150,110,0.28)',1);
-    ctx.fillStyle='#E47C76'; ctx.font='800 31.2px "Douyin Sans",sans-serif'; ctx.textAlign='center'; ctx.fillText('涨',sx+44,ry+38);
+    ctx.fillStyle=_up?'#D9604F':'#4E9A6A'; ctx.font='800 31.2px "Douyin Sans",sans-serif'; ctx.textAlign='center'; ctx.fillText(_up?'涨':'跌',sx+44,ry+38);
     ctx.textAlign='left'; ctx.fillStyle='#6B4436'; ctx.font='800 32.8px "Douyin Sans","PingFang SC",sans-serif';
     ctx.fillText(st.name+' · 持有 '+stockHold[row.i]+' 股',sx+74,ry+26);
     ctx.font='600 26.5px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle=chg>=0?'#7FAF5A':'#E06A5A';
-    ctx.fillText('¥'+st.price+'（今日 '+(chg>=0?'+':'')+chg.toFixed(1)+'）',sx+74,ry+50);
+    ctx.fillStyle=_up?'#C4564C':'#4E9A6A';   /* v991：红涨绿跌，和左侧徽章统一 */
+    ctx.fillText('¥'+st.price+'（今日 '+(_up?'+':'')+chg.toFixed(1)+'）',sx+74,ry+50);
     var pb={x:sx+sw-176,y:ry+22,w:74,h:32}, sb={x:sx+sw-94,y:ry+22,w:74,h:32};   /* v989：按钮加宽，中间留缝 */
     var _sHold=stockHold[row.i]||0;   /* v987：没持仓时卖出键直接变灰、点不动 */
     var _sCanBuy=gold>=Math.ceil(st.price);   /* v988：金币不够时买入键也灰掉 */
@@ -4347,7 +4347,7 @@ function drawPhoneBank(){
 function drawPhoneScrollBar(listTop,listBottom){
   if(phoneScrollMax<=0) return;
   var sx=PHONE_SX,sw=PHONE_SW;
-  var tx=sx+sw-16, ty=listTop+4, th=Math.max(24,listBottom-listTop-8);
+  var tx=sx+sw-7, ty=listTop+4, th=Math.max(24,listBottom-listTop-8);   /* v991：右移到按钮外面，不再压按钮 */
   rrect(tx,ty,4,th,2,'rgba(190,150,125,0.18)',null,0);
   var bh=Math.max(26,th*(listBottom-listTop)/((listBottom-listTop)+phoneScrollMax));
   var by=ty+(th-bh)*(phoneScroll/(phoneScrollMax||1));
@@ -17623,7 +17623,7 @@ function drawCover(t){
   })();
   /* v805：封面右下角版本号角标，两边核对版本用（最后画，不被场景盖住） */
   try{ ctx.save(); ctx.textAlign='right'; ctx.font='700 34.3px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v990',W-14,H-10); ctx.restore(); }catch(e){}
+    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v991',W-14,H-10); ctx.restore(); }catch(e){}
 }
 
 function drawBigTree(t){
@@ -28727,15 +28727,15 @@ function drawAlbumPanel(){
     return;
   }
 
-  var pad=40, gap=24, cols=3;
-  var cw=(c.w-pad*2-gap*(cols-1))/cols;
+  var pad=40, gap=24, cols=3, gut=20;   /* v991：右侧留一条 20px 槽给滚动条，别压在照片卡上 */
+  var cw=(c.w-pad*2-gut-gap*(cols-1))/cols;
   var rh=168, gx=c.x+pad, gy=c.y+110, lh=rh*2+gap;
   var rows=Math.ceil(photos.length/cols);
   albumMax=Math.max(0, rows*rh+gap*(rows-1)-lh);
   albumScroll=Math.max(0, Math.min(albumScroll, albumMax));
 
   ctx.save();
-  ctx.beginPath(); ctx.rect(gx,gy-10,c.w-pad*2,lh+10); ctx.clip();
+  ctx.beginPath(); ctx.rect(gx,gy-10,c.w-pad*2-gut,lh+10); ctx.clip();
   for(var i=0;i<photos.length;i++){
     var ph=photos[i], col=i%cols, row=Math.floor(i/cols);
     var bx=gx+col*(cw+gap), by=gy+row*(rh+gap)-albumScroll;
@@ -30060,12 +30060,12 @@ function drawBagBar(){
   /* v634：物品栏底板再透明一半，文字图标保持清晰 */
   var total=bagMax*BAG_S+(bagMax-1)*BAG_GAP, x0=W/2-total/2;
   /* v629：奶油小托盘，承住一整排物品格 */
-  ctx.fillStyle=bNight?'rgba(18,11,16,0.10)':'rgba(76,48,26,0.10)'; rrect(x0-17,BAG_Y-7,total+34,BAG_S+22,22); ctx.fill();
+  ctx.fillStyle=bNight?'rgba(18,11,16,0.16)':'rgba(76,48,26,0.16)'; rrect(x0-17,BAG_Y-7,total+34,BAG_S+22,22); ctx.fill();
   var tg=ctx.createLinearGradient(0,BAG_Y-12,0,BAG_Y+BAG_S+10);
   if(bNight){ tg.addColorStop(0,'rgba(60,43,51,0.96)'); tg.addColorStop(1,'rgba(45,31,38,0.96)'); }
   else { tg.addColorStop(0,'rgba(255,251,241,0.94)'); tg.addColorStop(1,'rgba(255,231,204,0.9)'); }
-  ctx.save(); ctx.globalAlpha=0.10; ctx.fillStyle=tg; rrect(x0-15,BAG_Y-11,total+30,BAG_S+22,20); ctx.fill(); ctx.restore();
-  ctx.strokeStyle=bNight?'rgba(232,194,142,0.10)':'rgba(217,166,107,0.10)'; ctx.lineWidth=2.5; rrect(x0-15,BAG_Y-11,total+30,BAG_S+22,20); ctx.stroke();
+  ctx.save(); ctx.globalAlpha=0.18; ctx.fillStyle=tg; rrect(x0-15,BAG_Y-11,total+30,BAG_S+22,20); ctx.fill(); ctx.restore();
+  ctx.strokeStyle=bNight?'rgba(232,194,142,0.20)':'rgba(217,166,107,0.20)'; ctx.lineWidth=2.5; rrect(x0-15,BAG_Y-11,total+30,BAG_S+22,20); ctx.stroke();
   ctx.fillStyle='rgba(255,255,255,0.10)'; rrect(x0-7,BAG_Y-7,total+14,8,4); ctx.fill();
 
   for(var i=0;i<bagMax;i++){
@@ -30079,13 +30079,13 @@ function drawBagBar(){
       if(bNight){ sg.addColorStop(0,'rgba(80,57,66,0.94)'); sg.addColorStop(1,'rgba(57,39,47,0.95)'); }
       else { sg.addColorStop(0,'rgba(255,253,247,0.97)'); sg.addColorStop(1,'rgba(255,241,220,0.95)'); }
     }
-    ctx.save(); ctx.globalAlpha=0.10; ctx.fillStyle=sg; rrect(r.x,r.y,r.w,r.h,16); ctx.fill(); ctx.restore();
+    ctx.save(); ctx.globalAlpha=0.22; ctx.fillStyle=sg; rrect(r.x,r.y,r.w,r.h,16); ctx.fill(); ctx.restore();
     if(sel){
       /* v724：选中的格子画实心白框，手柄/触屏都看得清 */
       ctx.strokeStyle='#FFFFFF'; ctx.lineWidth=4; rrect(r.x,r.y,r.w,r.h,16); ctx.stroke();
       ctx.strokeStyle='rgba(255,255,255,0.4)'; ctx.lineWidth=7; rrect(r.x+1.5,r.y+1.5,r.w-3,r.h-3,15); ctx.stroke();
     } else {
-      ctx.strokeStyle='rgba(216,166,106,0.10)'; ctx.lineWidth=1.8; rrect(r.x,r.y,r.w,r.h,16); ctx.stroke();
+      ctx.strokeStyle='rgba(216,166,106,0.24)'; ctx.lineWidth=1.8; rrect(r.x,r.y,r.w,r.h,16); ctx.stroke();
     }
     /* v843：同屏模式——2P 选中的格子画实心黄框，和 1P 白框分开各拿各的 */
     if(duoOn&&i===p2Sel&&p2Sel>=0){
