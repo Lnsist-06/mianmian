@@ -4302,13 +4302,14 @@ function drawPhoneStock(){
     ctx.fillText('¥'+st.price+'（今日 '+(chg>=0?'+':'')+chg.toFixed(1)+'）',sx+74,ry+50);
     var pb={x:sx+sw-158,y:ry+22,w:64,h:32}, sb={x:sx+sw-88,y:ry+22,w:64,h:32};
     var _sHold=stockHold[row.i]||0;   /* v987：没持仓时卖出键直接变灰、点不动 */
-    rrect(pb.x,pb.y,pb.w,pb.h,12,'#7FAF5A','rgba(90,120,60,0.3)',1);
+    var _sCanBuy=gold>=Math.ceil(st.price);   /* v988：金币不够时买入键也灰掉 */
+    rrect(pb.x,pb.y,pb.w,pb.h,12,_sCanBuy?'#7FAF5A':'#D8CFC4',_sCanBuy?'rgba(90,120,60,0.3)':'rgba(150,130,110,0.4)',1);
     rrect(sb.x,sb.y,sb.w,sb.h,12,_sHold>0?'#E06A5A':'#D8CFC4',_sHold>0?'rgba(150,70,60,0.3)':'rgba(150,130,110,0.4)',1);
-    ctx.textAlign='center'; ctx.fillStyle='#FFF8EC'; ctx.font='800 31.2px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillText('买1股',pb.x+pb.w/2,pb.y+21);
+    ctx.textAlign='center'; ctx.font='800 31.2px "Douyin Sans","PingFang SC",sans-serif';
+    ctx.fillStyle=_sCanBuy?'#FFF8EC':'#8A8078'; ctx.fillText('买1股',pb.x+pb.w/2,pb.y+21);
     ctx.fillStyle=_sHold>0?'#FFF8EC':'#8A8078'; ctx.fillText('卖1股',sb.x+sb.w/2,sb.y+21);
     if(pb.y>=y&&pb.y+pb.h<=listBottom){
-      phoneUI.hit.push({kind:'stockBuy',data:{idx:row.i},x:pb.x,y:pb.y,w:pb.w,h:pb.h});
+      if(_sCanBuy) phoneUI.hit.push({kind:'stockBuy',data:{idx:row.i},x:pb.x,y:pb.y,w:pb.w,h:pb.h});
       if(_sHold>0) phoneUI.hit.push({kind:'stockSell',data:{idx:row.i},x:sb.x,y:sb.y,w:sb.w,h:sb.h});
     }
     ctx.textAlign='left';
@@ -4328,15 +4329,16 @@ function drawPhoneBank(){
   ctx.textAlign='left'; ctx.font='600 26.5px "Douyin Sans","PingFang SC",sans-serif'; ctx.fillStyle='#A37B62';
   ctx.fillText('每天利息 '+Math.round(bankRate*100)+'%，自动存进余额',sx+48,sy+212);
   var b1={x:sx+30,y:sy+244,w:(sw-72)/2,h:52}, b2={x:sx+42+(sw-72)/2,y:sy+244,w:(sw-72)/2,h:52};
-  rrect(b1.x,b1.y,b1.w,b1.h,14,'#7FAF5A','rgba(90,120,60,0.3)',1.2);
-  rrect(b2.x,b2.y,b2.w,b2.h,14,'#E0895A','rgba(150,90,50,0.3)',1.2);
-  ctx.textAlign='center'; ctx.fillStyle='#FFF8EC'; ctx.font='800 34.3px "Douyin Sans","PingFang SC",sans-serif';
-  ctx.fillText('存入全部金币',b1.x+b1.w/2,b1.y+33);
-  ctx.fillText('取出全部余额',b2.x+b2.w/2,b2.y+33);
-  phoneUI.hit.push({kind:'bankIn',x:b1.x,y:b1.y,w:b1.w,h:b1.h});
-  phoneUI.hit.push({kind:'bankOut',x:b2.x,y:b2.y,w:b2.w,h:b2.h});
+  var _bIn=gold>0, _bOut=bankBal>0;   /* v988：没金币/没余额时按钮灰掉，别做成能点的样子 */
+  rrect(b1.x,b1.y,b1.w,b1.h,14,_bIn?'#7FAF5A':'#D8CFC4',_bIn?'rgba(90,120,60,0.3)':'rgba(150,130,110,0.4)',1.2);
+  rrect(b2.x,b2.y,b2.w,b2.h,14,_bOut?'#E0895A':'#D8CFC4',_bOut?'rgba(150,90,50,0.3)':'rgba(150,130,110,0.4)',1.2);
+  ctx.textAlign='center'; ctx.font='800 34.3px "Douyin Sans","PingFang SC",sans-serif';
+  ctx.fillStyle=_bIn?'#FFF8EC':'#8A8078'; ctx.fillText('存入全部金币',b1.x+b1.w/2,b1.y+33);
+  ctx.fillStyle=_bOut?'#FFF8EC':'#8A8078'; ctx.fillText('取出全部余额',b2.x+b2.w/2,b2.y+33);
+  if(_bIn) phoneUI.hit.push({kind:'bankIn',x:b1.x,y:b1.y,w:b1.w,h:b1.h});
+  if(_bOut) phoneUI.hit.push({kind:'bankOut',x:b2.x,y:b2.y,w:b2.w,h:b2.h});
   ctx.textAlign='left'; ctx.font='600 28.1px "Douyin Sans","PingFang SC",sans-serif'; ctx.fillStyle='#A37B62';
-  ctx.fillText('现金 '+Math.round(gold)+' 金币 · 昨天利息 +'+lastInterest+' 金币',cx-110,sy+330);
+  ctx.textAlign='center'; ctx.fillText('现金 '+Math.round(gold)+' 金币 · 昨天利息 +'+lastInterest+' 金币',cx,sy+330); ctx.textAlign='left';   /* v988：这行居中，别偏在左边 */
 }
 function drawPhoneScrollBar(listTop,listBottom){
   if(phoneScrollMax<=0) return;
@@ -4475,7 +4477,7 @@ function drawPhoneMusic(t){
   rrect(pb.x,pb.y,Math.max(3,pb.w*prog),pb.h,3,'#E47C9E');
   ctx.fillStyle='#A37B62'; ctx.font='600 25px "Douyin Sans",sans-serif';
   ctx.textAlign='left'; ctx.fillText(fmtTime(audioProgress),pb.x,pb.y+20);
-  ctx.textAlign='right'; ctx.fillText(fmtTime(audioDur),pb.x+pb.w,pb.y+20);
+  ctx.textAlign='right'; ctx.fillText(isFinite(audioDur)&&audioDur>0?fmtTime(audioDur):'--:--',pb.x+pb.w,pb.y+20);   /* v988：没读到时长别显示 0:00 */
   var play={x:sx+sw/2-24,y:sy+347,w:48,h:48};
   circ(play.x+24,play.y+24,24,'#F3C9B7','rgba(180,120,95,0.28)',1);
   ctx.fillStyle='#8E5A45'; ctx.font='800 46.8px "Douyin Sans",sans-serif'; ctx.textAlign='center';
@@ -13235,6 +13237,7 @@ function tryInteract(){
       var di=-1;
       for(var dk=0;dk<bag.length;dk++){ if(bag[dk].kind==='dish'&&!bag[dk].dirty){ di=dk; break; } }
       if(di>=0){
+        if(rackDishes.length>=4){ toast('碗碟架 4 个位置都放满啦，先取回几件再放吧～'); sClick(); break; }   /* v988：架上只有 4 个位置，多放的看不见 */
         var dd=bag.splice(di,1)[0];
         if(selBag===di) selBag=-1; else if(selBag>di) selBag--;
         if(p2Sel===di) p2Sel=-1; else if(p2Sel>di) p2Sel--;   /* v965：2P 上架后黄框不再悬空 */
@@ -17616,7 +17619,7 @@ function drawCover(t){
   })();
   /* v805：封面右下角版本号角标，两边核对版本用（最后画，不被场景盖住） */
   try{ ctx.save(); ctx.textAlign='right'; ctx.font='700 34.3px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v987',W-14,H-10); ctx.restore(); }catch(e){}
+    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v988',W-14,H-10); ctx.restore(); }catch(e){}
 }
 
 function drawBigTree(t){
@@ -28365,7 +28368,7 @@ function drawMusicMenu(){
   circ(musicUI.bar.x+musicUI.bar.w*ratio,musicUI.bar.y+7,9,'#E08A4E','rgba(198,120,60,0.9)',2);
   ctx.textAlign='left'; ctx.font='600 26.5px "Douyin Sans","PingFang SC",sans-serif'; ctx.fillStyle='#9A7B55';
   ctx.fillText(fmtTime(audioProgress),musicUI.bar.x,musicUI.bar.y+36);
-  ctx.textAlign='right'; ctx.fillText(fmtTime(audioDur),musicUI.bar.x+musicUI.bar.w,musicUI.bar.y+36);
+  ctx.textAlign='right'; ctx.fillText(isFinite(audioDur)&&audioDur>0?fmtTime(audioDur):'--:--',musicUI.bar.x+musicUI.bar.w,musicUI.bar.y+36);   /* v988：没读到时长别显示 0:00 */
 
   ctx.textAlign='center';
   ctx.font='600 26.5px "Douyin Sans","PingFang SC",sans-serif'; ctx.fillStyle='#9A7B55';
