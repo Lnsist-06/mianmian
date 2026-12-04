@@ -4258,7 +4258,10 @@ function drawPhoneFood(){
     ctx.textAlign='left'; ctx.fillStyle='#6B4436'; ctx.font='800 32.8px "Douyin Sans","PingFang SC",sans-serif';
     ctx.fillText(phoneEllipsis(f.food,240,'800 32.8px "Douyin Sans"'),sx+72,ry+24);
     ctx.font='600 25px "Douyin Sans","PingFang SC",sans-serif'; ctx.fillStyle='#A37B62';
-    ctx.fillText(phoneEllipsis(f.shop+' · '+f.desc,300,'600 25px "Douyin Sans"'),sx+72,ry+46);   /* v987：副标题限宽，别钻到「下单」按钮底下 */
+    var _fSub=(typeof trText==='function')?(trText(f.shop)+' · '+trText(f.desc)):(f.shop+' · '+f.desc);   /* v996：先翻译再截断，别让中文字宽吃掉译文 */
+    var _fF='600 25px "Douyin Sans","PingFang SC",sans-serif';
+    if(LANG!=='zh'&&ctx.measureText(_fSub).width>300){ ctx.font=_fF='600 '+Math.max(20,Math.floor(25*300/ctx.measureText(_fSub).width))+'px "Douyin Sans","PingFang SC",sans-serif'; }   /* v996：译文比中文长，先缩字再兜省略号 */
+    ctx.fillText(phoneEllipsis(_fSub,300,_fF),sx+72,ry+46);   /* v987：副标题限宽，别钻到「下单」按钮底下 */
     ctx.fillStyle='#B4633E'; ctx.font='800 32.8px "Douyin Sans","PingFang SC",sans-serif';
     ctx.fillText('¥'+f.price,sx+72,ry+72);
     var ob={x:sx+sw-86,y:ry+17,w:64,h:28};
@@ -17660,7 +17663,7 @@ function drawCover(t){
   })();
   /* v805：封面右下角版本号角标，两边核对版本用（最后画，不被场景盖住） */
   try{ ctx.save(); ctx.textAlign='right'; ctx.font='700 34.3px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v995',W-14,H-10); ctx.restore(); }catch(e){}
+    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v996',W-14,H-10); ctx.restore(); }catch(e){}
 }
 
 function drawBigTree(t){
@@ -34574,7 +34577,41 @@ var I18N_EN = {
   '淋雨淋感冒时服用，吃完退烧恢复':'Cures a cold caught in the rain',
   '烧到 40 度时服用，退掉高烧':'Take at 40 degrees to break a high fever',
   '中暑时敷一敷，降温解暑':'Apply when heat-struck to cool down',
-  '量一量体温，看看有没有发烧或中暑':'Check for fever or heatstroke'
+  '量一量体温，看看有没有发烧或中暑':'Check for fever or heatstroke',
+  /* —— v996：手机饿了/拼夕夕/炒股/音乐/微聊/相册/日记/店员称呼 —— */
+  '鲜肉包+热豆浆':'Pork bun + soy milk','鸳鸯火锅套餐':'Hotpot set','零食大礼包':'Snack box',
+  '新鲜蔬菜篮':'Veggie basket','烤串套餐':'BBQ skewer set',
+  '热乎乎的早餐套餐，送到家里还冒热气':'Steaming breakfast set',
+  '红汤清汤一锅端，毛肚虾滑豆腐涮个够':'Spicy and mild broth',
+  '松软蛋糕夹草莓奶油，甜度刚刚好':'Strawberry cream cake',
+  '薯片、果冻、巧克力混装一大袋':'Chips, jelly and chocolate',
+  '番茄、土豆、青菜装一小篮':'Tomato, potato and greens',
+  '十串烤肉配一杯冰可乐，夜宵刚刚好':'Skewers and a cold cola',
+  '火锅店':'Hotpot','早餐店':'Breakfast','蛋糕店':'Cake shop','零食店':'Snacks','烧烤摊':'BBQ','购物':'Buy','进货':'Restock','拼一单':'Buy','已装好':'Owned','已下单':'Ordered',
+  '胡萝卜种子':'Carrot seeds','番茄种子':'Tomato seeds','白菜种子':'Cabbage seeds','黄瓜种子':'Cucumber seeds',
+  '南瓜种子':'Pumpkin seeds','土豆种子':'Potato seeds','肥皂':'Soap','洗衣粉':'Detergent',
+  '猫粮':'Cat food','猫砂':'Cat litter','宠物便便袋':'Poop bags','软床垫':'Soft mattress',
+  '吸尘器':'Vacuum','洗碗机':'Dishwasher',
+  '萝卜科技':'Radish Tech','小鱼渔业':'Little Fish Co.','森林能源':'Forest Energy','蘑菇影院':'Mushroom Cinema',
+  '股价每天变一变，跌了别哭，涨了别飘':'Prices move daily — stay calm either way',
+  '涨':'↑','跌':'↓','买1股':'Buy 1','卖1股':'Sell 1',
+  '树屋晨光':'Treehouse Morning','午后微风':'Afternoon Breeze','月光小屋':'Moonlit Cabin',
+  '绵绵的轻音乐 · 3 首原创':'Mianmian music · 3 originals',
+  '清晨 · 八音盒与钢琴':'Morning · music box and piano',
+  '午后·木吉他与小钢琴':'Afternoon · guitar and piano',
+  '夜晚·八音盒摇篮曲':'Night · music box lullaby',
+  '轻音乐':'Soft music','已选中':'Selected','播放中':'Playing','点我':'Play',
+  '点歌会接着游戏里的轻音乐播放，关闭手机也不会停':'Keeps playing in the game after closing the phone',
+  '好友聊天':'Contacts','通讯录还空着':'No friends yet',
+  '加几个店里的朋友，给她们发消息吧':'Add shop friends and send them a message',
+  '＋ 添加好友':'+ Add friend',
+  '相 册':'ALBUM','买台相机拍一张吧':'Buy a camera and take a photo',
+  '先买台相机才能拍':'Buy a camera first','点右上角相机拍一张':'Tap the camera up top to shoot',
+  '还没有日记，先看看今天的空白页吧':'No diary yet — today is a blank page',
+  '我的衣柜':'My wardrobe','试 穿 效 果':'Preview',
+  '衣柜里还没有衣服，先去服装店买一件吧～':'No clothes yet — buy one at the clothes shop～',
+  '熊老板':'Mr. Bear','兔姐姐':'Sister Rabbit','小鸡店员':'Chick clerk','猫店主':'Cat shopkeeper',
+  '狗大哥':'Brother Dog','小呆':'Xiaodai','颖颖':'Yingying','沁沁':'Qinqin'
 };
 
 var I18N_JP = {
@@ -34665,7 +34702,41 @@ var I18N_JP = {
   '淋雨淋感冒时服用，吃完退烧恢复':'雨で風邪をひいた時に服用',
   '烧到 40 度时服用，退掉高烧':'40度の熱を下げる',
   '中暑时敷一敷，降温解暑':'熱中症の時に冷やす',
-  '量一量体温，看看有没有发烧或中暑':'熱や熱中症を測る'
+  '量一量体温，看看有没有发烧或中暑':'熱や熱中症を測る',
+  /* —— v996：スマホの出前／ショップ／株／音楽／チャット／アルバム／日記／店員呼称 —— */
+  '鲜肉包+热豆浆':'肉まん＋豆乳','鸳鸯火锅套餐':'火鍋セット','零食大礼包':'お菓子セット',
+  '新鲜蔬菜篮':'野菜バスケット','烤串套餐':'串焼きセット',
+  '热乎乎的早餐套餐，送到家里还冒热气':'ほかほかの朝食セット',
+  '红汤清汤一锅端，毛肚虾滑豆腐涮个够':'赤白スープ鍋',
+  '松软蛋糕夹草莓奶油，甜度刚刚好':'いちごケーキ',
+  '薯片、果冻、巧克力混装一大袋':'お菓子の詰合せ',
+  '番茄、土豆、青菜装一小篮':'野菜の詰合せ',
+  '十串烤肉配一杯冰可乐，夜宵刚刚好':'串焼きとコーラ',
+  '火锅店':'火鍋','早餐店':'朝食','蛋糕店':'ケーキ','零食店':'お菓子','烧烤摊':'串焼き','购物':'購入','进货':'仕入れ','拼一单':'購入','已装好':'設置済','已下单':'注文済',
+  '胡萝卜种子':'にんじんの種','番茄种子':'トマトの種','白菜种子':'白菜の種','黄瓜种子':'きゅうりの種',
+  '南瓜种子':'かぼちゃの種','土豆种子':'じゃがいもの種','肥皂':'石けん','洗衣粉':'洗剤',
+  '猫粮':'キャットフード','猫砂':'猫砂','宠物便便袋':'うんち袋','软床垫':'やわらかマット',
+  '吸尘器':'掃除機','洗碗机':'食洗機',
+  '萝卜科技':'だいこんテック','小鱼渔业':'小魚水産','森林能源':'森のエナジー','蘑菇影院':'きのこシネマ',
+  '股价每天变一变，跌了别哭，涨了别飘':'株価は毎日変動・一喜一憂しないで',
+  '涨':'↑','跌':'↓','买1股':'買う','卖1股':'売る',
+  '树屋晨光':'ツリーハウスの朝','午后微风':'午後のそよ風','月光小屋':'月あかりの小屋',
+  '绵绵的轻音乐 · 3 首原创':'まめのBGM・オリジナル3曲',
+  '清晨 · 八音盒与钢琴':'朝・オルゴールとピアノ',
+  '午后·木吉他与小钢琴':'午後・ギターとピアノ',
+  '夜晚·八音盒摇篮曲':'夜・オルゴールの子守歌',
+  '轻音乐':'BGM','已选中':'選択中','播放中':'再生中','点我':'再生',
+  '点歌会接着游戏里的轻音乐播放，关闭手机也不会停':'スマホを閉じてもゲーム内で流れつづけるよ',
+  '好友聊天':'連絡先','通讯录还空着':'まだ友達がいません',
+  '加几个店里的朋友，给她们发消息吧':'お店の友達を追加してメッセージしよう',
+  '＋ 添加好友':'＋ 友達追加',
+  '相 册':'アルバム','买台相机拍一张吧':'カメラを買って撮ってみよう',
+  '先买台相机才能拍':'先にカメラを買ってね','点右上角相机拍一张':'右上のカメラで撮影',
+  '还没有日记，先看看今天的空白页吧':'まだ日記はないよ・今日は白紙のページ',
+  '我的衣柜':'マイクローゼット','试 穿 效 果':'試着イメージ',
+  '衣柜里还没有衣服，先去服装店买一件吧～':'服がないよ・服屋で買ってね～',
+  '熊老板':'くま店主','兔姐姐':'うさぎ姉さん','小鸡店员':'ひよこ店員','猫店主':'ねこ店主',
+  '狗大哥':'いぬ兄さん','小呆':'シャオダイ','颖颖':'インイン','沁沁':'シンシン'
 };
 
 var I18N_RULES = {
@@ -34696,7 +34767,17 @@ var I18N_RULES = {
     [/^现金 (.+?) 金币 · 昨天利息 (.+?) 金币$/, 'Cash $1 gold · interest $2'],
     [/^(\d+) 金币$/, '$1 gold'],
     [/^饱腹(\d+)$/, 'Full $1'],
-    [/^饱腹 \+(\d+)$/, 'Full +$1']
+    [/^饱腹 \+(\d+)$/, 'Full +$1'],
+    /* —— v996 —— */
+    [/^总资产 (.+?) 金币（现金 (.+?)）$/, 'Net worth $1 gold (cash $2)'],
+    [/^(.+?) · 持有 (\d+) 股$/, function(m){ return (I18N_EN[m[1]]||m[1])+' · owned '+m[2]+' shares'; }],
+    [/^¥(\d+(?:\.\d+)?)（今日 ([-+][\d.]+)）$/, '¥$1 (today $2)'],
+    [/^拍照图鉴 (\d+)\/(\d+)(.*)$/, function(m){ return 'Photo book '+m[1]+'/'+m[2]+(m[1]===m[2]?' · complete':' · finish for 100 gold'); }],
+    [/^(\d+)\. (.+)$/, function(m){ return m[1]+'. '+(I18N_EN[m[2]]||m[2]); }],
+    [/^骑手正在路上 · (.+)$/, function(m){ return 'Rider on the way · '+(I18N_EN[m[1]]||m[1]); }],
+    [/^还有 (\d+) 单在排队$/, '$1 more in the queue'],
+    [/^约 (\d+) 秒后送到门口$/, 'Arriving in about $1 s'],
+    [/^❤ (.+?) · (.+)$/, function(m){ var r={'陌生':'stranger','熟络':'acquainted','熟客':'regular','朋友':'friend','好友':'close friend'}[m[2]]||m[2]; return '❤ '+(I18N_EN[m[1]]||m[1])+' · '+r; }]
   ],
   jp:[
     [/^要离开(.+)家吗？$/, '$1の家を出ますか？'],
@@ -34724,7 +34805,17 @@ var I18N_RULES = {
     [/^现金 (.+?) 金币 · 昨天利息 (.+?) 金币$/, '現金 $1 · 昨日の利息 $2'],
     [/^(\d+) 金币$/, '$1コイン'],
     [/^饱腹(\d+)$/, '満腹 $1'],
-    [/^饱腹 \+(\d+)$/, '満腹 +$1']
+    [/^饱腹 \+(\d+)$/, '満腹 +$1'],
+    /* —— v996 —— */
+    [/^总资产 (.+?) 金币（现金 (.+?)）$/, '総資産 $1 コイン（現金 $2）'],
+    [/^(.+?) · 持有 (\d+) 股$/, function(m){ return (I18N_JP[m[1]]||m[1])+'・'+m[2]+'株保有'; }],
+    [/^¥(\d+(?:\.\d+)?)（今日 ([-+][\d.]+)）$/, '¥$1（本日 $2）'],
+    [/^拍照图鉴 (\d+)\/(\d+)(.*)$/, function(m){ return '写真図鑑 '+m[1]+'/'+m[2]+(m[1]===m[2]?'・コンプ':'・コンプで100コイン'); }],
+    [/^(\d+)\. (.+)$/, function(m){ return m[1]+'. '+(I18N_JP[m[2]]||m[2]); }],
+    [/^骑手正在路上 · (.+)$/, function(m){ return '配達中・'+(I18N_JP[m[1]]||m[1]); }],
+    [/^还有 (\d+) 单在排队$/, 'あと$1件待ち'],
+    [/^约 (\d+) 秒后送到门口$/, '約$1秒で到着'],
+    [/^❤ (.+?) · (.+)$/, function(m){ var r={'陌生':'はじめて','熟络':'顔なじみ','熟客':'常連','朋友':'友達','好友':'親友'}[m[2]]||m[2]; return '❤ '+(I18N_JP[m[1]]||m[1])+'・'+r; }]
   ]
 };
 
