@@ -4291,7 +4291,9 @@ function drawPhoneStock(){
     var row=rows[r];
     if(row.sum){
       ctx.textAlign='left'; ctx.fillStyle='#6B4436'; ctx.font='800 32.8px "Douyin Sans","PingFang SC",sans-serif';
-      ctx.fillText('总资产 '+Math.round(gold+bankBal+stockWorth())+' 金币（现金 '+Math.round(gold)+'）',sx+30,ry+40);
+      var _sumTxt='总资产 '+Math.round(gold+bankBal+stockWorth())+' 金币（现金 '+Math.round(gold)+'）', _sumMax=sw-58, _sumW2=ctx.measureText(_sumTxt).width;
+      if(_sumW2>_sumMax){ ctx.font='800 '+Math.max(19,Math.floor(32.8*_sumMax/_sumW2))+'px "Douyin Sans","PingFang SC",sans-serif'; }   /* v995：大数总资产也收在卡片内 */
+      ctx.fillText(_sumTxt,sx+30,ry+40,_sumMax);
       ctx.font='600 26.5px "Douyin Sans","PingFang SC",sans-serif'; ctx.fillStyle='#A37B62';
       ctx.fillText('股价每天变一变，跌了别哭，涨了别飘',sx+30,ry+64);
       continue;
@@ -4343,7 +4345,7 @@ function drawPhoneBank(){
   if(_bOut) phoneUI.hit.push({kind:'bankOut',x:b2.x,y:b2.y,w:b2.w,h:b2.h});
   ctx.textAlign='left'; ctx.font='600 28.1px "Douyin Sans","PingFang SC",sans-serif'; ctx.fillStyle='#A37B62';
   ctx.textAlign='center';
-  /* v994：金额上七八位后这行会顶出白卡，先量宽缩字号再兜一层 maxWidth */
+  /* v995：金额上七八位后这行会顶出白卡，先量宽缩字号再兜一层 maxWidth */
   var _bLine='现金 '+Math.round(gold)+' 金币 · 昨天利息 +'+lastInterest+' 金币', _bMax=sw-80;
   ctx.font='600 28.1px "Douyin Sans","PingFang SC",sans-serif';
   var _bw=ctx.measureText(_bLine).width;
@@ -4445,7 +4447,7 @@ function drawPhoneShop(){
         ctx.textAlign='left'; ctx.fillStyle='#6B4436'; ctx.font='800 32.8px "Douyin Sans","PingFang SC",sans-serif';
         ctx.fillText(phoneEllipsis(g.name,270,'800 32.8px "Douyin Sans"'),sx+74,ry2+26);
         ctx.font='600 26.5px "Douyin Sans","PingFang SC",sans-serif'; ctx.fillStyle='#A37B62';
-        ctx.fillText(phoneEllipsis('市场价 ¥'+g.mkt+' · 进货'+(price<g.mkt?'偏低':'偏高'),300,'600 26.5px "Douyin Sans"'),sx+74,ry2+50);   /* v994：压缩文案，别让「偏高/偏低」被省略号吃掉 */
+        ctx.fillText(phoneEllipsis('市场价 ¥'+g.mkt+' · 进货'+(price<g.mkt?'偏低':'偏高'),300,'600 26.5px "Douyin Sans"'),sx+74,ry2+50);   /* v995：压缩文案，别让「偏高/偏低」被省略号吃掉 */
         ctx.fillStyle=price<g.mkt?'#7FAF5A':'#B4633E'; ctx.font='800 34.3px "Douyin Sans","PingFang SC",sans-serif';
         ctx.fillText('¥'+price,sx+74,ry2+76);
         /* v727：按钮放大两倍；已经有在途一单的商品按钮变灰 */
@@ -7205,7 +7207,7 @@ function loadGame(){
       for(var p=0;p<pools.length;p++){ var arr=pools[p]; for(var i=0;i<arr.length;i++){ var x=arr[i]; if(x&&(x.tool===t||x.name===n)) return true; } }
       return false;
     }
-    /* v994：老版本买锄头把 tool 存成了 true，读档时补成 hoe 并把 hasHoe 打开 */
+    /* v995：老版本买锄头把 tool 存成了 true，读档时补成 hoe 并把 hasHoe 打开 */
     for(var _hi0=0;_hi0<bag.length;_hi0++){ if(bag[_hi0]&&bag[_hi0].kind==='tool'&&bag[_hi0].tool===true){ bag[_hi0].tool='hoe'; hasHoe=true; } }
     if(hasHoe && !_toolTaken('hoe','锄头')) bag.push({kind:'tool',tool:'hoe',name:'锄头',emoji:''});
     if(hasCan && !_toolTaken('can','洒水壶')) bag.push({kind:'tool',tool:'can',name:'洒水壶',emoji:'',amt:canAmt});
@@ -14586,7 +14588,7 @@ function claimPhoneTreat(row){
   done('免费拿到「'+row.name+'」！'+t.friend.name+'送你哒～');
 }
 
-/* v994：金币不够时给一句提示，别点了没反应 */
+/* v995：金币不够时给一句提示，别点了没反应 */
 function _needGold(row){
   if(adminUnlimited) return false;
   if(row&&row.price!=null&&gold<row.price){ toast('金币不够，这件要 '+row.price+' 金币'); sDuang(); return true; }
@@ -17658,7 +17660,7 @@ function drawCover(t){
   })();
   /* v805：封面右下角版本号角标，两边核对版本用（最后画，不被场景盖住） */
   try{ ctx.save(); ctx.textAlign='right'; ctx.font='700 34.3px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v994',W-14,H-10); ctx.restore(); }catch(e){}
+    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v995',W-14,H-10); ctx.restore(); }catch(e){}
 }
 
 function drawBigTree(t){
@@ -28242,9 +28244,13 @@ function drawPanel(){
     var sub=row.desc;
     if(info.kind==='job'){ sub=row.tag+(row.night?'（夜间）':'')+' · 最多 +'+row.earn+' 金币'; }
     else if(info.kind==='cloth'){ if(row.warmth!=null){ var wl=row.warmth>0?'+'+row.warmth:(row.warmth<0?'−'+Math.abs(row.warmth):'0'); sub='保暖'+wl+' · 适合'+row.season+' · '+sub; } }
-    else if(info.kind==='cook'){ sub=row.desc.replace(/，?\s*饱腹\s*\+?\d+/g,''); }
+    else if(info.kind==='cook'){ sub=row.desc.replace(/，?\s*饱腹\s*\+?\d+/g,'').replace(/，.*$/,''); }   /* v995：只留材料，别让形容词挤掉食材 */
     else if(info.kind==='arcade') sub+='';
-    ctx.fillText(fitPanelText(sub,_textW),_tx,r.y+64);
+    if(ctx.measureText(sub).width>_textW){
+      var _sf=Math.max(19,Math.floor(26.5*_textW/ctx.measureText(sub).width));
+      ctx.font='600 '+_sf+'px "Douyin Sans","PingFang SC",sans-serif';
+    }
+    ctx.fillText(fitPanelText(sub,_textW),_tx,r.y+64);   /* v995：超宽先缩字，再兜省略号 */
 
     var disabled=rowDisabled(info,row), label=row.price!=null?row.price+'¥':'';
     if(row.freeTreat){ label='免费'; }
@@ -30629,7 +30635,7 @@ function drawGameHUD(t,dt){
   /* v899：去掉「第 N 天」后面的深色椭圆底，只留字 */
   ctx.save(); ctx.shadowColor='rgba(50,29,17,0.58)'; ctx.shadowBlur=2.5; ctx.shadowOffsetY=1;
   ctx.fillStyle=hudTagInk; ctx.font='700 23.4px "Douyin Sans","PingFang SC",sans-serif'; ctx.textAlign='center';
-  ctx.fillText('第 '+dayCount+' 天',272,48,112);   /* v994：天数变大也别顶出卡片 */ ctx.restore(); ctx.textAlign='left';
+  ctx.fillText('第 '+dayCount+' 天',268,48,96);   /* v995：五位天数也不再顶出卡片右缘 */ ctx.restore(); ctx.textAlign='left';
 
   var lines=status.split('\n');
   ctx.save(); ctx.shadowColor='rgba(50,29,17,0.66)'; ctx.shadowBlur=3; ctx.shadowOffsetY=1;
@@ -30887,7 +30893,7 @@ function drawToast(t){
   if(!toastMsg||toastTimer<=0) return;
   /* v628：面板/对话/图鉴等遮罩打开时，提示条改到最上方窄条，
      不再压住面板第一条商品或页签标题 */
-  var _phone=!!phoneOpen;   /* v994：手机打开时提示条缩成最上方细条，别压页签和列表首行 */
+  var _phone=!!phoneOpen;   /* v995：手机打开时提示条缩成最上方细条，别压页签和列表首行 */
   var _modal=!!(panel||dialog||petPanel||fridgeOpen||mapOpen||achOpen||albumOpen||collectionOpen||diaryOpen||musicOpen||mini.open||sinkStage||cutStage||_phone||state==='settings');
   /* v869：对话打开时，提示条原来贴在屏幕最顶，会盖住"主屋/厨房"地点胶囊；下移到胶囊下方 */
   var _talk=!!dialog && !panel && !petPanel && !fridgeOpen && !albumOpen && !collectionOpen && !diaryOpen && !musicOpen && !mapOpen && !achOpen && !sinkStage && !cutStage && state!=='settings';
@@ -34490,7 +34496,7 @@ var I18N_EN = {
   '日 记':'DIARY','睡前小结':'Bedtime note','待记录':'blank',
   '今天的故事还没写下':"Today's story isn't written yet",
   '睡一觉，明天这里就会有一页啦～':'Sleep, and tomorrow there will be a page here～',
-  /* —— v994：手机主屏 / 小商店基础物资 —— */
+  /* —— v995：手机主屏 / 小商店基础物资 —— */
   '今天也要开心呀':'Have a lovely day','饿了':'Food','微聊':'Chat','拼夕夕':'Shop','炒股':'Stocks','银行':'Bank',
   '小商店':'Little shop','解锁后院种地':'Unlock the backyard garden','浇菜加速生长':'Speeds up crop growth',
   '肥料':'Fertilizer','白瓷碗':'Porcelain bowl','盛菜用的小碗':'A little bowl for serving','小盘子':'Small plate',
@@ -34557,7 +34563,18 @@ var I18N_EN = {
   '叮——一觉醒来，你重生到了《绵绵打工日记》里，变成一只软乎乎的小兔子！':'Ding—you wake up reborn inside "Mianmian Diary", now a soft little bunny!',
   '早上七点啦～树屋里面暖暖的，好舒服呀。':"It's 7 a.m.～ The treehouse feels warm and cozy.",
   '（拖动左下角摇杆，或按方向键走路；走近物品后点右下角按钮互动哦～）':'(Drag the joystick or press arrow keys to walk; tap the button to interact～)',
-  '欢迎回来～进度已读取':'Welcome back～ progress loaded'
+  '欢迎回来～进度已读取':'Welcome back～ progress loaded',
+  /* —— v995：手机按钮 / 面板标题 / 银行页 / 打工页 / 医院页 —— */
+  '下单':'Order','互动':'Interact','试':'Try','厨房灶台':'Kitchen stove',
+  '存款余额':'Deposit','存入全部金币':'Deposit all','取出全部余额':'Withdraw all',
+  '每天利息 1%，自动存进余额':'1% daily interest, added automatically',
+  '采集果子':'Pick berries','送信跑腿':'Deliver mail','伐木小工':'Chop wood','菜园帮工':'Garden helper','花店店员':'Flower clerk',
+  '摘果子':'Pick fruit','送一封信':'Deliver a letter','砍树搬木头':'Chop and carry wood','收菜装筐':'Harvest baskets','给客人拿花':'Serve flowers',
+  '感冒药':'Cold medicine','退烧药':'Fever pills','冰袋':'Ice pack',
+  '淋雨淋感冒时服用，吃完退烧恢复':'Cures a cold caught in the rain',
+  '烧到 40 度时服用，退掉高烧':'Take at 40 degrees to break a high fever',
+  '中暑时敷一敷，降温解暑':'Apply when heat-struck to cool down',
+  '量一量体温，看看有没有发烧或中暑':'Check for fever or heatstroke'
 };
 
 var I18N_JP = {
@@ -34580,7 +34597,7 @@ var I18N_JP = {
   '日 记':'日 記','睡前小结':'寝る前のまとめ','待记录':'未記入',
   '今天的故事还没写下':'今日の物語はまだ書かれていない',
   '睡一觉，明天这里就会有一页啦～':'寝たら明日ここに1ページ増えるよ～',
-  /* —— v994：手机主屏 / 小商店基础物资 —— */
+  /* —— v995：手机主屏 / 小商店基础物资 —— */
   '今天也要开心呀':'今日もハッピーに','饿了':'フード','微聊':'チャット','拼夕夕':'ショップ','炒股':'株','银行':'銀行',
   '小商店':'ちいさなお店','解锁后院种地':'裏庭の畑を解放','浇菜加速生长':'野菜の成長を早める',
   '肥料':'肥料','白瓷碗':'白磁の器','盛菜用的小碗':'料理を盛る小鉢','小盘子':'小皿',
@@ -34637,7 +34654,18 @@ var I18N_JP = {
   '叮——一觉醒来，你重生到了《绵绵打工日记》里，变成一只软乎乎的小兔子！':'チン——目が覚めると「まめのバイト日記」の中、ふわふわのうさぎになっていた！',
   '早上七点啦～树屋里面暖暖的，好舒服呀。':'朝7時だ～ツリーハウスの中はぽかぽかで気持ちいい。',
   '（拖动左下角摇杆，或按方向键走路；走近物品后点右下角按钮互动哦～）':'（左下のスティックか矢印キーで歩く・近づいて右下のボタンでふれあい～）',
-  '欢迎回来～进度已读取':'おかえりなさい～セーブを読み込みました'
+  '欢迎回来～进度已读取':'おかえりなさい～セーブを読み込みました',
+  /* —— v995：スマホのボタン / パネル見出し / 銀行 / バイト / 病院 —— */
+  '下单':'注文','互动':'ふれあい','试':'試着','厨房灶台':'キッチンコンロ',
+  '存款余额':'預金残高','存入全部金币':'全コインを預ける','取出全部余额':'全額引き出す',
+  '每天利息 1%，自动存进余额':'毎日1%の利息が自動で残高に',
+  '采集果子':'果実拾い','送信跑腿':'手紙配達','伐木小工':'木こり','菜园帮工':'菜園手伝い','花店店员':'花屋店員',
+  '摘果子':'果実を摘む','送一封信':'手紙を届ける','砍树搬木头':'木を切って運ぶ','收菜装筐':'野菜を収穫','给客人拿花':'花を渡す',
+  '感冒药':'風邪薬','退烧药':'解熱剤','冰袋':'保冷剤',
+  '淋雨淋感冒时服用，吃完退烧恢复':'雨で風邪をひいた時に服用',
+  '烧到 40 度时服用，退掉高烧':'40度の熱を下げる',
+  '中暑时敷一敷，降温解暑':'熱中症の時に冷やす',
+  '量一量体温，看看有没有发烧或中暑':'熱や熱中症を測る'
 };
 
 var I18N_RULES = {
@@ -34663,7 +34691,12 @@ var I18N_RULES = {
     [/^云存档码 (\d{4})$/, 'Cloud code $1'],
     [/^金币 (\d+)(.*)$/, function(m){ return 'Gold '+m[1]+(m[2]||''); }],
     [/^(.+?) · (\d{2}:\d{2}) (昼|夜)$/, function(m){ return (I18N_EN[m[1]]||m[1])+' · '+m[2]+' '+(m[3]==='昼'?'Day':'Night'); }],
-    [/^叮.*重生到了《绵绵打工日记》里.*$/, 'Ding—you wake up reborn inside "Mianmian Diary", now a soft little bunny!']
+    [/^叮.*重生到了《绵绵打工日记》里.*$/, 'Ding—you wake up reborn inside "Mianmian Diary", now a soft little bunny!'],
+    [/^(.+?) · 最多 \+(\d+) 金币$/, function(m){ return (I18N_EN[m[1]]||m[1])+' · up to +'+m[2]+' gold'; }],
+    [/^现金 (.+?) 金币 · 昨天利息 (.+?) 金币$/, 'Cash $1 gold · interest $2'],
+    [/^(\d+) 金币$/, '$1 gold'],
+    [/^饱腹(\d+)$/, 'Full $1'],
+    [/^饱腹 \+(\d+)$/, 'Full +$1']
   ],
   jp:[
     [/^要离开(.+)家吗？$/, '$1の家を出ますか？'],
@@ -34686,7 +34719,12 @@ var I18N_RULES = {
     [/^云存档码 (\d{4})$/, 'クラウドコード $1'],
     [/^金币 (\d+)(.*)$/, function(m){ return 'コイン '+m[1]+(m[2]||''); }],
     [/^(.+?) · (\d{2}:\d{2}) (昼|夜)$/, function(m){ return (I18N_JP[m[1]]||m[1])+' · '+m[2]+' '+(m[3]==='昼'?'昼':'夜'); }],
-    [/^叮.*重生到了《绵绵打工日记》里.*$/, 'チン——目が覚めると「まめのバイト日記」の中、ふわふわのうさぎになっていた！']
+    [/^叮.*重生到了《绵绵打工日记》里.*$/, 'チン——目が覚めると「まめのバイト日記」の中、ふわふわのうさぎになっていた！'],
+    [/^(.+?) · 最多 \+(\d+) 金币$/, function(m){ return (I18N_JP[m[1]]||m[1])+' · 最大 +'+m[2]+'コイン'; }],
+    [/^现金 (.+?) 金币 · 昨天利息 (.+?) 金币$/, '現金 $1 · 昨日の利息 $2'],
+    [/^(\d+) 金币$/, '$1コイン'],
+    [/^饱腹(\d+)$/, '満腹 $1'],
+    [/^饱腹 \+(\d+)$/, '満腹 +$1']
   ]
 };
 
