@@ -3039,7 +3039,11 @@ function drawPhoneHome(){
   ctx.font='800 37.4px "Douyin Sans","PingFang SC",sans-serif';
   ctx.fillText('今天也要开心呀',sx+94,wy+44);
   ctx.font='600 31.2px "Douyin Sans","PingFang SC",sans-serif'; ctx.fillStyle='#A37B62';
-  ctx.fillText('金币 '+gold+'  ·  心情 '+Math.round(mood)+'  ·  好友 '+phoneData.friends.length,sx+94,wy+80);
+  /* v990：金币涨到七八位时这一行会顶出白卡，先量宽再按比例缩字号 */
+  var _statLine='金币 '+gold+'  ·  心情 '+Math.round(mood)+'  ·  好友 '+phoneData.friends.length, _statMax=ww-98;
+  var _statW=ctx.measureText(_statLine).width;
+  if(_statW>_statMax){ var _sf=Math.max(20,31.2*_statMax/_statW); ctx.font='600 '+_sf.toFixed(1)+'px "Douyin Sans","PingFang SC",sans-serif'; }
+  ctx.fillText(_statLine,sx+94,wy+80,_statMax);   /* v990：再兜一层 maxWidth，量测有偏差也不会顶出卡片 */
   ctx.fillStyle='rgba(232,150,120,0.70)'; rrect(sx+94,wy+94,ww-118,4,2,'rgba(232,150,120,0.70)');
   ctx.textAlign='left';
 }
@@ -17619,7 +17623,7 @@ function drawCover(t){
   })();
   /* v805：封面右下角版本号角标，两边核对版本用（最后画，不被场景盖住） */
   try{ ctx.save(); ctx.textAlign='right'; ctx.font='700 34.3px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v989',W-14,H-10); ctx.restore(); }catch(e){}
+    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v990',W-14,H-10); ctx.restore(); }catch(e){}
 }
 
 function drawBigTree(t){
@@ -28698,7 +28702,7 @@ function drawAlbumPanel(){
   if(photos.length===0){
     ctx.textAlign='center';
     /* v628：空相册不再是一整块白板，给一个带虚线边框的空相片位 */
-    var fx=c.x+c.w/2-220, fy=c.y+132, fw=440, fh=260;
+    var fx=c.x+c.w/2-220, fy=c.y+126, fw=440, fh=240;   /* v990：相框收矮，给下方文案留出间距 */
     ctx.fillStyle='#FBF3E4'; rrect(fx,fy,fw,fh,18); ctx.fill();
     ctx.strokeStyle='rgba(176,146,110,0.55)'; ctx.lineWidth=3; ctx.setLineDash([14,10]);
     rrect(fx,fy,fw,fh,18); ctx.stroke(); ctx.setLineDash([]);
@@ -28716,9 +28720,9 @@ function drawAlbumPanel(){
     ctx.fillStyle='#DFC9A6'; ctx.beginPath(); ctx.moveTo(fx+190,fy+fh-34); ctx.lineTo(fx+310,fy+172); ctx.lineTo(fx+fw-30,fy+fh-34); ctx.closePath(); ctx.fill();
     ctx.fillStyle='rgba(255,222,140,0.7)'; circ(fx+fw-78,fy+72,22,'rgba(255,222,140,0.7)',null);
     ctx.fillStyle='#8A6440'; ctx.font='800 34.3px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillText('还没有照片',c.x+c.w/2,fy+fh+20);
+    ctx.fillText('还没有照片',c.x+c.w/2,fy+fh+40);   /* v990：下移到虚线框外 */
     ctx.fillStyle='#9A7B55'; ctx.font='600 29.6px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillText('买台相机拍一张吧',c.x+c.w/2,fy+fh+50);
+    ctx.fillText('买台相机拍一张吧',c.x+c.w/2,fy+fh+70);
     drawGalleryStrip(c);
     return;
   }
@@ -29314,7 +29318,7 @@ function drawPetPanel(){
   /* 头像：直接画出小动物本身，不用表情包代替 */
   ctx.save();
   ctx.translate(452,262); ctx.scale(2.2,2.2);
-  drawPet({id:p.id,x:0,y:0,dir:1,phase:0,alpha:1,follow:false},time);
+  drawPet({id:p.id,x:0,y:0,dir:1,phase:0,alpha:1,follow:false,noLabel:true},time);   /* v990：面板标题已有名字，头像不再重复一块名字牌 */
   ctx.restore();
   function bar(y,val,c1,label){
     ctx.textAlign='left'; ctx.font='700 28.1px "Douyin Sans","PingFang SC",sans-serif'; ctx.fillStyle='#4A3826';
@@ -34699,6 +34703,34 @@ function trText(s){
     }
     _ft.call(this,txt,x,y,mw);
   };
+  /* v990：strokeText 之前没走翻译，英文/日文下 HUD 的中文描边层会压在译文填色层上叠成双影 */
+  var _st=P.strokeText;
+  if(_st){
+    P.strokeText=function(txt,x,y,mw){
+      if(LANG!=='zh' && typeof txt==='string' && txt.length && /[\u4e00-\u9fa5\u3040-\u30ff]/.test(txt)){
+        var nt=trText(txt);
+        if(nt!==txt){
+          try{
+            var ow=_mt.call(this,txt).width, nw=_mt.call(this,nt).width;
+            if(mw===undefined && ow>4 && nw>ow*1.12){
+              var fam=this.font, mm=/(\d+(?:\.\d+)?)px/.exec(fam);
+              if(mm){
+                var sz=Math.max(9, Math.floor(parseFloat(mm[1])*Math.max(0.62, ow/nw*1.05)*10)/10);
+                this.font=fam.replace(/(\d+(?:\.\d+)?)px/, sz+'px');
+                _st.call(this,nt,x,y);
+                this.font=fam;
+                return;
+              }
+            }
+            if(mw!==undefined) mw=Math.max(mw, nw*1.02);
+            _st.call(this,nt,x,y,mw);
+            return;
+          }catch(e){}
+        }
+      }
+      _st.call(this,txt,x,y,mw);
+    };
+  }
 })();
 
 </script>
