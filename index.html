@@ -17663,7 +17663,7 @@ function drawCover(t){
   })();
   /* v805：封面右下角版本号角标，两边核对版本用（最后画，不被场景盖住） */
   try{ ctx.save(); ctx.textAlign='right'; ctx.font='700 34.3px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v996',W-14,H-10); ctx.restore(); }catch(e){}
+    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v997',W-14,H-10); ctx.restore(); }catch(e){}
 }
 
 function drawBigTree(t){
@@ -28249,6 +28249,7 @@ function drawPanel(){
     else if(info.kind==='cloth'){ if(row.warmth!=null){ var wl=row.warmth>0?'+'+row.warmth:(row.warmth<0?'−'+Math.abs(row.warmth):'0'); sub='保暖'+wl+' · 适合'+row.season+' · '+sub; } }
     else if(info.kind==='cook'){ sub=row.desc.replace(/，?\s*饱腹\s*\+?\d+/g,'').replace(/，.*$/,''); }   /* v995：只留材料，别让形容词挤掉食材 */
     else if(info.kind==='arcade') sub+='';
+    if(LANG!=='zh'){ sub=trText(sub); }   /* v997：先翻译再量宽，别让中文字宽把译文截断/缩错字号 */
     if(ctx.measureText(sub).width>_textW){
       var _sf=Math.max(19,Math.floor(26.5*_textW/ctx.measureText(sub).width));
       ctx.font='600 '+_sf+'px "Douyin Sans","PingFang SC",sans-serif';
@@ -34611,7 +34612,86 @@ var I18N_EN = {
   '我的衣柜':'My wardrobe','试 穿 效 果':'Preview',
   '衣柜里还没有衣服，先去服装店买一件吧～':'No clothes yet — buy one at the clothes shop～',
   '熊老板':'Mr. Bear','兔姐姐':'Sister Rabbit','小鸡店员':'Chick clerk','猫店主':'Cat shopkeeper',
-  '狗大哥':'Brother Dog','小呆':'Xiaodai','颖颖':'Yingying','沁沁':'Qinqin'
+  '狗大哥':'Brother Dog','小呆':'Xiaodai','颖颖':'Yingying','沁沁':'Qinqin',
+  /* —— v997：菜场／早餐店／蛋糕店／火锅店／烧烤摊／零食店 商品名与描述 —— */
+  '菜场刚到的番茄，沙瓤多汁':'Market-fresh tomatoes, juicy and soft',
+  '新土豆，炖着吃粉粉的':'New potatoes, fluffy when stewed',
+  '甜玉米，掰下来就能煮':'Sweet corn, boil it right off the cob',
+  '一盒土鸡蛋，煎炒蒸煮都行':'A box of farm eggs, fry or boil',
+  '菜场现摘的小蘑菇，炖汤鲜':'Fresh-picked mushrooms, lovely in soup',
+  '河里捞上来的小鱼，眼睛亮亮的，回家切块做菜':'Bright-eyed river fish, cut at home',
+  '一棵水灵灵的大白菜':'One crisp napa cabbage',
+  '脆甜胡萝卜，炒菜炖汤都合适':'Crisp sweet carrots, stir-fry or stew',
+  '菜场水果摊的脆苹果':'Crisp apples from the market stall',
+  '酸甜橘子，剥开满手香':'Sweet-sour oranges, fragrant to peel',
+  '嫩豆腐，炖汤红烧都鲜':'Silky tofu, good in soup or braised',
+  '可煮 3 次':'Makes 3 servings',
+  '播种到耕地':'Sow it on the plot',
+  '播种到耕地，约一天半成熟':'Sow on the plot, ready in about 1.5 days',
+  '播种到耕地，长得慢一点但很顶饱':'Sow on the plot — slow, but filling',
+  '播种到耕地，土里挖出来的宝贝':'Sow on the plot, treasure underground',
+  '鱼饵':'Bait',
+  '一小盒鱼饵，钓鱼时更招鱼，也能提高稀有色概率':'Bait — more bites, rarer fish',
+  '鲜肉包':'Pork bun','刚出笼的鲜肉包，咬一口冒热气':'Fresh from the steamer, steaming hot',
+  '青菜包':'Veggie bun','清清爽爽的青菜包，早餐不腻':'Light and clean-tasting, easy breakfast',
+  '现炸油条':'Fried dough stick','金黄酥脆，配豆浆刚好':'Golden and crisp, perfect with soy milk',
+  '热豆浆':'Hot soy milk','现磨豆浆，暖暖一杯':'Freshly ground, a warm cup',
+  '茶叶蛋':'Tea egg','卤得入味，蛋黄沙沙的':'Slow-braised, sandy yolk',
+  '皮蛋瘦肉粥':'Century egg congee','熬得绵软的粥，早餐最舒服':'Silky slow-cooked congee',
+  '煎饼果子':'Jianbing wrap','薄脆加蛋，卷起来边走边吃':'Crisp cracker and egg, eat it on the go',
+  '小笼包':'Soup dumplings','一笼四只，汤汁鲜甜':'Four to a basket, sweet broth',
+  '糯米鸡':'Sticky rice chicken','荷叶包着蒸，糯米软糯':'Steamed in lotus leaf, sticky and soft',
+  '豆腐脑':'Tofu pudding','咸甜都行，滑溜溜的':'Sweet or savoury, silky smooth',
+  '巧克力小方':'Chocolate square','浓浓巧克力蛋糕，切一小块慢慢吃':'Rich chocolate, slice it thin',
+  '蜂蜜纸杯蛋糕':'Honey cupcake','蜂蜜香的小杯子蛋糕，顶着一朵奶油花':'Honey cupcake, cream swirl',
+  '焦糖布丁':'Caramel pudding','滑溜溜的布丁，底下焦糖苦苦甜甜':'Silky pudding under bittersweet caramel',
+  '热牛奶':'Warm milk','配蛋糕刚好，暖暖一杯':'Just right with cake, a warm cup',
+  '麻辣火锅':'Spicy hotpot','红油翻滚的麻辣锅，吃完暖到耳朵尖':'Rolling red oil, warms you to the ear tips',
+  '番茄锅':'Tomato broth','酸甜番茄锅底，不辣也香':'Sweet-sour tomato base, no heat',
+  '菌汤锅':'Mushroom broth','一锅菌菇鲜汤，清淡又暖胃':'Light mushroom broth, warming',
+  '肥牛卷':'Beef rolls','涮两下就熟的肥牛，蘸料一裹':'Cooks in two dips, wrap in sauce',
+  '毛肚':'Beef tripe','七上八下涮毛肚，脆生生的':'Seven up, eight down, crunchy',
+  '土豆片':'Potato slices','火锅里的土豆片，煮到绵软':'Hotpot potatoes, boiled until soft',
+  '宽粉':'Wide noodles','吸满汤汁的宽粉，滑溜溜':'Wide noodles soaked in broth, slippery',
+  '冰粉':'Ice jelly','红糖冰粉，吃完火锅来一碗':'Brown sugar jelly, the hotpot finisher',
+  '酸梅汤':'Plum drink','冰镇酸梅汤，解辣又解腻':'Chilled plum drink, cuts grease',
+  '烤串':'Skewers','烤肉排':'Grilled ribs','烤玉米':'Grilled corn','烤鸡翅':'Grilled wings',
+  '烤香肠':'Grilled sausage','烤馒头':'Grilled bun','烤茄子':'Grilled eggplant',
+  '冰啤酒':'Cold beer','鲜橙汁':'Orange juice',
+  '香喷喷':'Smoky and savoury','甜甜的烤玉米':'Sweet corn','焦香多汁':'Charred and juicy',
+  '热乎乎一根':'Warm and tasty','烤得金黄':'Golden roasted','外焦里嫩':'Crisp outside, tender inside',
+  '蒜香软糯':'Garlicky and soft','冒泡泡的饮料':'Fizzy drink','酸甜解腻':'Sweet-sour and fresh',
+  '烤串伴侣，清爽解腻':"A skewer's best friend, light and fresh",
+  '咔嚓咔嚓，咸香酥脆，一包不够吃':'Crisp, salty, never enough',
+  '甜到心里，心情也跟着好起来':'Sweet enough to lift your mood',
+  '曲奇饼干':'Cookies','黄油香喷喷，泡牛奶更好吃':'Buttery — even better dipped in milk',
+  '果冻':'Jelly','Q 弹一口，冰冰凉凉':'Bouncy bite, nicely chilled',
+  '棒棒糖':'Lollipop','含在嘴里能甜好久':'Sweet for ages in your mouth',
+  '爆米花':'Popcorn','一大桶，边看剧边吃':'A big tub for binge-watching',
+  '冰淇淋':'Ice cream','奶油味的，化了要赶紧吃':'Creamy — eat it before it melts',
+  '牛肉干':'Beef jerky','越嚼越香，追剧必备':'The more you chew, the better',
+  '话梅':'Plum candy','酸酸甜甜，开胃小零嘴':'Sweet-sour little appetite opener',
+  '巧克力':'Chocolate',
+  /* —— v997：小商店补词 / 洗衣机面板 / 打工点 / 店名 —— */
+  '这格菜地永久快 1.5 倍':'This plot grows 1.5× faster forever',
+  '煎蛋必备':'Essential for frying eggs',
+  '汤锅':'Stock pot','煮汤炖菜的深锅，摆在灶台左边':'Deep pot for soups and stews',
+  '拿手上挡雨':'Hold it up in the rain','小熊雨伞':'Bear umbrella',
+  '伞面是小熊脸，拿手上挡雨':'Bear-face canopy, hold it up in the rain',
+  '洗衣用肥皂':'Bar soap for laundry','可用 6 次':'Lasts 6 washes',
+  '到公园湖边钓鱼，钓到的鱼能吃也能卖':'Fish at the park lake, eat or sell',
+  '拍下当下的样子，照片会自动挂进墙上相框':'Snap it — photo goes on the wall',
+  '洗衣机':'Washing machine','衣服干干净净的，不用洗啦～':'All clean — nothing to wash～',
+  '码头搬运':'Dock hauling','搬货出力':'Hauling cargo',
+  '代步车店':'Vehicle shop','拍卖场':'Auction house',
+  '碗':'Bowl','盘子':'Plate',
+  /* —— v997：打工点其余工种 —— */
+  '夜间看店':'Night shift','19:00-5:00 · 守店理货':'19:00-5:00 · Mind the shop',
+  '19:00-5:00 · 守店理货（夜间）':'Night shop 19-5',
+  '送外卖':'Delivery','取餐送单':'Pick up and deliver',
+  '分快递':'Parcel sorting','扫码分件':'Scan and sort',
+  '烧烤摊帮工':'BBQ helper','翻串刷酱':'Turn skewers, brush sauce',
+  '早餐店服务员':'Breakfast waiter'
 };
 
 var I18N_JP = {
@@ -34736,7 +34816,86 @@ var I18N_JP = {
   '我的衣柜':'マイクローゼット','试 穿 效 果':'試着イメージ',
   '衣柜里还没有衣服，先去服装店买一件吧～':'服がないよ・服屋で買ってね～',
   '熊老板':'くま店主','兔姐姐':'うさぎ姉さん','小鸡店员':'ひよこ店員','猫店主':'ねこ店主',
-  '狗大哥':'いぬ兄さん','小呆':'シャオダイ','颖颖':'インイン','沁沁':'シンシン'
+  '狗大哥':'いぬ兄さん','小呆':'シャオダイ','颖颖':'インイン','沁沁':'シンシン',
+  /* —— v997：市場／朝食屋／ケーキ屋／火鍋屋／串焼き屋／お菓子屋 商品名と説明 —— */
+  '菜场刚到的番茄，沙瓤多汁':'市場のトマト・みずみずしい',
+  '新土豆，炖着吃粉粉的':'新じゃがいも・煮るとほくほく',
+  '甜玉米，掰下来就能煮':'甘いとうもろこし・すぐ茹で',
+  '一盒土鸡蛋，煎炒蒸煮都行':'地卵一箱・焼いても茹でても',
+  '菜场现摘的小蘑菇，炖汤鲜':'市場の朝採れきのこ・スープに最適',
+  '河里捞上来的小鱼，眼睛亮亮的，回家切块做菜':'川の小魚・家で切り身に',
+  '一棵水灵灵的大白菜':'みずみずしい白菜ひと玉',
+  '脆甜胡萝卜，炒菜炖汤都合适':'甘いにんじん・炒めても煮ても',
+  '菜场水果摊的脆苹果':'市場の果物屋のシャキシャキりんご',
+  '酸甜橘子，剥开满手香':'甘酸っぱいみかん',
+  '嫩豆腐，炖汤红烧都鲜':'やわらか豆腐・万能',
+  '可煮 3 次':'3回分ゆでられる',
+  '播种到耕地':'畑にまこう',
+  '播种到耕地，约一天半成熟':'畑にまこう・約1日半で収穫',
+  '播种到耕地，长得慢一点但很顶饱':'畑にまこう・遅いけど腹持ち抜群',
+  '播种到耕地，土里挖出来的宝贝':'畑にまこう・土の中の宝物',
+  '鱼饵':'エサ',
+  '一小盒鱼饵，钓鱼时更招鱼，也能提高稀有色概率':'エサ箱・釣れやすく希少も',
+  '鲜肉包':'肉まん','刚出笼的鲜肉包，咬一口冒热气':'蒸したて・かじると湯気が立つ',
+  '青菜包':'野菜まん','清清爽爽的青菜包，早餐不腻':'あっさり野菜まん・朝でも重くない',
+  '现炸油条':'揚げパン','金黄酥脆，配豆浆刚好':'きつね色サクサク・豆乳と合う',
+  '热豆浆':'温かい豆乳','现磨豆浆，暖暖一杯':'挽きたて豆乳・ほかほか一杯',
+  '茶叶蛋':'茶葉卵','卤得入味，蛋黄沙沙的':'よく味がしみた黄身ほくほく',
+  '皮蛋瘦肉粥':'ピータン粥','熬得绵软的粥，早餐最舒服':'とろとろのお粥・朝にやさしい',
+  '煎饼果子':'中華クレープ','薄脆加蛋，卷起来边走边吃':'パリパリと卵を巻いて歩きながら',
+  '小笼包':'小籠包','一笼四只，汤汁鲜甜':'一籠4個・スープが甘い',
+  '糯米鸡':'ちまき鶏','荷叶包着蒸，糯米软糯':'蓮の葉で蒸したもち米',
+  '豆腐脑':'豆花','咸甜都行，滑溜溜的':'甘くても塩味でも・つるんと',
+  '巧克力小方':'チョコレートケーキ','浓浓巧克力蛋糕，切一小块慢慢吃':'濃厚チョコ・少しずつ食べて',
+  '蜂蜜纸杯蛋糕':'はちみつカップケーキ','蜂蜜香的小杯子蛋糕，顶着一朵奶油花':'はちみつカップケーキ',
+  '焦糖布丁':'カラメルプリン','滑溜溜的布丁，底下焦糖苦苦甜甜':'つるんプリン・ほろ苦カラメル',
+  '热牛奶':'温かいミルク','配蛋糕刚好，暖暖一杯':'ケーキにちょうど・ほかほか一杯',
+  '麻辣火锅':'麻辣火鍋','红油翻滚的麻辣锅，吃完暖到耳朵尖':'赤い油ぐつぐつ・体ぽかぽか',
+  '番茄锅':'トマト鍋','酸甜番茄锅底，不辣也香':'甘酸っぱいトマト出汁',
+  '菌汤锅':'きのこ鍋','一锅菌菇鲜汤，清淡又暖胃':'きのこの出汁・あっさり温まる',
+  '肥牛卷':'牛バラ巻き','涮两下就熟的肥牛，蘸料一裹':'さっと茹でるだけ・タレで包んで',
+  '毛肚':'センマイ','七上八下涮毛肚，脆生生的':'七上八下でしゃぶしゃぶ・コリコリ',
+  '土豆片':'じゃがいもスライス','火锅里的土豆片，煮到绵软':'火鍋のじゃがいも・とろとろに',
+  '宽粉':'太きしめん','吸满汤汁的宽粉，滑溜溜':'出汁を吸った太麺・つるつる',
+  '冰粉':'氷ゼリー','红糖冰粉，吃完火锅来一碗':'黒糖ゼリー・火鍋のあとに一杯',
+  '酸梅汤':'梅ドリンク','冰镇酸梅汤，解辣又解腻':'冷たい梅ドリンク・辛さと油を流す',
+  '烤串':'串焼き','烤肉排':'焼きスペアリブ','烤玉米':'焼きとうもろこし','烤鸡翅':'手羽焼き',
+  '烤香肠':'焼きソーセージ','烤馒头':'焼きまんじゅう','烤茄子':'焼きなす',
+  '冰啤酒':'冷たいビール','鲜橙汁':'オレンジジュース',
+  '香喷喷':'香ばしい','甜甜的烤玉米':'甘いとうもろこし','焦香多汁':'香ばしくジューシー',
+  '热乎乎一根':'ほかほか一本','烤得金黄':'こんがり焼き','外焦里嫩':'外はカリッと中はふわ',
+  '蒜香软糯':'にんにく香るやわらか','冒泡泡的饮料':'シュワシュワの飲み物','酸甜解腻':'甘酸っぱくさっぱり',
+  '烤串伴侣，清爽解腻':'串焼きの相棒・さっぱり',
+  '咔嚓咔嚓，咸香酥脆，一包不够吃':'サクサク塩味・一袋じゃ足りない',
+  '甜到心里，心情也跟着好起来':'甘くて気分も上がる',
+  '曲奇饼干':'クッキー','黄油香喷喷，泡牛奶更好吃':'バターの香り・ミルクに浸すと最高',
+  '果冻':'ゼリー','Q 弹一口，冰冰凉凉':'ぷるんと一口・ひんやり',
+  '棒棒糖':'ペロペロキャンディ','含在嘴里能甜好久':'なめていると長く甘い',
+  '爆米花':'ポップコーン','一大桶，边看剧边吃':'バケツ一杯・ドラマのお供',
+  '冰淇淋':'アイス','奶油味的，化了要赶紧吃':'クリーム味・溶ける前に',
+  '牛肉干':'ビーフジャーキー','越嚼越香，追剧必备':'噛むほど旨い',
+  '话梅':'干し梅','酸酸甜甜，开胃小零嘴':'甘酸っぱい・食前のおやつ',
+  '巧克力':'チョコ',
+  /* —— v997：小さなお店の補詞／洗濯機パネル／バイト／店名 —— */
+  '这格菜地永久快 1.5 倍':'この畑はずっと1.5倍速',
+  '煎蛋必备':'目玉焼きに必須',
+  '汤锅':'深鍋','煮汤炖菜的深锅，摆在灶台左边':'スープ用の深鍋・コンロの左に',
+  '拿手上挡雨':'手に持って雨よけ','小熊雨伞':'くま傘',
+  '伞面是小熊脸，拿手上挡雨':'くまの顔の傘・手に持って雨よけ',
+  '洗衣用肥皂':'洗濯用の石けん','可用 6 次':'6回使える',
+  '到公园湖边钓鱼，钓到的鱼能吃也能卖':'公園の湖で釣り・食べても売っても',
+  '拍下当下的样子，照片会自动挂进墙上相框':'今を撮ると写真が壁のフレームに',
+  '洗衣机':'洗濯機','衣服干干净净的，不用洗啦～':'洗濯物はきれい・洗う必要なし～',
+  '码头搬运':'波止場運び','搬货出力':'荷物運び',
+  '代步车店':'乗り物屋','拍卖场':'オークション会場',
+  '碗':'器','盘子':'小皿',
+  /* —— v997：バイトのほかの仕事 —— */
+  '夜间看店':'夜の店番','19:00-5:00 · 守店理货':'19:00-5:00・店番と品出し',
+  '19:00-5:00 · 守店理货（夜间）':'店番 19-5',
+  '送外卖':'出前配達','取餐送单':'受け取って届ける',
+  '分快递':'荷物仕分け','扫码分件':'スキャンして仕分け',
+  '烧烤摊帮工':'串焼き手伝い','翻串刷酱':'串を返してタレ塗り',
+  '早餐店服务员':'朝食屋の店員'
 };
 
 var I18N_RULES = {
@@ -34777,7 +34936,11 @@ var I18N_RULES = {
     [/^骑手正在路上 · (.+)$/, function(m){ return 'Rider on the way · '+(I18N_EN[m[1]]||m[1]); }],
     [/^还有 (\d+) 单在排队$/, '$1 more in the queue'],
     [/^约 (\d+) 秒后送到门口$/, 'Arriving in about $1 s'],
-    [/^❤ (.+?) · (.+)$/, function(m){ var r={'陌生':'stranger','熟络':'acquainted','熟客':'regular','朋友':'friend','好友':'close friend'}[m[2]]||m[2]; return '❤ '+(I18N_EN[m[1]]||m[1])+' · '+r; }]
+    [/^❤ (.+?) · (.+)$/, function(m){ var r={'陌生':'stranger','熟络':'acquainted','熟客':'regular','朋友':'friend','好友':'close friend'}[m[2]]||m[2]; return '❤ '+(I18N_EN[m[1]]||m[1])+' · '+r; }],
+    /* —— v997：烧烤摊「恢复 N 饥饿」与做菜材料行 —— */
+    [/^(.+?)，?恢复 (\d+) 点?饥饿$/, function(m){ return (I18N_EN[m[1]]||m[1])+' · +'+m[2]+' hunger'; }],
+    [/^恢复 (\d+) 点?饥饿$/, '+$1 hunger'],
+    [/^(\d+ ?[根颗棵条块包枚只个杯].*)$/, function(m){ return _matLine(m[1],I18N_EN); }]
   ],
   jp:[
     [/^要离开(.+)家吗？$/, '$1の家を出ますか？'],
@@ -34815,10 +34978,34 @@ var I18N_RULES = {
     [/^骑手正在路上 · (.+)$/, function(m){ return '配達中・'+(I18N_JP[m[1]]||m[1]); }],
     [/^还有 (\d+) 单在排队$/, 'あと$1件待ち'],
     [/^约 (\d+) 秒后送到门口$/, '約$1秒で到着'],
-    [/^❤ (.+?) · (.+)$/, function(m){ var r={'陌生':'はじめて','熟络':'顔なじみ','熟客':'常連','朋友':'友達','好友':'親友'}[m[2]]||m[2]; return '❤ '+(I18N_JP[m[1]]||m[1])+'・'+r; }]
+    [/^❤ (.+?) · (.+)$/, function(m){ var r={'陌生':'はじめて','熟络':'顔なじみ','熟客':'常連','朋友':'友達','好友':'親友'}[m[2]]||m[2]; return '❤ '+(I18N_JP[m[1]]||m[1])+'・'+r; }],
+    /* —— v997：串焼き屋「満腹度回復」と料理の材料行 —— */
+    [/^(.+?)，?恢复 (\d+) 点?饥饿$/, function(m){ return (I18N_JP[m[1]]||m[1])+'・満腹度+'+m[2]; }],
+    [/^恢复 (\d+) 点?饥饿$/, '満腹度+$1'],
+    [/^(\d+ ?[根颗棵条块包枚只个杯].*)$/, function(m){ return _matLine(m[1],I18N_JP); }]
   ]
 };
 
+/* v997：做菜材料行「2 根胡萝卜 + 1 只盘子，饱腹 +60」按「物品 ×数量」拆开翻译 */
+function _matTok(t,d){
+  var s=String(t).trim();
+  var m=/^(\d+)\s*(.*)$/.exec(s);
+  if(!m) return (d[s]!==undefined?d[s]:s);
+  var rest=m[2].replace(/^[根颗棵条块包枚只个杯]\s*/,'');
+  var w=(d[rest]!==undefined?d[rest]:rest);
+  return w+' ×'+m[1];
+}
+function _matLine(s,d){
+  var segs=String(s).split(' + '), out=[];
+  for(var i=0;i<segs.length;i++){
+    var seg=segs[i], tail='';
+    var ci=seg.indexOf('，');
+    if(ci>=0){ tail=seg.slice(ci); seg=seg.slice(0,ci); }
+    if(tail) tail=tail.replace('饱腹',(d['饱腹']!==undefined?d['饱腹']:'饱腹'));
+    out.push(_matTok(seg,d)+tail);
+  }
+  return out.join(' + ');
+}
 var __TRC = {zh:{},en:{},jp:{}};
 function __trCore(s){
   var d = (LANG==='en')?I18N_EN:(LANG==='jp'?I18N_JP:null);
