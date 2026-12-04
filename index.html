@@ -2889,8 +2889,8 @@ function drawPhoneHeader(title,sub){
   drawPhoneStatus();
   /* v706：返回键改成“返回”两个字 */
   var bx=PHONE_SX+PHONE_SW-129, by=PHONE_SY+34, bw=92, bh=58;
-  circ(bx+bw/2,by+bh/2,28,'rgba(255,255,255,0.72)','rgba(170,125,100,0.35)',1.2);
-  ctx.fillStyle='#8E5A45'; ctx.font='800 42.1px "Douyin Sans","PingFang SC",sans-serif';
+  rrect(bx,by,bw,bh,29,'rgba(252,250,246,0.78)','rgba(170,125,100,0.35)',1.2);   /* v989：圆底装不下“返回”两字，改成等宽胶囊 */
+  ctx.fillStyle='#8E5A45'; ctx.font='800 40.3px "Douyin Sans","PingFang SC",sans-serif';
   ctx.textAlign='center'; ctx.fillText('返回',bx+bw/2,by+bh/2+10);
   phoneUI.hit.push({kind:'back',x:bx,y:by,w:bw,h:bh});
   ctx.textAlign='left'; ctx.fillStyle='#6B4436';
@@ -4300,14 +4300,14 @@ function drawPhoneStock(){
     ctx.font='600 26.5px "Douyin Sans","PingFang SC",sans-serif';
     ctx.fillStyle=chg>=0?'#7FAF5A':'#E06A5A';
     ctx.fillText('¥'+st.price+'（今日 '+(chg>=0?'+':'')+chg.toFixed(1)+'）',sx+74,ry+50);
-    var pb={x:sx+sw-158,y:ry+22,w:64,h:32}, sb={x:sx+sw-88,y:ry+22,w:64,h:32};
+    var pb={x:sx+sw-176,y:ry+22,w:74,h:32}, sb={x:sx+sw-94,y:ry+22,w:74,h:32};   /* v989：按钮加宽，中间留缝 */
     var _sHold=stockHold[row.i]||0;   /* v987：没持仓时卖出键直接变灰、点不动 */
     var _sCanBuy=gold>=Math.ceil(st.price);   /* v988：金币不够时买入键也灰掉 */
     rrect(pb.x,pb.y,pb.w,pb.h,12,_sCanBuy?'#7FAF5A':'#D8CFC4',_sCanBuy?'rgba(90,120,60,0.3)':'rgba(150,130,110,0.4)',1);
     rrect(sb.x,sb.y,sb.w,sb.h,12,_sHold>0?'#E06A5A':'#D8CFC4',_sHold>0?'rgba(150,70,60,0.3)':'rgba(150,130,110,0.4)',1);
-    ctx.textAlign='center'; ctx.font='800 31.2px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle=_sCanBuy?'#FFF8EC':'#8A8078'; ctx.fillText('买1股',pb.x+pb.w/2,pb.y+21);
-    ctx.fillStyle=_sHold>0?'#FFF8EC':'#8A8078'; ctx.fillText('卖1股',sb.x+sb.w/2,sb.y+21);
+    ctx.textAlign='center'; ctx.font='800 28.9px "Douyin Sans","PingFang SC",sans-serif';
+    ctx.fillStyle=_sCanBuy?'#FFF8EC':'#8A8078'; ctx.fillText('买1股',pb.x+pb.w/2,pb.y+21,pb.w-12);
+    ctx.fillStyle=_sHold>0?'#FFF8EC':'#8A8078'; ctx.fillText('卖1股',sb.x+sb.w/2,sb.y+21,sb.w-12);
     if(pb.y>=y&&pb.y+pb.h<=listBottom){
       if(_sCanBuy) phoneUI.hit.push({kind:'stockBuy',data:{idx:row.i},x:pb.x,y:pb.y,w:pb.w,h:pb.h});
       if(_sHold>0) phoneUI.hit.push({kind:'stockSell',data:{idx:row.i},x:sb.x,y:sb.y,w:sb.w,h:sb.h});
@@ -4624,7 +4624,7 @@ function addPhotoGallery(pid){
     for(var j=0;j<GALLERY.length;j++){ if(GALLERY[j].k===tags[i]) names.push(GALLERY[j].n); } }
   try{ var ph=photos[photos.length-1]; if(ph) ph.tags=tags; }catch(e){}
   if(names.length) toast('图鉴 +'+names.length+'：'+names.join('、')+'（'+galCount()+'/'+GALLERY.length+'）');
-  if(galCount()>=GALLERY.length && !galleryReward){ galleryReward=true; gold=Math.min(9999,gold+100); toast('图鉴全部集齐啦！奖励 100 金币'); }
+  if(galCount()>=GALLERY.length && !galleryReward){ galleryReward=true; gold+=100;   /* v989：图鉴集齐奖励同理，别吞金币 */ toast('图鉴全部集齐啦！奖励 100 金币'); }
 }
 function capturePhoto(){
   try{
@@ -4786,7 +4786,7 @@ function unlockAch(id){
   var def=ACH_DEFS.find(function(q){return q.id===id;});
   if(!def) return;
   achievements[id]=true;
-  gold=Math.min(9999,gold+5); mood=Math.min(100,mood+10);
+  gold+=5; mood=Math.min(100,mood+10);   /* v989：金币不该被 9999 截断 */
   toast('成就达成：'+def.name+'（+5 金币 +10 心情）'); sChime(); saveGame();
 }
 
@@ -17619,7 +17619,7 @@ function drawCover(t){
   })();
   /* v805：封面右下角版本号角标，两边核对版本用（最后画，不被场景盖住） */
   try{ ctx.save(); ctx.textAlign='right'; ctx.font='700 34.3px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v988',W-14,H-10); ctx.restore(); }catch(e){}
+    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v989',W-14,H-10); ctx.restore(); }catch(e){}
 }
 
 function drawBigTree(t){
@@ -29368,22 +29368,22 @@ function drawPetPanel(){
   /* 弃养确认窗：小动物本人来问 */
   if(petAbandonAsk){
     ctx.fillStyle='rgba(40,26,14,0.62)'; ctx.fillRect(0,0,W,H);
-    var mx=390,my=232,mw=500,mh=274;
+    var mx=390,my=226,mw=500,mh=352;   /* v989：多留一行给小动物，别和标题挤一起 */
     ctx.save();
     ctx.shadowColor='rgba(0,0,0,0.32)'; ctx.shadowBlur=28; ctx.shadowOffsetY=12;
     ctx.fillStyle='#FFF9EC'; rrect(mx,my,mw,mh,30); ctx.fill();
     ctx.restore();
     ctx.strokeStyle='rgba(190,150,105,0.65)'; ctx.lineWidth=3.5; rrect(mx,my,mw,mh,30); ctx.stroke();
-    ctx.save(); ctx.translate(mx+82,my+84); ctx.scale(1.05,1.05);
+    ctx.textAlign='center'; ctx.font='900 42.1px "Douyin Sans","PingFang SC",sans-serif'; ctx.fillStyle='#6F4A2E';
+    ctx.fillText('真的要弃养我吗，主人…',mx+mw/2,my+88);
+    ctx.font='600 26.5px "Douyin Sans","PingFang SC",sans-serif'; ctx.fillStyle='#A17F60';
+    ctx.fillText('我会很乖的，不想离开你。',mx+mw/2,my+124);
+    ctx.save(); ctx.translate(mx+mw/2,my+210); ctx.scale(0.86,0.86);
     drawPet({id:petAbandonAsk.id,x:0,y:0,dir:1,phase:0,alpha:1,follow:false},time);
     ctx.restore();
-    ctx.textAlign='center'; ctx.font='900 42.1px "Douyin Sans","PingFang SC",sans-serif'; ctx.fillStyle='#6F4A2E';
-    ctx.fillText('真的要弃养我吗，主人…',mx+mw/2+32,my+88);
-    ctx.font='600 26.5px "Douyin Sans","PingFang SC",sans-serif'; ctx.fillStyle='#A17F60';
-    ctx.fillText('我会很乖的，不想离开你。',mx+mw/2+32,my+124);
-    petUI.yes={x:mx+78,y:my+194,w:160,h:52};
+    petUI.yes={x:mx+78,y:my+272,w:160,h:52};
     drawSmallBtn(petUI.yes,'确认弃养',true,'#F5C9C2');
-    petUI.no={x:mx+262,y:my+194,w:160,h:52};
+    petUI.no={x:mx+262,y:my+272,w:160,h:52};
     drawSmallBtn(petUI.no,'取消',true,'#FBE7A9');
     ctx.textAlign='left';
   }
