@@ -4343,7 +4343,7 @@ function drawPhoneBank(){
   if(_bOut) phoneUI.hit.push({kind:'bankOut',x:b2.x,y:b2.y,w:b2.w,h:b2.h});
   ctx.textAlign='left'; ctx.font='600 28.1px "Douyin Sans","PingFang SC",sans-serif'; ctx.fillStyle='#A37B62';
   ctx.textAlign='center';
-  /* v993：金额上七八位后这行会顶出白卡，先量宽缩字号再兜一层 maxWidth */
+  /* v994：金额上七八位后这行会顶出白卡，先量宽缩字号再兜一层 maxWidth */
   var _bLine='现金 '+Math.round(gold)+' 金币 · 昨天利息 +'+lastInterest+' 金币', _bMax=sw-80;
   ctx.font='600 28.1px "Douyin Sans","PingFang SC",sans-serif';
   var _bw=ctx.measureText(_bLine).width;
@@ -4445,7 +4445,7 @@ function drawPhoneShop(){
         ctx.textAlign='left'; ctx.fillStyle='#6B4436'; ctx.font='800 32.8px "Douyin Sans","PingFang SC",sans-serif';
         ctx.fillText(phoneEllipsis(g.name,270,'800 32.8px "Douyin Sans"'),sx+74,ry2+26);
         ctx.font='600 26.5px "Douyin Sans","PingFang SC",sans-serif'; ctx.fillStyle='#A37B62';
-        ctx.fillText(phoneEllipsis('市场价 ¥'+g.mkt+' · 今日进货价 '+(price<g.mkt?'低于市场价':'高于市场价'),300,'600 26.5px "Douyin Sans"'),sx+74,ry2+50);   /* v987：限宽避开「进货」按钮 */
+        ctx.fillText(phoneEllipsis('市场价 ¥'+g.mkt+' · 进货'+(price<g.mkt?'偏低':'偏高'),300,'600 26.5px "Douyin Sans"'),sx+74,ry2+50);   /* v994：压缩文案，别让「偏高/偏低」被省略号吃掉 */
         ctx.fillStyle=price<g.mkt?'#7FAF5A':'#B4633E'; ctx.font='800 34.3px "Douyin Sans","PingFang SC",sans-serif';
         ctx.fillText('¥'+price,sx+74,ry2+76);
         /* v727：按钮放大两倍；已经有在途一单的商品按钮变灰 */
@@ -4453,8 +4453,13 @@ function drawPhoneShop(){
         /* v729：按钮放大1.5倍 */
         var bb={x:sx+sw-112,y:ry2+13,w:99,h:48};
         rrect(bb.x,bb.y,bb.w,bb.h,15,ordered?'#D8CFC4':'#F29B82',ordered?'rgba(150,130,110,0.4)':'rgba(190,90,80,0.3)',1.2);
-        ctx.textAlign='center'; ctx.fillStyle=ordered?'#8A8078':'#FFF8EC'; ctx.font='800 46.8px "Douyin Sans","PingFang SC",sans-serif';
-        ctx.fillText(ordered?'已下单':'进货',bb.x+bb.w/2,bb.y+31);
+        ctx.textAlign='center';
+        var _btxt=ordered?'已下单':'进货';
+        ctx.font='800 46.8px "Douyin Sans","PingFang SC",sans-serif';
+        var _btw=ctx.measureText(_btxt).width, _bfs=46.8;
+        if(_btw>bb.w-16){ _bfs=Math.floor(46.8*(bb.w-16)/_btw); ctx.font='800 '+_bfs+'px "Douyin Sans","PingFang SC",sans-serif'; }
+        ctx.fillStyle=ordered?'#8A8078':'#FFF8EC';
+        ctx.fillText(_btxt,bb.x+bb.w/2,bb.y+bb.h/2+_bfs*0.15);
         if(!ordered&&bb.y>=y&&bb.y+bb.h<=listBottom) phoneUI.hit.push({kind:'restockBuy',data:{idx:row.gi},x:bb.x,y:bb.y,w:bb.w,h:bb.h});
       }
       ctx.textAlign='left';
@@ -7200,7 +7205,7 @@ function loadGame(){
       for(var p=0;p<pools.length;p++){ var arr=pools[p]; for(var i=0;i<arr.length;i++){ var x=arr[i]; if(x&&(x.tool===t||x.name===n)) return true; } }
       return false;
     }
-    /* v993：老版本买锄头把 tool 存成了 true，读档时补成 hoe 并把 hasHoe 打开 */
+    /* v994：老版本买锄头把 tool 存成了 true，读档时补成 hoe 并把 hasHoe 打开 */
     for(var _hi0=0;_hi0<bag.length;_hi0++){ if(bag[_hi0]&&bag[_hi0].kind==='tool'&&bag[_hi0].tool===true){ bag[_hi0].tool='hoe'; hasHoe=true; } }
     if(hasHoe && !_toolTaken('hoe','锄头')) bag.push({kind:'tool',tool:'hoe',name:'锄头',emoji:''});
     if(hasCan && !_toolTaken('can','洒水壶')) bag.push({kind:'tool',tool:'can',name:'洒水壶',emoji:'',amt:canAmt});
@@ -7399,7 +7404,7 @@ function advanceDialog(){
 var goods=[
   {name:'锄头',   price:25, desc:'解锁后院种地', tool:'hoe'},
   {name:'洒水壶', price:18, desc:'浇菜加速生长', water:true},
-  {name:'肥料',   price:14, desc:'撒进一格菜地：这格永久快 1.5 倍', fert:true},
+  {name:'肥料',   price:14, desc:'这格菜地永久快 1.5 倍', fert:true},
   {name:'白瓷碗', price:10, emoji:'', dish:true, desc:'盛菜用的小碗'},
   {name:'小盘子', price:10, emoji:'', dish:true, desc:'好看的小碟子'},
   {name:'平底锅', price:18, emoji:'', pan:true, desc:'煎蛋必备'},
@@ -7955,7 +7960,7 @@ var cookRecipes=[
 var petGoods=[
   {id:'cat',   name:'橘猫', price:60, desc:'懒洋洋地在屋里闲逛'},
   {id:'dog',   name:'小狗', price:50, desc:'喜欢跟着你跑来跑去'},
-  {id:'chick', name:'小鸡', price:35, desc:'叽叽喳喳的小家伙，最多养三只'},
+  {id:'chick', name:'小鸡', price:35, desc:'叽叽喳喳 · 最多养 3 只'},
   {id:'turtle', name:'小乌龟', price:45, desc:'慢慢悠悠，驮着小壳晒太阳'},
   {id:'hamster', name:'小仓鼠', price:40, desc:'腮帮子鼓鼓的囤粮能手'},
   {id:'duck',    name:'小黄鸭', price:45, desc:'扁扁嘴摇摇摆摆，最多养三只'},
@@ -14581,7 +14586,7 @@ function claimPhoneTreat(row){
   done('免费拿到「'+row.name+'」！'+t.friend.name+'送你哒～');
 }
 
-/* v993：金币不够时给一句提示，别点了没反应 */
+/* v994：金币不够时给一句提示，别点了没反应 */
 function _needGold(row){
   if(adminUnlimited) return false;
   if(row&&row.price!=null&&gold<row.price){ toast('金币不够，这件要 '+row.price+' 金币'); sDuang(); return true; }
@@ -17653,7 +17658,7 @@ function drawCover(t){
   })();
   /* v805：封面右下角版本号角标，两边核对版本用（最后画，不被场景盖住） */
   try{ ctx.save(); ctx.textAlign='right'; ctx.font='700 34.3px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v993',W-14,H-10); ctx.restore(); }catch(e){}
+    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v994',W-14,H-10); ctx.restore(); }catch(e){}
 }
 
 function drawBigTree(t){
@@ -19046,14 +19051,14 @@ function drawFrames(){
     ctx.fillStyle='#F7ECD8'; rrect(fx+7,fy+7,fw-14,fh-14,4,'#F7ECD8',null,0);
     ctx.strokeStyle='rgba(180,150,110,0.35)'; ctx.lineWidth=1; ctx.setLineDash([4,4]);
     rrect(fx+13,fy+13,fw-26,fh-26,3,'rgba(0,0,0,0)',null,0); ctx.stroke(); ctx.setLineDash([]);
-    ctx.strokeStyle='#B99A70'; ctx.lineWidth=2.6;
-    rrect(fx+44,fy+34,44,29,5,'rgba(0,0,0,0)',null,0); ctx.stroke();
-    ctx.fillStyle='#B99A70'; rrect(fx+55,fy+30,20,8,3,'#B99A70',null,0);
-    circ(fx+66,fy+49,8,'#F7ECD8','#B99A70',2.4); circ(fx+66,fy+49,3.2,'#D8BE98',null,0);
-    ctx.fillStyle='#A98A64'; ctx.font='700 17.2px "Douyin Sans","PingFang SC",sans-serif'; ctx.textAlign='center';
-    ctx.fillText('还没有照片',fx+fw/2,fy+82);
-    ctx.fillStyle='rgba(169,138,100,0.70)'; ctx.font='600 14px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillText(hasCamera?'点右上角相机拍一张':'先买台相机才能拍',fx+fw/2,fy+95);
+    ctx.strokeStyle='#B99A70'; ctx.lineWidth=2.4;
+    rrect(fx+50,fy+26,30,20,4,'rgba(0,0,0,0)',null,0); ctx.stroke();
+    ctx.fillStyle='#B99A70'; rrect(fx+58,fy+23,14,6,2,'#B99A70',null,0);
+    circ(fx+65,fy+36,6,'#F7ECD8','#B99A70',2); circ(fx+65,fy+36,2.4,'#D8BE98',null,0);
+    ctx.fillStyle='#A98A64'; ctx.font='700 15.5px "Douyin Sans","PingFang SC",sans-serif'; ctx.textAlign='center';
+    ctx.fillText('还没有照片',fx+fw/2,fy+70);
+    ctx.fillStyle='rgba(169,138,100,0.70)'; ctx.font='600 11.2px "Douyin Sans","PingFang SC",sans-serif';
+    ctx.fillText(hasCamera?'点右上角相机拍一张':'先买台相机才能拍',fx+fw/2,fy+85);
     ctx.textAlign='left';
   }
 
@@ -30624,7 +30629,7 @@ function drawGameHUD(t,dt){
   /* v899：去掉「第 N 天」后面的深色椭圆底，只留字 */
   ctx.save(); ctx.shadowColor='rgba(50,29,17,0.58)'; ctx.shadowBlur=2.5; ctx.shadowOffsetY=1;
   ctx.fillStyle=hudTagInk; ctx.font='700 23.4px "Douyin Sans","PingFang SC",sans-serif'; ctx.textAlign='center';
-  ctx.fillText('第 '+dayCount+' 天',272,48,112);   /* v993：天数变大也别顶出卡片 */ ctx.restore(); ctx.textAlign='left';
+  ctx.fillText('第 '+dayCount+' 天',272,48,112);   /* v994：天数变大也别顶出卡片 */ ctx.restore(); ctx.textAlign='left';
 
   var lines=status.split('\n');
   ctx.save(); ctx.shadowColor='rgba(50,29,17,0.66)'; ctx.shadowBlur=3; ctx.shadowOffsetY=1;
@@ -30882,7 +30887,7 @@ function drawToast(t){
   if(!toastMsg||toastTimer<=0) return;
   /* v628：面板/对话/图鉴等遮罩打开时，提示条改到最上方窄条，
      不再压住面板第一条商品或页签标题 */
-  var _phone=!!phoneOpen;   /* v993：手机打开时提示条缩成最上方细条，别压页签和列表首行 */
+  var _phone=!!phoneOpen;   /* v994：手机打开时提示条缩成最上方细条，别压页签和列表首行 */
   var _modal=!!(panel||dialog||petPanel||fridgeOpen||mapOpen||achOpen||albumOpen||collectionOpen||diaryOpen||musicOpen||mini.open||sinkStage||cutStage||_phone||state==='settings');
   /* v869：对话打开时，提示条原来贴在屏幕最顶，会盖住"主屋/厨房"地点胶囊；下移到胶囊下方 */
   var _talk=!!dialog && !panel && !petPanel && !fridgeOpen && !albumOpen && !collectionOpen && !diaryOpen && !musicOpen && !mapOpen && !achOpen && !sinkStage && !cutStage && state!=='settings';
@@ -34485,7 +34490,7 @@ var I18N_EN = {
   '日 记':'DIARY','睡前小结':'Bedtime note','待记录':'blank',
   '今天的故事还没写下':"Today's story isn't written yet",
   '睡一觉，明天这里就会有一页啦～':'Sleep, and tomorrow there will be a page here～',
-  /* —— v993：手机主屏 / 小商店基础物资 —— */
+  /* —— v994：手机主屏 / 小商店基础物资 —— */
   '今天也要开心呀':'Have a lovely day','饿了':'Food','微聊':'Chat','拼夕夕':'Shop','炒股':'Stocks','银行':'Bank',
   '小商店':'Little shop','解锁后院种地':'Unlock the backyard garden','浇菜加速生长':'Speeds up crop growth',
   '肥料':'Fertilizer','白瓷碗':'Porcelain bowl','盛菜用的小碗':'A little bowl for serving','小盘子':'Small plate',
@@ -34575,7 +34580,7 @@ var I18N_JP = {
   '日 记':'日 記','睡前小结':'寝る前のまとめ','待记录':'未記入',
   '今天的故事还没写下':'今日の物語はまだ書かれていない',
   '睡一觉，明天这里就会有一页啦～':'寝たら明日ここに1ページ増えるよ～',
-  /* —— v993：手机主屏 / 小商店基础物资 —— */
+  /* —— v994：手机主屏 / 小商店基础物资 —— */
   '今天也要开心呀':'今日もハッピーに','饿了':'フード','微聊':'チャット','拼夕夕':'ショップ','炒股':'株','银行':'銀行',
   '小商店':'ちいさなお店','解锁后院种地':'裏庭の畑を解放','浇菜加速生长':'野菜の成長を早める',
   '肥料':'肥料','白瓷碗':'白磁の器','盛菜用的小碗':'料理を盛る小鉢','小盘子':'小皿',
