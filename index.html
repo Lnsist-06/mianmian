@@ -11721,8 +11721,13 @@ function exitLayout(){ editLayout=false; layoutDrag.target=null; layoutDrag.id=n
 function drawLayoutEditor(){
   ctx.save();
   ctx.fillStyle='rgba(60,38,18,0.72)'; rrect(280,80,720,44,14); ctx.fill();
-  ctx.fillStyle='#FFF3E0'; ctx.textAlign='center'; ctx.font='700 31.2px "Douyin Sans","PingFang SC","Microsoft YaHei",sans-serif';
-  ctx.fillText('拖动按钮移动 · 拖右下圆点或点上方 －/＋ 调大小 · 点右上角退出',640,108);
+  ctx.fillStyle='#FFF3E0'; ctx.textAlign='center';
+  /* v1005：提示句先取译文再按提示条宽度自动缩字，长句/译文不再顶出条外压住左上 HUD */
+  var _lhTxt=trText('拖动按钮移动 · 拖右下圆点或点上方 －/＋ 调大小 · 点右上角退出');
+  var _lhFs=31.2;
+  while(_lhFs>17){ ctx.font='700 '+_lhFs.toFixed(1)+'px "Douyin Sans","PingFang SC","Microsoft YaHei",sans-serif'; if(ctx.measureText(_lhTxt).width<=676) break; _lhFs-=1; }
+  ctx.font='700 '+_lhFs.toFixed(1)+'px "Douyin Sans","PingFang SC","Microsoft YaHei",sans-serif';
+  ctx.fillText(_lhTxt,640,108);
   /* 大小调节条：－ / ＋，手机和鼠标都能点 */
   var ls=layoutSizeUI();
   ctx.fillStyle='rgba(60,38,18,0.78)'; rrect(ls.bar.x,ls.bar.y,ls.bar.w,ls.bar.h,16); ctx.fill();
@@ -11734,14 +11739,19 @@ function drawLayoutEditor(){
     ctx.fillText(txt,b.x+b.w/2,b.y+b.h/2+9);
   }
   drawSizeBtn(ls.minus,'－'); drawSizeBtn(ls.plus,'＋');
-  ctx.fillStyle='#FFF3E0'; ctx.font='700 28.1px "Douyin Sans","PingFang SC","Microsoft YaHei",sans-serif'; ctx.textAlign='center';
-  ctx.fillText('互动按钮大小 ×'+actScale().toFixed(2),640,ls.bar.y+34);
+  ctx.fillStyle='#FFF3E0'; ctx.textAlign='center';
+  /* v1005：大小标签走多语言，并按调节条宽度缩字 */
+  var _bsTxt=trText('互动按钮大小')+' ×'+actScale().toFixed(2);
+  var _bsFs=28.1;
+  while(_bsFs>15){ ctx.font='700 '+_bsFs.toFixed(1)+'px "Douyin Sans","PingFang SC","Microsoft YaHei",sans-serif'; if(ctx.measureText(_bsTxt).width<=ls.bar.w-96) break; _bsFs-=1; }
+  ctx.font='700 '+_bsFs.toFixed(1)+'px "Douyin Sans","PingFang SC","Microsoft YaHei",sans-serif';
+  ctx.fillText(_bsTxt,640,ls.bar.y+34);
   var r=actRect();
   ctx.strokeStyle='#F6B672'; ctx.lineWidth=3; ctx.setLineDash([8,6]);
   rrect(r.x,r.y,r.w,r.h,16); ctx.stroke(); ctx.setLineDash([]);
   ctx.fillStyle='rgba(246,182,114,0.92)'; ctx.fillRect(r.x,r.y-22,r.w,18);
   ctx.fillStyle='#7A4326'; ctx.font='700 21.8px "Douyin Sans","PingFang SC","Microsoft YaHei",sans-serif';
-  ctx.fillText('互动按钮',r.x+r.w/2,r.y-8);
+  ctx.fillText(trText('互动按钮'),r.x+r.w/2,r.y-8);   /* v1005：多语言 */
   /* 右下角缩放圆点：拖它把互动按钮整体放大 / 缩小 */
   var hp=actSizeHandle(r);
   circ(hp.x,hp.y,hp.r,'#FFF3E0','#F6B672',3);
@@ -11752,7 +11762,12 @@ function drawLayoutEditor(){
   ctx.fillStyle='#F6B672'; rrect(er.x,er.y,er.w,er.h,14); ctx.fill();
   ctx.strokeStyle='rgba(198,120,60,0.9)'; ctx.lineWidth=2.5; rrect(er.x,er.y,er.w,er.h,14); ctx.stroke();
   ctx.fillStyle='#7A4326'; ctx.font='800 34.3px "Douyin Sans","PingFang SC","Microsoft YaHei",sans-serif';
-  ctx.fillText('退出布局',er.x+er.w/2,er.y+er.h/2+8);
+  /* v1005：退出按钮标签走多语言，并按按钮宽度缩字 */
+  var _exTxt=trText('退出布局');
+  var _exFs=34.3;
+  while(_exFs>17){ ctx.font='800 '+_exFs.toFixed(1)+'px "Douyin Sans","PingFang SC","Microsoft YaHei",sans-serif'; if(ctx.measureText(_exTxt).width<=er.w-24) break; _exFs-=1; }
+  ctx.font='800 '+_exFs.toFixed(1)+'px "Douyin Sans","PingFang SC","Microsoft YaHei",sans-serif';
+  ctx.fillText(_exTxt,er.x+er.w/2,er.y+er.h/2+8);
   ctx.textAlign='left';
   ctx.restore();
 }
@@ -17721,7 +17736,7 @@ function drawCover(t){
   })();
   /* v805：封面右下角版本号角标，两边核对版本用（最后画，不被场景盖住） */
   try{ ctx.save(); ctx.textAlign='right'; ctx.font='700 34.3px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v1004',W-14,H-10); ctx.restore(); }catch(e){}
+    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v1005',W-14,H-10); ctx.restore(); }catch(e){}
 }
 
 function drawBigTree(t){
@@ -27451,8 +27466,12 @@ function drawMarketShop(x,y,w,h){
   /* 木招牌：挂在棚顶，避开门口 NPC */
   ctx.fillStyle='#8C6B3E'; rrect(x+w/2-52,y+h*0.065,104,26,7); ctx.fill();
   ctx.strokeStyle='#5E4628'; ctx.lineWidth=2; rrect(x+w/2-52,y+h*0.065,104,26,7); ctx.stroke();
-  ctx.fillStyle='#FFF4CE'; ctx.font='800 29.6px "Douyin Sans","PingFang SC",sans-serif';
-  ctx.textAlign='center'; ctx.fillText('菜 场',x+w/2,y+h*0.065+19);
+  ctx.fillStyle='#FFF4CE'; ctx.textAlign='center';
+  /* v1005：木牌只有 104px 宽，英文/日文比中文长，按实测宽度缩字防顶出牌面 */
+  var _mktTxt=trText('菜 场'), _mktFs=29.6;
+  while(_mktFs>14){ ctx.font='800 '+_mktFs.toFixed(1)+'px "Douyin Sans","PingFang SC",sans-serif'; if(ctx.measureText(_mktTxt).width<=90) break; _mktFs-=0.5; }
+  ctx.font='800 '+_mktFs.toFixed(1)+'px "Douyin Sans","PingFang SC",sans-serif';
+  ctx.fillText(_mktTxt,x+w/2,y+h*0.065+19);
   /* 门内暖光（实际门由 addShopDoor 盖上） */
   ctx.fillStyle='rgba(255,220,160,0.35)'; rrect(doorX-5,y+h-92,doorW+10,84,8); ctx.fill();
   /* 右侧菜筐：胡萝卜/白菜/番茄 */
@@ -27505,8 +27524,12 @@ function drawAuctionShop(x,y,w,h){
   /* 中央金字招牌：放在山花上沿，避开门口 NPC */
   ctx.fillStyle='#4B3157'; rrect(cx-50,y+h*0.095,100,26,5); ctx.fill();
   ctx.strokeStyle='#D6B05A'; ctx.lineWidth=2.4; rrect(cx-50,y+h*0.095,100,26,5); ctx.stroke();
-  ctx.fillStyle='#F6DF9A'; ctx.font='800 29.6px "Douyin Sans","PingFang SC",sans-serif';
-  ctx.fillText('拍 卖 场',cx-33,y+h*0.095+19);
+  ctx.fillStyle='#F6DF9A';
+  /* v1005：原先是左对齐从 cx-33 起画，中文本来就顶出 100px 木牌，改为居中 + 按牌宽缩字 */
+  var _aucTxt=trText('拍 卖 场'), _aucFs=29.6;
+  while(_aucFs>14){ ctx.font='800 '+_aucFs.toFixed(1)+'px "Douyin Sans","PingFang SC",sans-serif'; if(ctx.measureText(_aucTxt).width<=86) break; _aucFs-=0.5; }
+  ctx.font='800 '+_aucFs.toFixed(1)+'px "Douyin Sans","PingFang SC",sans-serif';
+  ctx.textAlign='center'; ctx.fillText(_aucTxt,cx,y+h*0.095+19); ctx.textAlign='left';
   /* 右侧玻璃展柜 + 花瓶 */
   var gx=x+w-80, gy=y+h*0.48;
   ctx.fillStyle='rgba(255,255,255,0.45)'; rrect(gx,gy,58,52,7); ctx.fill();
@@ -35743,6 +35766,36 @@ function __pvL(z,e,j){ return LANG==='en'?e:(LANG==='jp'?j:z); }
     [/^房间 (.+)$/, '部屋 $1'],
     [/^房间码：(.+)$/, '部屋コード：$1'],
     [/^我：(.+)$/, 'わたし：$1'],
+  ];
+  if(typeof I18N_RULES!=='undefined'&&I18N_RULES.en&&I18N_RULES.jp){
+    for(var i=0;i<enR.length;i++) I18N_RULES.en.push(enR[i]);
+    for(var j=0;j<jpR.length;j++) I18N_RULES.jp.push(jpR[j]);
+  }
+})();
+/* v1005b：按钮文案带空格 + 「等待玩家…」省略号版漏进词典 */
+(function(){
+  var en={"创 建 房 间": "CREATE ROOM", "加 入 房 间": "JOIN ROOM", "返 回 封 面": "BACK TO COVER", "等待玩家…": "Waiting for players…"};
+  var jp={"创 建 房 间": "部屋をつくる", "加 入 房 间": "部屋に入る", "返 回 封 面": "タイトルへ", "等待玩家…": "プレイヤー待ち…"};
+  for(var k in en){ if(I18N_EN[k]===undefined) I18N_EN[k]=en[k]; }
+  for(var k2 in jp){ if(I18N_JP[k2]===undefined) I18N_JP[k2]=jp[k2]; }
+})();
+/* v1005：多人游戏面板 / 游戏机结算 / 布局编辑 / 相册 / 街区木牌 多语言 */
+(function(){
+  var en={"多 人 游 戏": "MULTIPLAYER", "不用开电脑、不用填 IP，打开网页就能一起玩": "No PC to set up, no IP — just open the page", "创建房间后把 4 位房间码发给好友": "Create a room, send the 4-digit code", "一个房间最多 4 只兔子 · 手机和电脑都能进": "Up to 4 bunnies · phone or PC both work", "创建房间": "CREATE ROOM", "加入房间": "JOIN ROOM", "返回封面": "BACK TO COVER", "房 间 码": "ROOM CODE", "复制房间码": "COPY CODE", "已加入房间 · 等人到齐": "In the room · waiting for friends", "等待玩家...": "Waiting for players...", "还没有人说话": "No one has spoken yet", "说 句 话": "SAY SOMETHING", "退 出 房 间": "LEAVE ROOM", "游戏结束": "GAME OVER", "再玩一次": "PLAY AGAIN", "返回游戏": "BACK", "▶ 开始游戏": "▶ START", "退出布局": "EXIT LAYOUT", "互动按钮大小": "BUTTON SIZE", "互动按钮": "Interact", "拖动按钮移动 · 拖右下圆点或点上方 －/＋ 调大小 · 点右上角退出": "Drag to move · drag the dot or tap －/＋ to resize · top right to exit", "清理旧照片": "Clean old photos", "删除": "Delete", "挂相框": "Frame it", "已挂上": "Framed", "菜 场": "MARKET", "拍 卖 场": "AUCTION"};
+  var jp={"多 人 游 戏": "マルチプレイ", "不用开电脑、不用填 IP，打开网页就能一起玩": "PCの準備もIPも不要・ページを開くだけ", "创建房间后把 4 位房间码发给好友": "部屋を作って4桁コードを友達に送ろう", "一个房间最多 4 只兔子 · 手机和电脑都能进": "1部屋4羽まで・スマホもPCもOK", "创建房间": "部屋をつくる", "加入房间": "部屋に入る", "返回封面": "タイトルへ", "房 间 码": "部屋コード", "复制房间码": "コードをコピー", "已加入房间 · 等人到齐": "入室済み・みんな待ち", "等待玩家...": "プレイヤー待ち...", "还没有人说话": "まだ誰も話していない", "说 句 话": "ひとこと言う", "退 出 房 间": "部屋を出る", "游戏结束": "ゲーム終了", "再玩一次": "もう一回", "返回游戏": "戻る", "▶ 开始游戏": "▶ スタート", "退出布局": "配置を終了", "互动按钮大小": "ボタンの大きさ", "互动按钮": "さわる", "拖动按钮移动 · 拖右下圆点或点上方 －/＋ 调大小 · 点右上角退出": "ドラッグで移動・右下の点か－/＋で大きさ・右上で終了", "清理旧照片": "古い写真を整理", "删除": "削除", "挂相框": "額に入れる", "已挂上": "飾り済み", "菜 场": "市場", "拍 卖 场": "オークション"};
+  for(var k in en){ if(I18N_EN[k]===undefined) I18N_EN[k]=en[k]; }
+  for(var k2 in jp){ if(I18N_JP[k2]===undefined) I18N_JP[k2]=jp[k2]; }
+  var enR=[
+    [/^共 (\d+) \/ (\d+) 张 · 双击放大 · 挂相框展示到墙上$/, '$1 / $2 photos · double-tap to zoom · frame it on the wall'],
+    [/^分数 (\d+)\s+剩余 (\d+) 秒$/, 'Score $1 · $2s left'],
+    [/^分数 (\d+)$/, 'Score $1'],
+    [/^最终得分 (\d+)$/, 'Final score $1'],
+  ];
+  var jpR=[
+    [/^共 (\d+) \/ (\d+) 张 · 双击放大 · 挂相框展示到墙上$/, '$1 / $2枚・ダブルタップで拡大・額に入れて壁へ'],
+    [/^分数 (\d+)\s+剩余 (\d+) 秒$/, 'スコア $1・残り$2秒'],
+    [/^分数 (\d+)$/, 'スコア $1'],
+    [/^最终得分 (\d+)$/, '最終スコア $1'],
   ];
   if(typeof I18N_RULES!=='undefined'&&I18N_RULES.en&&I18N_RULES.jp){
     for(var i=0;i<enR.length;i++) I18N_RULES.en.push(enR[i]);
