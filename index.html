@@ -2526,10 +2526,15 @@ function drawStallUI(t){
   var mw=300, mx=sx-mw/2, my=sy+8;
   /* v766：橙色提示气泡挪到小兔头顶上方，摊位格留在原位 */
   var by0=sy-178;   /* v767：气泡再上移 60px */
+  /* v1006d：气泡宽度跟着译文走，英文/日文长句不再顶出粉色底条 */
+  var _stTxt=trText(weather==='rain'?'下雨啦～改天再出摊吧':(isNight()?'夜市摆摊中 · 成交价 +20%':((stallBy==='p2')?'二号兔的小摊':'绵绵的小摊')+'（点背包物品上架 · 点互动键收摊）'));
+  ctx.font='800 23.4px "Douyin Sans","PingFang SC",sans-serif';
+  var _stW=ctx.measureText(_stTxt).width+22;
+  if(_stW>mw){ mw=_stW; mx=sx-mw/2; }
   ctx.fillStyle='rgba(242,150,110,0.9)';
   rrect(mx,by0,mw,26,10,'rgba(242,150,110,0.9)','rgba(180,90,60,0.5)',2);
-  ctx.fillStyle='#FFF6E8'; ctx.font='800 23.4px "Douyin Sans","PingFang SC",sans-serif'; ctx.textAlign='center';
-  ctx.fillText(weather==='rain'?'下雨啦～改天再出摊吧':(isNight()?'夜市摆摊中 · 成交价 +20%':((stallBy==='p2')?'二号兔的小摊':'绵绵的小摊')+'（点背包物品上架 · 点互动键收摊）'),sx,by0+18); ctx.textAlign='left';
+  ctx.fillStyle='#FFF6E8'; ctx.textAlign='center';
+  ctx.fillText(_stTxt,sx,by0+18); ctx.textAlign='left';
   if(gpActive){ ctx.fillStyle='rgba(107,68,54,0.85)'; ctx.font='600 21.8px "Douyin Sans","PingFang SC",sans-serif'; ctx.textAlign='center'; ctx.fillText('手柄：摇杆选格 · A 上架/确认 · X 减价 · Y 加价 · B 收摊',sx,my+70); ctx.textAlign='left'; }
   /* 5 个摊位格 */
   var sw=52, gap2=8, x0=sx-(5*sw+4*gap2)/2, y0=my+32;
@@ -10164,8 +10169,18 @@ function drawSiteNight(t,ng){
   ctx.beginPath(); ctx.moveTo(abx-26,aby); ctx.lineTo(abx-15,aby-74); ctx.moveTo(abx+26,aby); ctx.lineTo(abx+15,aby-74); ctx.stroke();
   ctx.fillStyle='#3E4A3C'; rrect(abx-22,aby-78,44,58,4,'#3E4A3C','rgba(120,85,50,0.5)',2);
   ctx.fillStyle='#FFF2D0'; ctx.font='700 20.3px "Douyin Sans","PingFang SC",sans-serif'; ctx.textAlign='center';
-  ctx.fillText('营业中',abx,aby-56); ctx.font='600 15.6px "Douyin Sans","PingFang SC",sans-serif'; ctx.fillStyle='#E9C98A';
-  ctx.fillText('小铺',abx,aby-40); ctx.fillText('热食',abx,aby-26); ctx.textAlign='left';
+  /* v1006：小黑板三行按板宽缩字（原来 20.3px 的「营业中」宽 61px，超出 44px 板面） */
+  var _abFam='"Douyin Sans","PingFang SC",sans-serif';
+  var _abTxt=[trText('营业中'),trText('小铺'),trText('热食')];
+  var _abBase=[20.3,15.6,15.6], _abY=[aby-56,aby-40,aby-26];
+  for(var _abi=0;_abi<3;_abi++){
+    var _abw=_abBase[_abi], _abw2=_abi===0?'700 ':'600 ';
+    ctx.font=_abw2+_abw+'px '+_abFam;
+    while(_abw>9&&ctx.measureText(_abTxt[_abi]).width>36){ _abw-=0.4; ctx.font=_abw2+_abw+'px '+_abFam; }
+    ctx.fillStyle=_abi===0?'#FFF2D0':'#E9C98A';
+    ctx.fillText(_abTxt[_abi],abx,_abY[_abi]);
+  }
+  ctx.textAlign='left';
   /* 门口的几盆绿植 */
   [1014,1050].forEach(function(px2,pi){
     ctx.fillStyle='#B97850'; rrect(px2-14,aby+20,28,30,5,'#B97850','rgba(80,45,30,0.4)',1.2);
@@ -17736,7 +17751,7 @@ function drawCover(t){
   })();
   /* v805：封面右下角版本号角标，两边核对版本用（最后画，不被场景盖住） */
   try{ ctx.save(); ctx.textAlign='right'; ctx.font='700 34.3px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v1005',W-14,H-10); ctx.restore(); }catch(e){}
+    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v1006',W-14,H-10); ctx.restore(); }catch(e){}
 }
 
 function drawBigTree(t){
@@ -30661,34 +30676,67 @@ function drawGameHUD(t,dt){
   if(jobSession){
     var jrem=Math.max(0,Math.ceil(jobSession.timer));
     var jmm=Math.floor(jrem/60), jss=jrem%60;
+    var _jL=LANG, _jT=function(zh,en,jp){ return _jL==='en'?en:(_jL==='jp'?jp:zh); };
+    var _jEarn=(jobSession.row&&jobSession.row.earn)||0;
+    var _jPay=jobSession.pay||0;
+    var _jUnit=_jT(' 单','','件');
     var jtxt;
     if(jobSession.pendingReward){
-      jtxt='工作结束 · 找老板领工资 +'+jobSession.pay+' 金币';
+      jtxt=_jT('工作结束 · 找老板领工资 +'+_jPay+' 金币','Shift over · collect +'+_jPay+' gold from the boss','仕事おわり・+'+_jPay+' コインを受け取りに');
     }else if(jobSession.capT>0){
-      jtxt=jobSession.row.name+'　已达上限 +'+jobSession.pay+'　'+Math.max(1,Math.ceil(jobSession.capT))+' 秒后自动收工';
+      var _capS=Math.max(1,Math.ceil(jobSession.capT));
+      jtxt=_jT(jobSession.row.name+'　已达上限 +'+_jPay+'　'+_capS+' 秒后自动收工',
+               trText(jobSession.row.name)+'   limit +'+_jPay+'   auto wrap-up in '+_capS+'s',
+               trText(jobSession.row.name)+'  上限 +'+_jPay+'  '+_capS+'秒で終了');
     }else{
-      var tt=jobSession.unlimited?'不限时':(String(jmm).padStart(2,'0')+':'+String(jss).padStart(2,'0'));
+      var tt=jobSession.unlimited?_jT('不限时','No limit','時間無制限'):(String(jmm).padStart(2,'0')+':'+String(jss).padStart(2,'0'));
+      var payTail=jobSession.unlimited?'':'/'+_jEarn;
       if(jobSession.nightMode){
-        jtxt='夜间看店　'+tt+'　抓小偷 '+jobSession.caught+'　被偷 '+jobSession.stolen+'　+'+jobSession.pay+(jobSession.unlimited?'':'/'+jobSession.row.earn);
+        jtxt=_jT('夜间看店　'+tt+'　抓小偷 '+jobSession.caught+'　被偷 '+jobSession.stolen+'　+'+_jPay+payTail,
+                 'Night watch  '+tt+'  Caught '+jobSession.caught+'  Stolen '+jobSession.stolen+'  +'+_jPay+payTail,
+                 '夜の店番 '+tt+'  泥棒 '+jobSession.caught+'  被害 '+jobSession.stolen+'  +'+_jPay+payTail);
       } else if(jobSession.flowerMode){
-        jtxt='花店店员　'+tt+'　已交 '+jobSession.orders+' 单　'+(jobSession.carryN>0?('手里 '+FLOWER_NAMES[jobSession.carryColor]+'×'+jobSession.carryN):'去货架拿花')+'　+'+jobSession.pay+(jobSession.unlimited?'':'/'+jobSession.row.earn);
+        var _fh=jobSession.carryN>0?('×'+jobSession.carryN+' '+trText(FLOWER_NAMES[jobSession.carryColor])):'';
+        jtxt=_jT('花店店员　'+tt+'　已交 '+jobSession.orders+' 单　'+(jobSession.carryN>0?('手里 '+FLOWER_NAMES[jobSession.carryColor]+'×'+jobSession.carryN):'去货架拿花')+'　+'+_jPay+payTail,
+                 'Flower clerk  '+tt+'  Done '+jobSession.orders+'  '+(jobSession.carryN>0?('Holding '+_fh):'Pick flowers from the shelf')+'  +'+_jPay+payTail,
+                 '花屋店員 '+tt+'  '+jobSession.orders+'件対応  '+(jobSession.carryN>0?('手に'+_fh):'棚から花を取る')+'  +'+_jPay+payTail);
       } else if(jobSession.takeoutMode){
-        var toTxt=jobSession.takeoutBag?('手上 '+jobSession.takeoutBag+'的外卖，出门送给'+jobSession.takeoutBag):('回前台拿 '+(jobSession.takeoutNextName||'外卖')+' 的外卖');
-        jtxt='送外卖　'+tt+'　已送 '+jobSession.takeoutDone+' 单　'+toTxt+'　+'+jobSession.pay+(jobSession.unlimited?'':'/'+jobSession.row.earn);
+        var _bag=jobSession.takeoutBag, _nx=jobSession.takeoutNextName||'外卖';
+        var toTxt=_jT(jobSession.takeoutBag?('手上 '+_bag+'的外卖，出门送给'+_bag):('回前台拿 '+_nx+' 的外卖'),
+                      jobSession.takeoutBag?('Carrying '+trText(_bag)+"'s order — take it outside"):('Grab '+trText(_nx)+"'s order at the desk"),
+                      jobSession.takeoutBag?(_bag+'の出前を持っている・外へ届けよう'):(_nx+'の出前を受付で受け取る'));
+        jtxt=_jT('送外卖　'+tt+'　已送 '+jobSession.takeoutDone+' 单　'+toTxt+'　+'+_jPay+payTail,
+                 'Delivery  '+tt+'  Delivered '+jobSession.takeoutDone+'  '+toTxt+'  +'+_jPay+payTail,
+                 '出前 '+tt+'  '+jobSession.takeoutDone+'件配達  '+toTxt+'  +'+_jPay+payTail);
       } else if(jobSession.parcelMode && !jobSession.parcelStarted){
-        jtxt='分快递　进邮局分拣室后开始计时　已分 '+jobSession.done+' 件　+'+jobSession.pay+(jobSession.unlimited?'':'/'+jobSession.row.earn);
+        jtxt=_jT('分快递　进邮局分拣室后开始计时　已分 '+jobSession.done+' 件　+'+_jPay+payTail,
+                 'Parcels  timer starts in the sorting room  Sorted '+jobSession.done+'  +'+_jPay+payTail,
+                 '荷分け  仕分け室で開始  '+jobSession.done+'件  +'+_jPay+payTail);
       } else if(jobSession.site==='letter'){
-        jtxt='送信跑腿　'+tt+'　手上 '+mailLetters.length+' 封（空格 '+mailCapacity()+'）　已送 '+jobSession.done+' 封　+'+jobSession.pay+'（每单 30，直接到账）';
+        jtxt=_jT('送信跑腿　'+tt+'　手上 '+mailLetters.length+' 封（空格 '+mailCapacity()+'）　已送 '+jobSession.done+' 封　+'+_jPay+'（每单 30，直接到账）',
+                 'Mail run  '+tt+'  Holding '+mailLetters.length+'/'+mailCapacity()+'  Delivered '+jobSession.done+'  +'+_jPay+' (30 each, paid instantly)',
+                 '手紙配達  '+tt+'  手に '+mailLetters.length+'/'+mailCapacity()+'  配達 '+jobSession.done+'  +'+_jPay+'（1通30）');
       } else {
-        var unit=(jobSession.site==='wood'||jobSession.site==='garden')?' 件':' 单';
-        var tip=(jobSession.site==='letter')?'　→ 去商铺街按信封送信':(jobSession.carry>0?(jobSession.site==='cargo'?'　→ 开去卸货区':'　→ 送回推车'):'');
-        var payTxt=jobSession.site==='wood'?('+'+jobSession.pay+'（每根 8 金币）'):(jobSession.site==='garden'?('+'+jobSession.pay+'（每颗 6 金币）'):(jobSession.site==='letter'?('+'+jobSession.pay+'（每单 36 金币）'):('+'+jobSession.pay+(jobSession.unlimited?'':'/'+jobSession.row.earn))));
-        jtxt=jobSession.row.name+'　'+tt+'　已交 '+jobSession.done+unit+'　'+payTxt+tip;
+        var _isPiece=(jobSession.site==='wood'||jobSession.site==='garden');
+        var unit=_isPiece?_jT(' 件',' pcs','個'):_jT(' 单','','件');
+        var tip=(jobSession.site==='letter')?_jT('　→ 去商铺街按信封送信','  → deliver letters in shop street','  → おみせ通りで配達'):
+          (jobSession.carry>0?(jobSession.site==='cargo'?_jT('　→ 开去卸货区','  → drive to the drop zone','  → 荷下ろしへ'):_jT('　→ 送回推车','  → take it to the cart','  → 台車へ')):'');
+        var payTxt;
+        if(jobSession.site==='wood') payTxt=_jT('+'+_jPay+'（每根 8 金币）','+'+_jPay+' (8 gold each)','+'+_jPay+'（1本8コイン）');
+        else if(jobSession.site==='garden') payTxt=_jT('+'+_jPay+'（每颗 6 金币）','+'+_jPay+' (6 gold each)','+'+_jPay+'（1個6コイン）');
+        else if(jobSession.site==='letter') payTxt=_jT('+'+_jPay+'（每单 36 金币）','+'+_jPay+' (36 each)','+'+_jPay+'（1通36コイン）');
+        else payTxt='+'+_jPay+payTail;
+        jtxt=_jT(jobSession.row.name+'　'+tt+'　已交 '+jobSession.done+unit+'　'+payTxt+tip,
+                 trText(jobSession.row.name)+'  '+tt+'  Done '+jobSession.done+unit+'  '+payTxt+tip,
+                 trText(jobSession.row.name)+' '+tt+'  '+jobSession.done+unit+'  '+payTxt+tip);
       }
     }
+    /* v1006b：状态条底衬补回（上一版误删），长英文按 600px 条宽自动缩字 */
     ctx.fillStyle='rgba(40,26,14,0.72)'; rrect(340,102,600,48,20); ctx.fill();
     ctx.strokeStyle='rgba(246,182,114,0.65)'; ctx.lineWidth=2; rrect(340,102,600,48,20); ctx.stroke();
-    ctx.fillStyle='#FFF6E6'; ctx.font='700 28.1px "Douyin Sans","PingFang SC",sans-serif'; ctx.textAlign='center';
+    var _jtFam='"Douyin Sans","PingFang SC",sans-serif', _jtSz=28.1;
+    ctx.fillStyle='#FFF6E6'; ctx.font='700 '+_jtSz+'px '+_jtFam; ctx.textAlign='center';
+    while(_jtSz>13&&ctx.measureText(jtxt).width>566){ _jtSz-=0.6; ctx.font='700 '+_jtSz+'px '+_jtFam; }
     ctx.fillText(jtxt,640,133); ctx.textAlign='left';
   }
 
@@ -35796,6 +35844,42 @@ function __pvL(z,e,j){ return LANG==='en'?e:(LANG==='jp'?j:z); }
     [/^分数 (\d+)\s+剩余 (\d+) 秒$/, 'スコア $1・残り$2秒'],
     [/^分数 (\d+)$/, 'スコア $1'],
     [/^最终得分 (\d+)$/, '最終スコア $1'],
+  ];
+  if(typeof I18N_RULES!=='undefined'&&I18N_RULES.en&&I18N_RULES.jp){
+    for(var i=0;i<enR.length;i++) I18N_RULES.en.push(enR[i]);
+    for(var j=0;j<jpR.length;j++) I18N_RULES.jp.push(jpR[j]);
+  }
+})();
+/* v1006c：公园小摊标题条 / 收摊按钮 多语言 */
+(function(){
+  var enS={"收摊": "Pack up", "卖货": "Sell", "摆货": "Stock", "下雨啦～改天再出摊吧": "Raining — set up the stall another day", "夜市摆摊中 · 成交价 +20%": "Night market stall · sale price +20%", "二号兔的小摊（点背包物品上架 · 点互动键收摊）": "Bun 2's stall (tap bag items to display · tap Interact to pack up)", "绵绵的小摊（点背包物品上架 · 点互动键收摊）": "Mianmian's stall (tap bag items to display · tap Interact to pack up)"}, jpS={"收摊": "かたづける", "卖货": "売る", "摆货": "品出し", "下雨啦～改天再出摊吧": "雨だね～屋台はまた今度", "夜市摆摊中 · 成交价 +20%": "夜の屋台・売値 +20%", "二号兔的小摊（点背包物品上架 · 点互动键收摊）": "2番うさぎの屋台（かばんの品をタップで陳列・ふれあいで片づけ）", "绵绵的小摊（点背包物品上架 · 点互动键收摊）": "まめまめの屋台（かばんの品をタップで陳列・ふれあいで片づけ）"};
+  if(typeof I18N_EN!=='undefined'){ for(var k in enS){ if(I18N_EN[k]===undefined) I18N_EN[k]=enS[k]; } }
+  if(typeof I18N_JP!=='undefined'){ for(var k2 in jpS){ if(I18N_JP[k2]===undefined) I18N_JP[k2]=jpS[k2]; } }
+})();
+/* v1006：工作状态条 / 地点名 / 地摊与夜市小铺 / 相册放大提示 多语言 */
+(function(){
+  var enE={"买到了，谢谢～": "Got it, thanks～", "点空白处关闭放大": "Tap anywhere to close", "伐木场": "Lumber yard", "菜园": "Garden", "花店": "Flower shop", "码头": "Dock", "火锅店送外卖": "Hotpot delivery", "阳台": "Balcony", "收藏室": "Collection room", "邮局分拣室": "Sorting room", "摊位": "Stall", "交货": "Drop off", "小推车": "Cart", "存货": "Stock", "小铺": "Shop", "热食": "Hot food"};
+  var jpE={"买到了，谢谢～": "買えたよ、ありがとう～", "点空白处关闭放大": "空白をタップで閉じる", "伐木场": "木こり場", "菜园": "畑", "花店": "花屋", "码头": "ふ頭", "火锅店送外卖": "なべ屋の出前", "阳台": "ベランダ", "收藏室": "コレクション室", "邮局分拣室": "仕分け室", "摊位": "屋台", "交货": "受け渡し", "小推车": "台車", "存货": "在庫", "小铺": "店", "热食": "温食"};
+  if(typeof I18N_EN!=='undefined'){ for(var k in enE){ if(I18N_EN[k]===undefined) I18N_EN[k]=enE[k]; } }
+  if(typeof I18N_JP!=='undefined'){ for(var k2 in jpE){ if(I18N_JP[k2]===undefined) I18N_JP[k2]=jpE[k2]; } }
+})();
+/* v1006：带空格/带变量的招牌与气泡走正则 */
+(function(){
+  var enR=[
+    [/^绵\s*绵\s*地\s*摊$/, 'STALL'],
+    [/^夜\s*市\s*小\s*铺$/, 'NIGHT STALL'],
+    [/^营\s*业\s*中$/, 'OPEN'],
+    [/^收\s*藏\s*室$/, 'COLLECTION'],
+    [/^存货 (\d+)$/, 'Stock $1'],
+    [/^(.+)\u3000想买一件$/, function(m){ return 'Wants one: '+(I18N_EN[m[1]]||m[1]); }]
+  ];
+  var jpR=[
+    [/^绵\s*绵\s*地\s*摊$/, '屋台'],
+    [/^夜\s*市\s*小\s*铺$/, '夜店'],
+    [/^营\s*业\s*中$/, '営業中'],
+    [/^收\s*藏\s*室$/, 'コレクション室'],
+    [/^存货 (\d+)$/, '在庫 $1'],
+    [/^(.+)\u3000想买一件$/, function(m){ return 'ほしい：'+(I18N_JP[m[1]]||m[1]); }]
   ];
   if(typeof I18N_RULES!=='undefined'&&I18N_RULES.en&&I18N_RULES.jp){
     for(var i=0;i<enR.length;i++) I18N_RULES.en.push(enR[i]);
