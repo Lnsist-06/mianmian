@@ -8974,9 +8974,10 @@ function drawPostSortRoom(t){
   ctx.fillStyle='#5C6570'; rrect(420,496,440,46,10,'#5C6570','#343C46',2); ctx.fill();
   ctx.fillStyle='#8A949C'; rrect(432,504,416,28,6,'#8A949C',null,0); ctx.fill();
   for(var be=0;be<12;be++){ ctx.fillStyle='rgba(255,255,255,0.22)'; ctx.fillRect(446+be*34,506,16,24); }
-  ctx.fillStyle='rgba(255,246,228,0.85)'; rrect(548,462,184,28,10,'rgba(255,246,228,0.85)','rgba(120,86,54,0.35)',1.2); ctx.fill();
+  /* v1010：传送带牌原来 y=462 压在带面上，玩家站到带中间就把整块牌遮掉；上移到和大件/小件同一条标签带（y=430..462） */
+  ctx.fillStyle='rgba(255,246,228,0.85)'; rrect(548,430,184,32,10,'rgba(255,246,228,0.85)','rgba(120,86,54,0.35)',1.2); ctx.fill();
   ctx.fillStyle='#7A5230'; ctx.font='800 23.4px "Douyin Sans","PingFang SC",sans-serif'; ctx.textAlign='center';
-  ctx.fillText('传 送 带',640,481,168); ctx.textAlign='left';
+  ctx.fillText('传 送 带',640,453,168); ctx.textAlign='left';
   /* 传送带上的快递 */
   var J=jobSession;
   if(J&&J.sortParcels){
@@ -17738,7 +17739,7 @@ function drawCover(t){
   })();
   /* v805：封面右下角版本号角标，两边核对版本用（最后画，不被场景盖住） */
   try{ ctx.save(); ctx.textAlign='right'; ctx.font='700 34.3px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v1009',W-14,H-10); ctx.restore(); }catch(e){}
+    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v1010',W-14,H-10); ctx.restore(); }catch(e){}
 }
 
 function drawBigTree(t){
@@ -22089,8 +22090,10 @@ function drawDisplayStand(i){
   ctx.fillStyle='rgba(255,255,255,0.42)'; rrect(x-25,base-108,6,34,3); ctx.fill();
   ctx.fillStyle='rgba(255,255,255,0.22)'; rrect(x+20,base-103,4,28,2); ctx.fill();
   if(!sit){
-    ctx.fillStyle='rgba(160,112,72,0.42)'; ctx.font='700 26.5px "Douyin Sans","PingFang SC",sans-serif'; ctx.textAlign='center';
-    ctx.fillText('空',x,base-79); ctx.textAlign='left';
+    /* v1010：英文界面下罩子里原来还是「空」，改成 EMPTY 并缩字号塞进 56px 可写宽；日文保留「空」 */
+    var _eEn=(LANG==='en');
+    ctx.fillStyle='rgba(160,112,72,0.42)'; ctx.font='700 '+(_eEn?'14.5px':'26.5px')+' "Douyin Sans","PingFang SC",sans-serif'; ctx.textAlign='center';
+    ctx.fillText(_eEn?'EMPTY':'空',x,base-(_eEn?80:79)); ctx.textAlign='left';
   } else if(!_dup927){
     drawAucPiece(x,base-84,aucKindForName(sit.name),1.08);
   } else {
@@ -28725,8 +28728,12 @@ function drawAchPanel(){
     rrect(lx,by,lw,rh-18,16); ctx.stroke();
     ctx.textAlign='left';
     ctx.fillStyle=on?'#4A3826':'#9A8B76';
+    /* v1010：成就名原来不给 maxWidth，译文缩不缩全看全站 12% 规则，四张卡字号忽大忽小（第4张明显更粗更大）；改成本地按卡宽统一缩字 */
+    var _achN=trText(a.name);
     ctx.font='800 28px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillText(a.name,lx+24,by+34);
+    var _achW=ctx.measureText(_achN).width||0, _achMax=lw-160;
+    if(_achW>_achMax&&_achW>0){ ctx.font='800 '+Math.max(19,28*_achMax/_achW).toFixed(1)+'px "Douyin Sans","PingFang SC",sans-serif'; }
+    ctx.fillText(_achN,lx+24,by+34);
     ctx.textAlign='right';
     ctx.fillStyle=on?'#E8933C':'#B7A98F';
     ctx.font='700 22px "Douyin Sans","PingFang SC",sans-serif';
@@ -30812,10 +30819,18 @@ function drawGameHUD(t,dt){
   var lines=status.split('\n');
   ctx.save(); ctx.shadowColor='rgba(50,29,17,0.66)'; ctx.shadowBlur=3; ctx.shadowOffsetY=1;
   ctx.lineJoin='round'; ctx.lineWidth=3.2; ctx.strokeStyle=hudNight?'rgba(32,22,28,0.55)':'rgba(255,252,244,0.82)';   /* v985：户外云/太阳透出来也看得清 */
-  ctx.fillStyle=hudInk; ctx.font='600 25px "Douyin Sans","PingFang SC",sans-serif';
-  ctx.strokeText(cardL1,44,84); ctx.fillText(cardL1,44,84);
-  ctx.fillStyle=hudSub; ctx.font='600 21.8px "Douyin Sans","PingFang SC",sans-serif';
-  ctx.strokeText(cardL2,44,108); ctx.fillText(cardL2,44,108); ctx.restore();
+  /* v1010：这两行原来交给全站 fillText 钩子缩字，译文比中文宽超 12% 就被压到 82%（金币行 JP 只剩 16px、赛季行 EN 只剩 17.1px）。先翻好再按 272px 可写宽统一缩字，两行同一个规则 */
+  var _hudL1=trText(cardL1), _hudL2=trText(cardL2);
+  var _hudFit=function(txt,base,minF){
+    ctx.font='600 '+base+'px "Douyin Sans","PingFang SC",sans-serif';
+    var _hw=ctx.measureText(txt).width||0;
+    var _hf=(_hw>272)?Math.max(minF,base*272/_hw):base;
+    ctx.font='600 '+_hf.toFixed(1)+'px "Douyin Sans","PingFang SC",sans-serif';
+  };
+  ctx.fillStyle=hudInk; _hudFit(_hudL1,25,15);
+  ctx.strokeText(_hudL1,44,84); ctx.fillText(_hudL1,44,84);
+  ctx.fillStyle=hudSub; _hudFit(_hudL2,21.8,14);
+  ctx.strokeText(_hudL2,44,108); ctx.fillText(_hudL2,44,108); ctx.restore();
 
   function bar(y,val,c1,c2,kind){
     ctx.fillStyle=hudDot; circ(55,y+7,12,hudDot,hudDotBorder,1.4);
@@ -35957,6 +35972,41 @@ function __auName(n){   /* v1003：拍卖会里的「拍卖师 / 你 / NPC 名�
           '穿太少在凉风里冻了 8 分钟，感冒了……去医院买点感冒药吧':'薄着で冷風に8分…風邪をひいた。病院で薬を買おう',
           '屋里有点热了，开点窗或把暖气调小些':'部屋が暑い。窓を開けるか暖房を弱めて',
           '太阳挺晒的，注意防晒，别一直暴晒在外面':'日差しが強い。日焼け止めを忘れずに'};
+  for(var k in en){ if(I18N_EN[k]===undefined) I18N_EN[k]=en[k]; }
+  for(var k2 in jp){ if(I18N_JP[k2]===undefined) I18N_JP[k2]=jp[k2]; }
+})();
+/* v1010：双人同屏（2P）的提示文案之前没进词典，英文/日文界面下整条还是中文（「二号兔有点想上厕所啦」等） */
+(function(){
+  var en={'二号兔':'Bun 2',
+          '二号兔的摊位开张！点下面背包里的东西上架，点摊位上的东西改价格；手柄 B 键 / 再点互动收摊':'Bun 2\'s stall is open! Tap bag items below to display, tap stall items to reprice; pad B / tap Interact to pack up',
+          '二号兔空手啦':'Bun 2 put it down',
+          '二号兔下车啦，车就停在原地':'Bun 2 got off, the ride stays here',
+          '二号兔也一起打工！进度加快～':'Bun 2 is helping out! Faster progress～',
+          '二号兔快憋不住了，赶紧带它上厕所！':'Bun 2 really needs the toilet — take it now!',
+          '二号兔有点想上厕所啦':'Bun 2 needs the toilet soon',
+          '呜……二号兔没憋住，拉在地上了，快拿扫把清理一下':'Uh oh… Bun 2 could not hold it, grab the broom and clean up',
+          '二号兔快饿虚脱了，赶紧给它找吃的～':'Bun 2 is starving — get it something to eat～',
+          '二号兔肚子饿扁啦，快给它弄点吃的吧':'Bun 2 is hungry — find it some food',
+          '二号兔身上和衣服有点脏啦，洗个澡或洗洗衣服吧～':'Bun 2 is getting dirty — give it a bath or wash the clothes～',
+          '二号兔不会用手机哦':'Bun 2 cannot use the phone',
+          '二号兔拿着垃圾呢，走到垃圾桶旁边再扔掉吧':'Bun 2 is holding trash — walk to a bin to throw it',
+          '二号兔要先拿出扫把再扫地':'Bun 2 needs the broom out first',
+          '二号兔身上没穿衣服，洗衣机里空空的，没什么可洗的～':'Bun 2 is not wearing anything — the washer is empty'};
+  var jp={'二号兔':'2番うさぎ',
+          '二号兔的摊位开张！点下面背包里的东西上架，点摊位上的东西改价格；手柄 B 键 / 再点互动收摊':'2番うさぎの屋台が開店！かばんの品をタップで陳列、屋台の品をタップで値段変更。パッドB／ふれあいで片づけ',
+          '二号兔空手啦':'2番うさぎは手ぶらになったよ',
+          '二号兔下车啦，车就停在原地':'2番うさぎが降りたよ。乗り物はここに置いてある',
+          '二号兔也一起打工！进度加快～':'2番うさぎも手伝ってくれてる！作業が早い～',
+          '二号兔快憋不住了，赶紧带它上厕所！':'2番うさぎがもう限界！トイレに連れてって！',
+          '二号兔有点想上厕所啦':'2番うさぎがトイレに行きたがってるよ',
+          '呜……二号兔没憋住，拉在地上了，快拿扫把清理一下':'あ…2番うさぎが間に合わなかった。ほうきで片づけて',
+          '二号兔快饿虚脱了，赶紧给它找吃的～':'2番うさぎがふらふら。何か食べさせてあげて～',
+          '二号兔肚子饿扁啦，快给它弄点吃的吧':'2番うさぎのおなかがぺこぺこ。ごはんをあげて',
+          '二号兔身上和衣服有点脏啦，洗个澡或洗洗衣服吧～':'2番うさぎが汚れてきた。おふろか洗濯をしてあげて～',
+          '二号兔不会用手机哦':'2番うさぎは携帯を使えないよ',
+          '二号兔拿着垃圾呢，走到垃圾桶旁边再扔掉吧':'2番うさぎがごみを持ってる。ごみ箱のそばで捨ててね',
+          '二号兔要先拿出扫把再扫地':'2番うさぎは先にほうきを出してね',
+          '二号兔身上没穿衣服，洗衣机里空空的，没什么可洗的～':'2番うさぎは何も着てないよ。洗濯機は空っぽ'};
   for(var k in en){ if(I18N_EN[k]===undefined) I18N_EN[k]=en[k]; }
   for(var k2 in jp){ if(I18N_JP[k2]===undefined) I18N_JP[k2]=jp[k2]; }
 })();
