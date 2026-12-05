@@ -17721,7 +17721,7 @@ function drawCover(t){
   })();
   /* v805：封面右下角版本号角标，两边核对版本用（最后画，不被场景盖住） */
   try{ ctx.save(); ctx.textAlign='right'; ctx.font='700 34.3px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v1003',W-14,H-10); ctx.restore(); }catch(e){}
+    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v1004',W-14,H-10); ctx.restore(); }catch(e){}
 }
 
 function drawBigTree(t){
@@ -21545,8 +21545,15 @@ function drawShopInterior(room,t){
     ctx.fillStyle='#FFF6E6'; rrect(922,466,48,15,4,'#FFF6E6','rgba(120,90,50,0.3)',1);
     rrect(990,466,48,15,4,'#FFF6E6','rgba(120,90,50,0.3)',1);
     rrect(1058,466,48,15,4,'#FFF6E6','rgba(120,90,50,0.3)',1);
-    ctx.fillStyle='#6B4A2E'; ctx.font='700 14px "Douyin Sans","PingFang SC",sans-serif'; ctx.textAlign='center';
-    ctx.fillText('02 怀表',946,477); ctx.fillText('03 音乐盒',1014,477); ctx.fillText('04 星罐',1082,477); ctx.textAlign='left';
+    ctx.fillStyle='#6B4A2E'; ctx.textAlign='center';
+    var _lotL=['02 怀表','03 音乐盒','04 星罐'], _lotX=[946,1014,1082];   /* v1004：卡只有 48px，译文按实测宽度缩字 */
+    for(var _li=0;_li<3;_li++){
+      var _lt=trText(_lotL[_li]), _lf=14, _lfs='700 '+_lf+'px "Douyin Sans","PingFang SC",sans-serif';
+      ctx.font=_lfs;
+      while(ctx.measureText(_lt).width>43 && _lf>8){ _lf-=0.5; _lfs='700 '+_lf+'px "Douyin Sans","PingFang SC",sans-serif'; ctx.font=_lfs; }
+      ctx.fillText(_lt,_lotX[_li],477);
+    }
+    ctx.textAlign='left';
   } else if(room==='sh_rest'){
     /* 左侧火锅桌：红汤锅 + 四把小板凳 + 热气 */
     ell(330,640,120,18,'rgba(60,30,24,0.2)',null);
@@ -35688,6 +35695,96 @@ function __pvL(z,e,j){ return LANG==='en'?e:(LANG==='jp'?j:z); }
   for(var k in en){ if(I18N_EN[k]===undefined) I18N_EN[k]=en[k]; }
   for(var k2 in jp){ if(I18N_JP[k2]===undefined) I18N_JP[k2]=jp[k2]; }
 })();
+/* ===== v1004：手机（外卖/微聊/银行/股票/歌单）与拍卖柜小标签多语言 ===== */
+(function(){
+  var en={"存款余额": "Savings", "存入全部金币": "Deposit all", "取出全部余额": "Withdraw all", "股价每天变一变，跌了别哭，涨了别飘": "Prices move daily — stay cool", "涨": "Up", "跌": "Down", "买1股": "Buy 1", "卖1股": "Sell 1", "下单": "Order", "已签收 ✓": "Received ✓", "去签收": "Pick up", "好友列表": "Friends", "返回微聊": "Back", "‹ 返回": "‹ Back", "返回": "Back", "● 在线": "● Online", "○ 离线": "○ Offline", "通讯录还空着": "No contacts yet", "加几个店里的朋友，给她们发消息吧": "Add shop friends and say hi", "＋ 添加好友": "＋ Add friend", "输入房间码，和对面的真人聊起来": "Enter a room code to chat", "好友聊天": "Chats", "好友": "Friends", "输入消息…": "Message…", "发送": "Send", "表情包": "Stickers", "发给 ": "To ", "还没有消息，发一句吧～": "No messages yet — say hi~", "对方正在输入…": "typing…", "在吗？": "You there?", "今天忙吗？": "Busy today?", "今天有福利吗？": "Any perks today?", "晚安": "Night~", "我的歌单": "My playlist", "绵绵的轻音乐 · 3 首原创": "Mianmian's music · 3 tracks", "三首原创轻音乐，点一下切换；设置里的音乐滑杆可关闭": "3 original tracks — tap to switch", "设置 → 声音 → 音乐，滑杆拉到 0 就等于关闭": "Settings → Sound → Music, slide to 0 to mute", "点空白处关闭": "Tap outside to close", "02 怀表": "02 Watch", "03 音乐盒": "03 Music", "04 星罐": "04 Jar"};
+  var jp={"存款余额": "預金残高", "存入全部金币": "全コイン預け入れ", "取出全部余额": "全額引き出し", "股价每天变一变，跌了别哭，涨了别飘": "株価は毎日変動・一喜一憂しないで", "涨": "上昇", "跌": "下落", "买1股": "1株買う", "卖1股": "1株売る", "下单": "注文", "已签收 ✓": "受取済 ✓", "去签收": "受け取る", "好友列表": "友達リスト", "返回微聊": "戻る", "‹ 返回": "‹ 戻る", "返回": "戻る", "● 在线": "● オンライン", "○ 离线": "○ オフライン", "通讯录还空着": "まだ友達がいません", "加几个店里的朋友，给她们发消息吧": "お店の友達を追加してメッセージしよう", "＋ 添加好友": "＋ 友達追加", "输入房间码，和对面的真人聊起来": "部屋コードで友達とチャット", "好友聊天": "チャット", "好友": "友達", "输入消息…": "メッセージ…", "发送": "送信", "表情包": "スタンプ", "发给 ": "宛先 ", "还没有消息，发一句吧～": "まだメッセージなし〜", "对方正在输入…": "入力中…", "在吗？": "いる？", "今天忙吗？": "今日いそがしい？", "今天有福利吗？": "今日お得ある？", "晚安": "おやすみ", "我的歌单": "マイリスト", "绵绵的轻音乐 · 3 首原创": "まめのBGM・オリジナル3曲", "三首原创轻音乐，点一下切换；设置里的音乐滑杆可关闭": "オリジナル3曲・タップで切替", "设置 → 声音 → 音乐，滑杆拉到 0 就等于关闭": "設定→サウンド→音楽で0にすると消音", "点空白处关闭": "外側タップで閉じる", "02 怀表": "02 時計", "03 音乐盒": "03 音楽", "04 星罐": "04 星"};
+  for(var k in en){ if(I18N_EN[k]===undefined) I18N_EN[k]=en[k]; }
+  for(var k2 in jp){ if(I18N_JP[k2]===undefined) I18N_JP[k2]=jp[k2]; }
+})();
+/* v1004d：冰箱 / 床头柜 / 药箱面板 */
+(function(){
+  var en={"冰箱": "Fridge", "冰箱空空的，把背包里的食物放进来吧": "Fridge is empty — put food in from your bag", "床头柜": "Nightstand", "背包（点「放入」收进床头柜）": "Bag (tap Put to store)", "背包空空的": "Bag is empty", "空格": "Empty", "家用药箱": "Medicine box", "药箱空空的，去医院买药就会自动收进来": "Empty — buy meds at the hospital", "左摇杆选择 · A 取出 · B 返回": "Stick: pick · A take · B back"};
+  var jp={"冰箱": "冷蔵庫", "冰箱空空的，把背包里的食物放进来吧": "冷蔵庫は空・カバンの食べ物を入れよう", "床头柜": "ベッド脇", "背包（点「放入」收进床头柜）": "カバン（入れるで収納）", "背包空空的": "カバンは空", "空格": "空き", "家用药箱": "家庭用薬箱", "药箱空空的，去医院买药就会自动收进来": "空・病院で薬を買うと自動で入る", "左摇杆选择 · A 取出 · B 返回": "スティック選択・A 取り出す・B 戻る"};
+  for(var k in en){ if(I18N_EN[k]===undefined) I18N_EN[k]=en[k]; }
+  for(var k2 in jp){ if(I18N_JP[k2]===undefined) I18N_JP[k2]=jp[k2]; }
+  var enR=[
+    [/^共 (\d+) 件 · 不限量$/, '$1 items · unlimited'],
+    [/^只放医院买来的药品 · 共 (\d+) 件$/, 'Hospital meds only · $1'],
+  ];
+  var jpR=[
+    [/^共 (\d+) 件 · 不限量$/, '$1点・無制限'],
+    [/^只放医院买来的药品 · 共 (\d+) 件$/, '病院の薬のみ・$1点'],
+  ];
+  if(typeof I18N_RULES!=='undefined'&&I18N_RULES.en&&I18N_RULES.jp){
+    for(var i=0;i<enR.length;i++) I18N_RULES.en.push(enR[i]);
+    for(var j=0;j<jpR.length;j++) I18N_RULES.jp.push(jpR[j]);
+  }
+})();
+/* v1004e：冰箱面板底部按钮 */
+(function(){
+  var en={"一键存入重复食材": "Store all duplicates", "存一件食物": "Store one"};
+  var jp={"一键存入重复食材": "重複食材をまとめて保存", "存一件食物": "1つ保存"};
+  for(var k in en){ if(I18N_EN[k]===undefined) I18N_EN[k]=en[k]; }
+  for(var k2 in jp){ if(I18N_JP[k2]===undefined) I18N_JP[k2]=jp[k2]; }
+})();
+/* v1004b：手机联机页（房间码/局域网/樱花）+ 消息「我：」前缀 */
+(function(){
+  var en={"从封面「多人游戏」开房或加入": "Start a room from the cover", "换房间": "Change", "输房间码": "Join", "未加入": "none", "🏠 局域网直连": "🏠 LAN direct", "🌸 樱花远程": "🌸 Sakura remote", "填地址": "Set IP", "改地址": "Edit", "电脑 IP：未填": "PC IP: not set", "樱花地址：未填": "Sakura: not set", "同一 WiFi 直连：填电脑 IP，9001 自动补": "Same Wi-Fi: PC IP, 9001 auto", "跨网络：填樱花给的 域名:端口": "Cross-net: Sakura host:port", "未连接": "Not connected"};
+  var jp={"从封面「多人游戏」开房或加入": "封面の「マルチ」から開始", "换房间": "変更", "输房间码": "参加", "未加入": "なし", "🏠 局域网直连": "🏠 LAN直結", "🌸 樱花远程": "🌸 さくら遠隔", "填地址": "IP入力", "改地址": "変更", "电脑 IP：未填": "PC IP：未入力", "樱花地址：未填": "さくら：未入力", "同一 WiFi 直连：填电脑 IP，9001 自动补": "同じWi-Fi：PCのIP入力（9001自動）", "跨网络：填樱花给的 域名:端口": "別回線：さくらのホスト:ポート", "未连接": "未接続"};
+  for(var k in en){ if(I18N_EN[k]===undefined) I18N_EN[k]=en[k]; }
+  for(var k2 in jp){ if(I18N_JP[k2]===undefined) I18N_JP[k2]=jp[k2]; }
+  var enR=[
+    [/^房间 (.+)$/, 'Room $1'],
+    [/^房间码：(.+)$/, 'Room code: $1'],
+    [/^我：(.+)$/, 'Me: $1'],
+  ];
+  var jpR=[
+    [/^房间 (.+)$/, '部屋 $1'],
+    [/^房间码：(.+)$/, '部屋コード：$1'],
+    [/^我：(.+)$/, 'わたし：$1'],
+  ];
+  if(typeof I18N_RULES!=='undefined'&&I18N_RULES.en&&I18N_RULES.jp){
+    for(var i=0;i<enR.length;i++) I18N_RULES.en.push(enR[i]);
+    for(var j=0;j<jpR.length;j++) I18N_RULES.jp.push(jpR[j]);
+  }
+})();
+/* v1004：带变量的句子走正则表（词典只能整串命中） */
+(function(){
+  var enR=[
+    [/^骑手正在路上 · (.+)$/, 'Rider on the way · $1'],
+    [/^还有 (\d+) 单在排队$/, 'and $1 more in queue'],
+    [/^约 (\d+) 秒后送到门口$/, 'arrives in ~$1 s'],
+    [/^运输中 · (.+)$/, 'In transit · $1'],
+    [/^已到邮局 · 快去签收！$/, 'At the post office — go get it!'],
+    [/^每天利息 (.+)，自动存进余额$/, 'Daily interest $1, auto-saved'],
+    [/^(\d+) 金币$/, '$1 gold'],
+    [/^¥(\d+)（今日 (.+)）$/, '¥$1 (today $2)'],
+    [/^点开和(.+)私聊$/, 'Tap to chat with $1'],
+    [/^发一句问候，(.+)会回你的$/, 'Say hi — $1 will reply'],
+    [/^发给 (.+)$/, 'To $1'],
+    [/^(\d+) 条新消息$/, '$1 new'],
+  ];
+  var jpR=[
+    [/^骑手正在路上 · (.+)$/, '配達中 · $1'],
+    [/^还有 (\d+) 单在排队$/, 'あと$1件待ち'],
+    [/^约 (\d+) 秒后送到门口$/, 'あと約$1秒で到着'],
+    [/^运输中 · (.+)$/, '輸送中 · $1'],
+    [/^已到邮局 · 快去签收！$/, '郵便局に到着・受け取って！'],
+    [/^每天利息 (.+)，自动存进余额$/, '毎日利息 $1・自動で貯金'],
+    [/^(\d+) 金币$/, '$1 コイン'],
+    [/^¥(\d+)（今日 (.+)）$/, '¥$1（今日 $2）'],
+    [/^点开和(.+)私聊$/, '$1とチャット'],
+    [/^发一句问候，(.+)会回你的$/, '挨拶してみよう・$1が返すよ'],
+    [/^发给 (.+)$/, '宛先 $1'],
+    [/^(\d+) 条新消息$/, '$1 件新着'],
+  ];
+  if(typeof I18N_RULES!=='undefined'&&I18N_RULES.en&&I18N_RULES.jp){
+    for(var i=0;i<enR.length;i++) I18N_RULES.en.push(enR[i]);
+    for(var j=0;j<jpR.length;j++) I18N_RULES.jp.push(jpR[j]);
+  }
+})();
+
 function __auName(n){   /* v1003：拍卖会里的「拍卖师 / 你 / NPC 名」按语言叫 */
   if(n==='拍卖师') return __pvL('拍卖师','Auctioneer','せり人');
   if(n==='你') return __pvL('你','You','あなた');
