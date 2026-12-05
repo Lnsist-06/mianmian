@@ -8976,13 +8976,13 @@ function drawPostSortRoom(t){
   for(var be=0;be<12;be++){ ctx.fillStyle='rgba(255,255,255,0.22)'; ctx.fillRect(446+be*34,506,16,24); }
   ctx.fillStyle='rgba(255,246,228,0.85)'; rrect(548,462,184,28,10,'rgba(255,246,228,0.85)','rgba(120,86,54,0.35)',1.2); ctx.fill();
   ctx.fillStyle='#7A5230'; ctx.font='800 23.4px "Douyin Sans","PingFang SC",sans-serif'; ctx.textAlign='center';
-  ctx.fillText('传 送 带',640,481); ctx.textAlign='left';
+  ctx.fillText('传 送 带',640,481,168); ctx.textAlign='left';
   /* 传送带上的快递 */
   var J=jobSession;
   if(J&&J.sortParcels){
     for(var i=0;i<J.sortParcels.length&&i<4;i++){
       var px=470+i*52, big=(J.sortParcels[i].size==='big');
-      drawParcelBox(px,512,big?1:0.72,big?'大':'小');
+      drawParcelBox(px,512,big?1:0.72,big?(LANG==='en'?'L':'大'):(LANG==='en'?'S':'小'));   /* v1009：英文界面下箱上大小标记也给英文 */
     }
   }
   /* 左右区域 */
@@ -8990,9 +8990,9 @@ function drawPostSortRoom(t){
     ctx.fillStyle=col; rrect(x-150,470,300,220,18,col,'rgba(120,86,54,0.35)',2); ctx.fill();
     ctx.fillStyle='rgba(255,250,238,0.92)'; rrect(x-80,430,160,34,12,'rgba(255,250,238,0.92)','rgba(120,86,54,0.35)',1.4); ctx.fill();
     ctx.fillStyle='#7A5230'; ctx.font='900 25px "Douyin Sans","PingFang SC",sans-serif'; ctx.textAlign='center';
-    ctx.fillText(label,x,453);
-    drawParcelBox(x-60,560,big?1.1:0.8,big?'大':'小');
-    drawParcelBox(x+48,590,big?0.9:0.7,big?'大':'小');
+    ctx.fillText(label,x,453,148);
+    drawParcelBox(x-60,560,big?1.1:0.8,big?(LANG==='en'?'L':'大'):(LANG==='en'?'S':'小'));
+    drawParcelBox(x+48,590,big?0.9:0.7,big?(LANG==='en'?'L':'大'):(LANG==='en'?'S':'小'));
     ctx.textAlign='left';
   }
   zone(285,'大 件 区',true,'rgba(231,178,132,0.45)');
@@ -9484,7 +9484,11 @@ function drawPostSign(x,y,w){
   ctx.strokeStyle='#C9564A'; ctx.lineWidth=1.4;
   ctx.beginPath(); ctx.moveTo(x-sw/2+16,y+11); ctx.lineTo(x-sw/2+28,y+18); ctx.lineTo(x-sw/2+40,y+11); ctx.stroke();
   ctx.fillStyle='#A8443A'; ctx.font='800 32.8px "Douyin Sans","PingFang SC",sans-serif'; ctx.textAlign='center';
-  ctx.fillText('邮 局',x+13,y+24); ctx.textAlign='left';
+  /* v1009：原来按中文 2 字固定右移 13px，日文 3 字「郵便局」会压住信封图标、顶出牌面；改成按净宽缩字并居中 */
+  var _pt1009=trText('邮 局'), _pl1009=x-sw/2+44, _pr1009=x+sw/2-10, _pw1009=_pr1009-_pl1009, _pfs1009=32.8;
+  ctx.font='800 '+_pfs1009+'px "Douyin Sans","PingFang SC",sans-serif';
+  if(ctx.measureText(_pt1009).width>_pw1009){ _pfs1009=Math.max(19,32.8*_pw1009/ctx.measureText(_pt1009).width); ctx.font='800 '+_pfs1009.toFixed(2)+'px "Douyin Sans","PingFang SC",sans-serif'; }
+  ctx.fillText(_pt1009,(_pl1009+_pr1009)/2,y+24); ctx.textAlign='left';
 }
 /* 小街背景：树影、矮篱、门前踏步石 */
 function drawLetterBackdrop(t,ng){
@@ -17734,7 +17738,7 @@ function drawCover(t){
   })();
   /* v805：封面右下角版本号角标，两边核对版本用（最后画，不被场景盖住） */
   try{ ctx.save(); ctx.textAlign='right'; ctx.font='700 34.3px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v1008',W-14,H-10); ctx.restore(); }catch(e){}
+    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v1009',W-14,H-10); ctx.restore(); }catch(e){}
 }
 
 function drawBigTree(t){
@@ -22072,7 +22076,11 @@ function drawDisplayStand(i){
   var sit=_own927||_pr927;
   /* v927：两人都把东西摆进同一个展台时，自己的靠左、对面的靠右缩小并排，谁的东西都不消失 */
   var _dup927=(_own927&&_pr927&&_pr927.name&&_pr927.name!==_own927.name)?_pr927:null;
-  ctx.fillText(sit?(sit.name+(_dup927?' ＋':'')):'空展台',x,base-17,72);
+  /* v1009：铭牌只有 78px 宽（可写区 66px），英文/日文比中文长，先按实测宽度缩字再画，别压扁也别顶到牌边 */
+  var _nm1009=trText(sit?(sit.name+(_dup927?' ＋':'')):'空展台');
+  var _mw1009=ctx.measureText(_nm1009).width;
+  if(_mw1009>66){ ctx.font='700 '+(17.2*66/_mw1009).toFixed(2)+'px "Douyin Sans","PingFang SC",sans-serif'; }
+  ctx.fillText(_nm1009,x,base-18);
   ctx.textAlign='left';
   /* 玻璃罩：压矮一点，两排之间留出空隙 */
   ctx.fillStyle='rgba(255,253,246,0.20)'; rrect(x-32,base-114,64,52,12); ctx.fill();
@@ -25560,6 +25568,9 @@ function drawNameTag(x,y,name){
   ctx.save();
   ctx.font='800 29.6px "Douyin Sans","PingFang SC",sans-serif'; ctx.textAlign='center';
   var tw=ctx.measureText(name).width+26;
+  /* v1009：名牌和头顶交互气泡撞上时整体往上让，避免名字被气泡边缘切掉半截 */
+  var _b1009=window.__bub1009;
+  if(_b1009 && (performance.now()-_b1009.t)<80 && (x-tw/2)<(_b1009.x+_b1009.w) && (x+tw/2)>_b1009.x && (y-26)<(_b1009.y+_b1009.h) && (y+3)>_b1009.y){ y=Math.min(y,_b1009.y-6); }
   ctx.fillStyle='rgba(58,44,28,0.86)'; rrect(x-tw/2,y-26,tw,29,13); ctx.fill();
   ctx.strokeStyle='rgba(255,236,180,0.5)'; ctx.lineWidth=1.6; rrect(x-tw/2,y-26,tw,29,13); ctx.stroke();
   ctx.fillStyle='#FFE9B8'; ctx.fillText(name,x,y-4);
@@ -28564,10 +28575,13 @@ function drawYardMapBoard(x,y,t){
   ctx.fillStyle='#E87A5A'; ctx.beginPath(); ctx.moveTo(-42,-62); ctx.lineTo(-34,-69); ctx.lineTo(-26,-62); ctx.closePath(); ctx.fill();
   ctx.fillStyle='#E85D5D'; circ(14,-56,3.2,null); circ(-34,-60,3.2,null);
   /* 顶部小挂牌 */
-  ctx.fillStyle='#8A5A34'; rrect(-26,-96,52,20,6); ctx.fill();
-  ctx.strokeStyle='rgba(90,55,30,0.5)'; ctx.lineWidth=1.6; rrect(-26,-96,52,20,6); ctx.stroke();
+  /* v1009：挂牌原来只有 52px 宽，中/英/日标题全都左右溢出牌面（英文 Town map 右侧被切），牌面加宽再按宽度缩字 */
+  ctx.fillStyle='#8A5A34'; rrect(-39,-96,78,20,7); ctx.fill();
+  ctx.strokeStyle='rgba(90,55,30,0.5)'; ctx.lineWidth=1.6; rrect(-39,-96,78,20,7); ctx.stroke();
   ctx.fillStyle='#FFF4E0'; ctx.font='800 18.7px "Douyin Sans","PingFang SC",sans-serif'; ctx.textAlign='center';
-  ctx.fillText('小镇地图',0,-82); ctx.textAlign='left';
+  var _mt1009=trText('小镇地图'), _mwm1009=ctx.measureText(_mt1009).width;
+  if(_mwm1009>70){ ctx.font='800 '+(18.7*70/_mwm1009).toFixed(2)+'px "Douyin Sans","PingFang SC",sans-serif'; }
+  ctx.fillText(_mt1009,0,-82); ctx.textAlign='left';
   /* 轻微摇摆的挂绳小灯 */
   ctx.strokeStyle='rgba(120,80,45,0.6)'; ctx.lineWidth=1.4;
   ctx.beginPath(); ctx.moveTo(40,-24); ctx.lineTo(40,-10); ctx.stroke();
@@ -30179,8 +30193,13 @@ function drawInteractionUI(t){
     else label='收衣服';
   }
   var disabled=/冷却|生长|中…|晾晒中|慢晾/.test(label);
+  /* v1009：气泡原来按中文宽度铺底，英文/日文译文更长就顶出气泡两边；先翻再量，超宽再缩字 */
+  label=trText(String(label));
   ctx.font='700 34.3px "Douyin Sans","PingFang SC","Microsoft YaHei",sans-serif';
   var tw=ctx.measureText(label).width+40;
+  if(tw>620){ ctx.font='700 '+(34.3*580/(tw-40)).toFixed(2)+'px "Douyin Sans","PingFang SC","Microsoft YaHei",sans-serif'; tw=ctx.measureText(label).width+40; }
+  /* v1009：记下这张气泡的位置，画 NPC 名牌时用来避让，别让名字被气泡压掉半截 */
+  window.__bub1009={x:bx-tw/2,y:by-196+bob,w:tw,h:42,t:performance.now()};
   ctx.fillStyle=disabled?'rgba(224,218,208,0.92)':'rgba(255,250,238,1)';
   rrect(bx-tw/2,by-196+bob,tw,42,21); ctx.fill();
   ctx.strokeStyle=disabled?'rgba(150,140,124,0.72)':'rgba(200,160,110,0.82)'; ctx.lineWidth=2.5;
@@ -35917,6 +35936,27 @@ function __auName(n){   /* v1003：拍卖会里的「拍卖师 / 你 / NPC 名�
 (function(){
   var en={'添加好友':'Add friends','店里的朋友都在这里 · 上下滑动':'Friends around town · swipe to scroll','添加':'Add','发消息':'Chat','饿':'Eat','点歌会接着游戏里的轻音乐播放，关闭手机也不会停':'Keeps playing in game after closing the phone'};
   var jp={'添加好友':'友達を追加','店里的朋友都在这里 · 上下滑动':'お店の友達はここ · スワイプでスクロール','添加':'追加','发消息':'メッセージ','饿':'食','点歌会接着游戏里的轻音乐播放，关闭手机也不会停':'ゲーム内のBGMとして流れ続けるよ'};
+  for(var k in en){ if(I18N_EN[k]===undefined) I18N_EN[k]=en[k]; }
+  for(var k2 in jp){ if(I18N_JP[k2]===undefined) I18N_JP[k2]=jp[k2]; }
+})();
+/* v1009：补 邮局门头、唱片机状态、快递分拣室牌面、天气与受凉提示的词条 */
+(function(){
+  var en={'邮 局':'POST',
+          '已选中 · 点一下播放':'Selected · play',
+          '点我听':'Tap to listen',
+          '大 件 区':'LARGE','小 件 区':'SMALL','传 送 带':'CONVEYOR',
+          '有点凉，穿太少会发抖，套件薄外套吧':'Chilly — wear a thin jacket, you are shivering',
+          '穿太少在凉风里冻了 8 分钟，感冒了……去医院买点感冒药吧':'Froze 8 min in thin clothes — caught a cold. Buy medicine at the hospital',
+          '屋里有点热了，开点窗或把暖气调小些':'Warm inside — open a window or turn the heater down',
+          '太阳挺晒的，注意防晒，别一直暴晒在外面':'Strong sun — sunscreen on, do not stay out in it'};
+  var jp={'邮 局':'郵便局',
+          '已选中 · 点一下播放':'選択中 · 再生',
+          '点我听':'タップで試聴',
+          '大 件 区':'大物','小 件 区':'小物','传 送 带':'ベルト',
+          '有点凉，穿太少会发抖，套件薄外套吧':'少し寒い。薄手の上着を羽織って',
+          '穿太少在凉风里冻了 8 分钟，感冒了……去医院买点感冒药吧':'薄着で冷風に8分…風邪をひいた。病院で薬を買おう',
+          '屋里有点热了，开点窗或把暖气调小些':'部屋が暑い。窓を開けるか暖房を弱めて',
+          '太阳挺晒的，注意防晒，别一直暴晒在外面':'日差しが強い。日焼け止めを忘れずに'};
   for(var k in en){ if(I18N_EN[k]===undefined) I18N_EN[k]=en[k]; }
   for(var k2 in jp){ if(I18N_JP[k2]===undefined) I18N_JP[k2]=jp[k2]; }
 })();
