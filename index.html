@@ -2959,11 +2959,13 @@ function drawPhoneAppGlyph(app,x,y,s){
     circ(-10,-6,2,'#5FAE70',null,0); circ(-4,-6,2,'#5FAE70',null,0);
     circ(6,1,2,'#5FAE70',null,0); circ(12,1,2,'#5FAE70',null,0);
   } else if(app==='food'){
-    ctx.fillStyle='#FFFDF6'; ctx.beginPath(); ctx.arc(0,2,18,0,Math.PI); ctx.fill();
-    rrect(-18,-8,36,7,3,'#FFFDF6');
-    ctx.strokeStyle='#FFFDF6'; ctx.lineWidth=2.4; ctx.lineCap='round';
-    ctx.beginPath(); ctx.moveTo(-9,-20); ctx.quadraticCurveTo(-15,-27,-9,-34); ctx.moveTo(5,-20); ctx.quadraticCurveTo(-1,-27,5,-34); ctx.stroke();
-    ctx.fillStyle='#5D9FD6'; ctx.font='800 32.8px "Douyin Sans",sans-serif'; ctx.textAlign='center'; ctx.fillText('饿',0,8);
+    /* v1000：「饿」字原来压在碗面上、蒸汽又顶出蓝底方块；改成干净的碗+短蒸汽，字交给下方页签 */
+    ctx.strokeStyle='#FFFDF6'; ctx.lineWidth=2.6; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(-8,-12); ctx.quadraticCurveTo(-13,-18,-8,-24);
+    ctx.moveTo(3,-12); ctx.quadraticCurveTo(-2,-18,3,-24); ctx.stroke();
+    ctx.fillStyle='#FFFDF6';
+    ctx.beginPath(); ctx.arc(0,8,16,0,Math.PI); ctx.fill();
+    rrect(-17,3,34,7,3,'#FFFDF6');
     ctx.textAlign='left';
   } else if(app==='shop'){
     ctx.fillStyle='#FFFDF6'; ctx.font='900 33px "Douyin Sans","PingFang SC",sans-serif'; ctx.textAlign='center';
@@ -17680,7 +17682,7 @@ function drawCover(t){
   })();
   /* v805：封面右下角版本号角标，两边核对版本用（最后画，不被场景盖住） */
   try{ ctx.save(); ctx.textAlign='right'; ctx.font='700 34.3px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v999',W-14,H-10); ctx.restore(); }catch(e){}
+    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v1000',W-14,H-10); ctx.restore(); }catch(e){}
 }
 
 function drawBigTree(t){
@@ -28563,7 +28565,7 @@ function drawMapPanel(t){
     {t:'公园',face:'#EDF3C6',head:'#B4C86E',deep:'#5F7434',kind:'park',
      lines:['散步：慢慢回心情','广场舞：跟着一起跳','长椅边：可以乞讨','苹果树：摘苹果','垃圾桶：翻点小东西']},
     {t:'池塘',face:'#D3E8F6',head:'#84B2D8',deep:'#3E6A8F',kind:'pond',
-     lines:['从公园再往右走到','钓鱼：要先去买钓竿','橘子树：摘橘子','冬天湖面会结冰','冰上可以走两步']}
+     lines:['从公园再往右走到池塘','钓鱼：要先去买钓竿','橘子树：摘橘子','冬天湖面会结冰','冰上可以走两步']}
   ];
   var bw=268, gap=10, bx=c.x+28, by=c.y+330, bh=248;
   var mapY=c.y+120, ih=112, iy=mapY+16, iw=224;
@@ -28708,7 +28710,7 @@ function drawGalGlyph(key,x,y,s){
 }
 function drawGalleryStrip(c,noTitle){
   var pad=40, gap=14, n=GALLERY.length, w=(c.w-pad*2-gap*(n-1))/n, chH=50;
-  var y0=c.y+c.h-72;
+  var y0=c.y+c.h-66;   /* v1000：整条下移 6px，说明行不再压住最后一行照片卡 */
   ctx.textAlign='center';
   ctx.fillStyle='#8A6440'; ctx.font='700 25px "Douyin Sans","PingFang SC",sans-serif';
   if(!noTitle){ ctx.fillStyle='rgba(190,150,105,0.28)'; ctx.fillRect(c.x+40,y0-24,c.w-80,1.5); ctx.fillStyle='#8A6440'; ctx.fillText('拍照图鉴 '+galCount()+'/'+n+(galCount()>=n?' · 已集齐':' · 集齐送 100 金币'),c.x+c.w/2,y0-6); }
@@ -28791,7 +28793,7 @@ function drawAlbumPanel(){
 
   var pad=40, gap=24, cols=3, gut=20;   /* v991：右侧留一条 20px 槽给滚动条，别压在照片卡上 */
   var cw=(c.w-pad*2-gut-gap*(cols-1))/cols;
-  var rh=168, gx=c.x+pad, gy=c.y+110, lh=rh*2+gap;
+  var rh=162, gx=c.x+pad, gy=c.y+110, lh=rh*2+gap;   /* v1000：168→162，给底部图鉴条让出间距 */
   var rows=Math.ceil(photos.length/cols);
   albumMax=Math.max(0, rows*rh+gap*(rows-1)-lh);
   albumScroll=Math.max(0, Math.min(albumScroll, albumMax));
@@ -28838,7 +28840,7 @@ function drawAlbumPanel(){
   /* 双击放大查看 */
   if(albumZoom>=0&&photos[albumZoom]){
     var zp=photos[albumZoom];
-    ctx.fillStyle='rgba(20,14,10,0.78)'; ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='rgba(20,14,10,0.93)'; ctx.fillRect(0,0,W,H);   /* v1000：加深遮罩，底下相册按钮不再透出来压住提示字 */
     var zw=820, zh=Math.round(zw*0.5625), zx=(W-zw)/2, zy=(H-zh)/2-20;
     ctx.fillStyle='#FFF9EC'; rrect(zx-18,zy-18,zw+36,zh+36,24); ctx.fill();
     ctx.strokeStyle='rgba(190,150,105,0.6)'; ctx.lineWidth=3; rrect(zx-18,zy-18,zw+36,zh+36,24); ctx.stroke();
@@ -28954,6 +28956,31 @@ function drawClothGlyph(id){
   }
 }
 /* ---- 图鉴收集面板 ---- */
+var colFitCanvas=null, _colFitCache={};
+/* v1000：食物/菜谱里的大图标（如草莓奶油蛋糕实测 109px 高）会顶出卡片、压住「还没收集到」 */
+function colIconFit(key,id,item){
+  var k=key+'|'+id, v=_colFitCache[k];
+  if(v) return v;
+  v=[2.88,0];
+  try{
+    if(!colFitCanvas){ colFitCanvas=document.createElement('canvas'); colFitCanvas.width=240; colFitCanvas.height=240; }
+    var oc=colFitCanvas.getContext('2d'), sv=ctx, S=240, C=S/2;
+    oc.clearRect(0,0,S,S); ctx=oc;
+    drawItemIcon(item,C,C,1,true);
+    ctx=sv;
+    var d=oc.getImageData(0,0,S,S).data, x0=S,y0=S,x1=-1,y1=-1;
+    for(var y=0;y<S;y++){ for(var x=0;x<S;x++){ if(d[(y*S+x)*4+3]>8){ if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; } } }
+    if(x1>=0){
+      var w=x1-x0+1, h=y1-y0+1, cap=58;
+      if(Math.max(w,h)*2.88>cap){
+        var e=cap/Math.max(w,h);
+        v=[e,-(((y0+y1)/2)-C)*e];
+      }
+    }
+  }catch(e){}
+  _colFitCache[k]=v;
+  return v;
+}
 function drawCollectionIcon(key,id,cx,cy){
   if(key==='pets'){
     ctx.save(); ctx.translate(cx,cy+6); ctx.scale(1.35,1.35);
@@ -28983,7 +29010,8 @@ function drawCollectionIcon(key,id,cx,cy){
     item.rid=id; if(r){ item.name=r.name; item.dish=r.dish; }
   }
   else if(key==='fish'){ item.fish=true; }
-  drawItemIcon(item,cx,cy,2.4);
+  var _cf=colIconFit(key,id,item);
+  drawItemIcon(item,cx,cy+_cf[1],_cf[0],true);
 }
 function drawCollectionPanel(){
   ctx.fillStyle='rgba(46,32,20,0.55)'; ctx.fillRect(0,0,W,H);
