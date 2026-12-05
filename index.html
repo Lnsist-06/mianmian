@@ -17739,7 +17739,7 @@ function drawCover(t){
   })();
   /* v805：封面右下角版本号角标，两边核对版本用（最后画，不被场景盖住） */
   try{ ctx.save(); ctx.textAlign='right'; ctx.font='700 34.3px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v1011',W-14,H-10); ctx.restore(); }catch(e){}
+    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v1012',W-14,H-10); ctx.restore(); }catch(e){}
 }
 
 function drawBigTree(t){
@@ -23085,12 +23085,12 @@ function drawWeather(t){
   var nf=nightFactor(), night=isNight(), wsi=seasonIndex();
   /* 每个室外场景的云位置都不一样，换场景时天空也跟着换 */
   var cSpots = outRoom==='shop'
-    ? [[150,150,1.00],[545,94,0.88],[990,178,0.78]]
+    ? [[150,150,1.00],[790,118,0.88],[990,178,0.78]]
     : outRoom==='park'
-    ? [[275,86,0.92],[700,140,1.00],[1085,190,0.74]]
+    ? [[275,86,0.92],[700,168,1.00],[1085,190,0.74]]
     : outRoom==='pond'
     ? [[105,158,0.80],[445,76,1.00],[855,126,0.88]]
-    : [[205,112,1.02],[620,76,0.84],[900,152,0.72]];
+    : [[205,112,1.02],[470,158,0.84],[900,152,0.72]];   /* v1012：原来中间那朵在 (620,76)，正压在房间标题牌上，挪到左下空处 */
   if(weather==='sun'){
     /* 晴天也有几朵软白云，天空不空 */
     for(var ci=0;ci<cSpots.length;ci++) drawCuteCloud(cSpots[ci][0],cSpots[ci][1],cSpots[ci][2],mixHex('#FFFDF7','#46506A',nf),false);
@@ -36009,6 +36009,45 @@ function __auName(n){   /* v1003：拍卖会里的「拍卖师 / 你 / NPC 名�
           '二号兔身上没穿衣服，洗衣机里空空的，没什么可洗的～':'2番うさぎは何も着てないよ。洗濯機は空っぽ'};
   for(var k in en){ if(I18N_EN[k]===undefined) I18N_EN[k]=en[k]; }
   for(var k2 in jp){ if(I18N_JP[k2]===undefined) I18N_JP[k2]=jp[k2]; }
+})();
+/* v1012：存档页整句、FPS 行「自动」在英/日下还是中文，补词条与整句规则 */
+(function(){
+  var _en={'未连接':'Offline','等待同步':'Waiting','已识别':'Recognized',
+           '同步失败，稍后重试':'Sync failed, retrying','已同步':'Synced',
+           '已连接':'Connected','正在验证':'Verifying','已恢复':'Restored',
+           '当前云档已删除':'Cloud save deleted','存档打包失败':'Failed to pack save',
+           '存档太大，云端没存':'Save too large for cloud',
+           '自动同步：每分钟':'Auto-sync: every minute','自动同步：进入游戏后':'Auto-sync: after entering the game'};
+  var _jp={'未连接':'オフライン','等待同步':'同期待ち','已识别':'認識済み',
+           '同步失败，稍后重试':'同期失敗・あとで再試行','已同步':'同期済み','已连接':'接続済み',
+           '正在验证':'確認中','已恢复':'復元済み','当前云档已删除':'クラウドセーブを削除しました',
+           '存档打包失败':'セーブの梱包に失敗','存档太大，云端没存':'セーブが大きすぎて保存できません',
+           '自动同步：每分钟':'自動同期：毎分','自动同步：进入游戏后':'自動同期：ゲーム開始後'};
+  for(var k in _en){ if(I18N_EN[k]===undefined) I18N_EN[k]=_en[k]; }
+  for(var k2 in _jp){ if(I18N_JP[k2]===undefined) I18N_JP[k2]=_jp[k2]; }
+  function _codeOf(x){
+    var v=String(x).replace(/（[^）]*）\s*$/,'').trim();
+    return /^\d+$/.test(v)?v:__trCore(v);
+  }
+  function _unshift(lang,re,to){ try{ if(I18N_RULES[lang]) I18N_RULES[lang].unshift([re,to]); }catch(e){} }
+  _unshift('en',/^已同步 (\d{1,2}:\d{2})$/,'Synced $1');
+  _unshift('jp',/^已同步 (\d{1,2}:\d{2})$/,'同期済み $1');
+  _unshift('en',/^已连接 (\d{4})$/,'Connected $1');
+  _unshift('jp',/^已连接 (\d{4})$/,'接続済み $1');
+  _unshift('en',/^正在验证 (\d{4})$/,'Verifying $1');
+  _unshift('jp',/^正在验证 (\d{4})$/,'確認中 $1');
+  _unshift('en',/^已恢复 (\d{4})（云端最高第(\d+)天）$/,'Restored $1 (cloud day $2)');
+  _unshift('jp',/^已恢复 (\d{4})（云端最高第(\d+)天）$/,'復元 $1（クラウド最高 $2 日目）');
+  _unshift('en',/^存档码 (.+?)　云端 (.+)$/,function(m){
+    var tag=/4399/.test(String(m[1]))?' (4399)':'';
+    return 'Save code '+_codeOf(m[1])+tag+' · Cloud '+__trCore(m[2]);
+  });
+  _unshift('jp',/^存档码 (.+?)　云端 (.+)$/,function(m){
+    var tag=/4399/.test(String(m[1]))?'（4399）':'';
+    return 'セーブコード '+_codeOf(m[1])+tag+'　クラウド '+__trCore(m[2]);
+  });
+  _unshift('en',/^(\d+(?:\.\d+)?) FPS · 自动 (\d+)×(\d+)$/,'$1 FPS · Auto $2×$3');
+  _unshift('jp',/^(\d+(?:\.\d+)?) FPS · 自动 (\d+)×(\d+)$/,'$1 FPS · 自動 $2×$3');
 })();
 function __trCore(s){
   var d = (LANG==='en')?I18N_EN:(LANG==='jp'?I18N_JP:null);
