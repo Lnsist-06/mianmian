@@ -4085,8 +4085,9 @@ function drawPhoneWechat(){
       ctx.fillText(phoneEllipsis(pn,150,'800 37.4px "Douyin Sans"'),sx+82,py2+30);
       /* v817：昵称旁边显示在线/离线 */
       ctx.font='700 28.1px "Douyin Sans","PingFang SC",sans-serif';
-      if(rtPeerOnline(pn)){ ctx.fillStyle='#5CAF7D'; ctx.textAlign='right'; ctx.fillText('● 在线',sx+sw-30,py2+30); }
-      else { ctx.fillStyle='#B9A896'; ctx.textAlign='right'; ctx.fillText('○ 离线',sx+sw-30,py2+30); }
+      var _stX=sx+sw-30-(pd.unread>0?34:0);   /* v1001：有未读红点时状态字往左让，红点不再盖住「离线」 */
+      if(rtPeerOnline(pn)){ ctx.fillStyle='#5CAF7D'; ctx.textAlign='right'; ctx.fillText('● 在线',_stX,py2+30); }
+      else { ctx.fillStyle='#B9A896'; ctx.textAlign='right'; ctx.fillText('○ 离线',_stX,py2+30); }
       ctx.textAlign='left';
       var lm2=pd.msgs[pd.msgs.length-1];
       ctx.font='600 31.2px "Douyin Sans","PingFang SC",sans-serif'; ctx.fillStyle='#94745E';
@@ -4102,7 +4103,7 @@ function drawPhoneWechat(){
     }
     return;
   }
-  var per=3, y0=sy+112+56+14, rh=92;   /* v833：好友列表紧跟页签，像微信一样不留大空隙 */
+  var per=3, y0=sy+112+56+14, rh=104;   /* v1001：92→104，三行字（名字/店名/最后一句话）不再压到卡片下边框 */
   if(!friends.length){
     drawPhoneAvatar('rabbit',sx+sw/2,sy+212,34,'#F7D9C8');   /* v999：耳朵原来顶进页签栏 */
     ctx.textAlign='center'; ctx.fillStyle='#6B4436'; ctx.font='800 42.1px "Douyin Sans","PingFang SC",sans-serif';
@@ -4114,14 +4115,14 @@ function drawPhoneWechat(){
     for(var i=phonePage*per;i<Math.min(friends.length,(phonePage+1)*per);i++){
       var f=friends[i], y=y0+(i-phonePage*per)*rh;
       rrect(sx+14,y,sw-28,rh-8,16,'rgba(255,255,255,0.76)','rgba(190,145,120,0.22)',1);
-      drawPhoneAvatar(f.kind,sx+48,y+31,22,'#F8D9C8');
+      drawPhoneAvatar(f.kind,sx+48,y+38,22,'#F8D9C8');
       ctx.textAlign='left'; ctx.fillStyle='#6B4436'; ctx.font='800 37.4px "Douyin Sans","PingFang SC",sans-serif';
-      ctx.fillText(phoneEllipsis(f.name,190,'800 37.4px "Douyin Sans"'),sx+82,y+30);
+      ctx.fillText(phoneEllipsis(f.name,300,'800 37.4px "Douyin Sans"'),sx+82,y+32);   /* v1001：190→300，「便利店老板娘」不再被截成「便利店老…」 */
       ctx.font='600 28.1px "Douyin Sans","PingFang SC",sans-serif'; ctx.fillStyle='#A37B62';
-      ctx.fillText(f.title,sx+82,y+56);
+      ctx.fillText(f.title,sx+82,y+62);
       var lm=phoneLastMessage(f.key);
       ctx.font='600 31.2px "Douyin Sans","PingFang SC",sans-serif'; ctx.fillStyle='#94745E';
-      ctx.fillText(phoneEllipsis(lm?lm.text:'还没聊过，打个招呼吧',250,'600 31.2px "Douyin Sans"'),sx+82,y+78);
+      ctx.fillText(phoneEllipsis(lm?lm.text:'还没聊过，打个招呼吧',360,'600 31.2px "Douyin Sans"'),sx+82,y+88);
       var un=Math.max(0,Number(phoneData.unread[f.key])||0);
       if(un>0){ circ(sx+sw-34,y+28,11,'#E96B66','rgba(160,60,60,0.25)',1); ctx.fillStyle='#FFF'; ctx.font='800 28.1px "Douyin Sans",sans-serif'; ctx.textAlign='center'; ctx.fillText(un>9?'9+':String(un),sx+sw-34,y+32); }
       phoneUI.hit.push({kind:'friend',data:{key:f.key},x:sx+14,y:y,w:sw-28,h:rh-8});
@@ -4307,7 +4308,12 @@ function drawPhoneStock(){
     circ(sx+44,ry+34,20,'#FFF0DA','rgba(220,150,110,0.28)',1);
     ctx.fillStyle=_up?'#D9604F':'#4E9A6A'; ctx.font='800 31.2px "Douyin Sans",sans-serif'; ctx.textAlign='center'; ctx.fillText(_up?'涨':'跌',sx+44,ry+38);
     ctx.textAlign='left'; ctx.fillStyle='#6B4436'; ctx.font='800 32.8px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillText(st.name+' · 持有 '+stockHold[row.i]+' 股',sx+74,ry+26);
+    /* v1001：长股票名（英文名尤其长）会压到「买 1 股」按钮上；先按最终语言量宽，超了缩字号 */
+    var _snTxt=st.name+' · 持有 '+stockHold[row.i]+' 股';
+    var _snShow=(typeof trText==='function')?trText(_snTxt):_snTxt, _snMax=264;
+    var _snW=ctx.measureText(_snShow).width;
+    if(_snW>_snMax){ ctx.font='800 '+Math.max(19,32.8*_snMax/_snW).toFixed(1)+'px "Douyin Sans","PingFang SC",sans-serif'; }
+    ctx.fillText(_snShow,sx+74,ry+26);
     ctx.font='600 26.5px "Douyin Sans","PingFang SC",sans-serif';
     ctx.fillStyle=_up?'#C4564C':'#4E9A6A';   /* v991：红涨绿跌，和左侧徽章统一 */
     ctx.fillText('¥'+st.price+'（今日 '+(_up?'+':'')+chg.toFixed(1)+'）',sx+74,ry+50);
@@ -17682,7 +17688,7 @@ function drawCover(t){
   })();
   /* v805：封面右下角版本号角标，两边核对版本用（最后画，不被场景盖住） */
   try{ ctx.save(); ctx.textAlign='right'; ctx.font='700 34.3px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v1000',W-14,H-10); ctx.restore(); }catch(e){}
+    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v1001',W-14,H-10); ctx.restore(); }catch(e){}
 }
 
 function drawBigTree(t){
@@ -29051,13 +29057,14 @@ function drawCollectionPanel(){
 
   var cur=cat[collectionTab]||cat[0];
   var list=cur.list;
-  var pad=40, gx=c.x+pad, gy=c.y+166, lh=356, cols=3, cw=(c.w-pad*2-24*(cols-1))/cols, rh=104;
+  var pad=40, gx=c.x+pad, gy=c.y+166, lh=356, cols=3, rh=104;
   var rows=Math.ceil(list.length/cols);
   var totalH=rows*rh+20*(rows-1);
   collectionMax=Math.max(0,totalH-lh);
+  var gw=c.w-pad*2-(collectionMax>0?16:0), cw=(gw-24*(cols-1))/cols;   /* v1001：可滚动时给右边滚动条留 16px，别压在第三列卡片右缘 */
   collectionScroll=Math.max(0,Math.min(collectionScroll,collectionMax));
   ctx.save();
-  ctx.beginPath(); ctx.rect(gx,gy-10,c.w-pad*2,lh+10); ctx.clip();
+  ctx.beginPath(); ctx.rect(gx,gy-10,gw,lh+10); ctx.clip();
   for(var i=0;i<list.length;i++){
     var it=list[i], owned=collectOwned(cur.key,it.id);
     var col=i%cols, row=Math.floor(i/cols);
@@ -29082,7 +29089,7 @@ function drawCollectionPanel(){
     ctx.textAlign='left';
   }
   ctx.restore();
-  if(collectionMax>0) drawScrollbar(gx+(c.w-pad*2)-14,gy,lh,collectionScroll,collectionMax,totalH);
+  if(collectionMax>0) drawScrollbar(gx+gw+4,gy,lh,collectionScroll,collectionMax,totalH);   /* v1001：滚动条移到网格右侧空档 */
 }
 
 /* ---- 日常回顾日记面板 ---- */
@@ -29423,7 +29430,7 @@ function drawPetPanel(){
   bar(290,petFed,'#8FD9C8','饱食');
   ctx.textAlign='left'; ctx.font='600 26.5px "Douyin Sans","PingFang SC",sans-serif'; ctx.fillStyle='#9A7B55';
   ctx.fillText(p.follow?'当前：正跟着你出门':'当前：留在家里',560,330);
-  ctx.fillText('碗里还有 '+bowlFood+' 份粮',560,358);
+  ctx.fillText(LANG==='zh'?('碗里还有 '+bowlFood+' 份粮'):(LANG==='jp'?('ごはん入れに '+bowlFood+' 個'):('Bowl has '+bowlFood+' left')),560,358);   /* v1001：这行是拼出来的，走不了词典，按语言直接拼 */
   /* 左侧形象：点一下即跟随/留守，并自动关闭面板 */
   petUI.img={x:362,y:172,w:180,h:180};
   /* 标题名字：点一下即可改名 */
@@ -35619,6 +35626,17 @@ function _clothLine(wl, season, desc){
   return (LANG==='en'?'Warm ':'暖')+wl+' · '+s+' · '+t;
 }
 var __TRC = {zh:{},en:{},jp:{}};
+/* v1001：宠物面板的文案之前漏进词典，英文/日文下整屏还是中文 */
+(function(){
+  var en={'点名字可以改名':'Tap the name to rename','当前：正跟着你出门':'Out and about with you','当前：留在家里':'Staying at home',
+          '抱起来 ·Y':'Pick up ·Y','放下 ·Y':'Put down ·Y','摸摸它 ·X':'Pet it ·X','弃养':'Give away',
+          '心情':'Mood','饱食':'Fullness'};
+  var jp={'点名字可以改名':'名前をタップで変更','当前：正跟着你出门':'いま一緒におでかけ中','当前：留在家里':'おうちでるすばん',
+          '抱起来 ·Y':'抱っこ ·Y','放下 ·Y':'おろす ·Y','摸摸它 ·X':'なでる ·X','弃养':'手放す',
+          '心情':'きもち','饱食':'まんぷく'};
+  for(var k in en){ if(I18N_EN[k]===undefined) I18N_EN[k]=en[k]; }
+  for(var k2 in jp){ if(I18N_JP[k2]===undefined) I18N_JP[k2]=jp[k2]; }
+})();
 function __trCore(s){
   var d = (LANG==='en')?I18N_EN:(LANG==='jp'?I18N_JP:null);
   if(!d) return s;
