@@ -4059,55 +4059,14 @@ function rtHandleVisit(m,name){
 function drawPhoneWechat(){
   drawPhoneHeader('微聊',null);
   var sx=PHONE_SX,sy=PHONE_SY,sw=PHONE_SW,sh=PHONE_SH;
-  /* v773：分区标签 */
-  var tabY=sy+112, tw=(sw-40)/2;
-  var tabNpc=phoneWechatTab==='npc';
-  rrect(sx+20,tabY,tw,44,12,tabNpc?'#FFD7DE':'rgba(255,255,255,0.75)',tabNpc?'rgba(200,120,140,0.3)':'rgba(190,145,120,0.25)',1);
-  ctx.textAlign='center'; ctx.fillStyle=tabNpc?'#7A4350':'#A37B62'; ctx.font='800 34.3px "Douyin Sans","PingFang SC",sans-serif';
+  /* v1007：删掉「好友」页签——房间里的真人好友统一从封面「多人游戏」看，微聊只留店里的朋友聊天 */
+  phoneWechatTab='npc';
+  var tabY=sy+112, tw=sw-40;
+  rrect(sx+20,tabY,tw,44,12,'#FFD7DE','rgba(200,120,140,0.3)',1);
+  ctx.textAlign='center'; ctx.fillStyle='#7A4350'; ctx.font='800 34.3px "Douyin Sans","PingFang SC",sans-serif';
   ctx.fillText('好友聊天',sx+20+tw/2,tabY+28);
-  phoneUI.hit.push({kind:'wtab',data:{tab:'npc'},x:sx+20,y:tabY,w:tw,h:44});
-  rrect(sx+20+tw+8,tabY,tw,44,12,!tabNpc?'#D6F2DF':'rgba(255,255,255,0.75)',!tabNpc?'rgba(110,160,120,0.35)':'rgba(190,145,120,0.25)',1);
-  ctx.fillStyle=!tabNpc?'#4C7A5C':'#A37B62';
-  ctx.fillText('好友'+(rt.unread>0?' ('+rt.unread+')':''),sx+20+tw+8+tw/2,tabY+28);
-  phoneUI.hit.push({kind:'wtab',data:{tab:'real'},x:sx+20+tw+8,y:tabY,w:tw,h:44});
   ctx.textAlign='left';
   var friends=phoneFriendsSorted();
-  if(!tabNpc){
-    /* v946：填 IP / 樱花地址那套已删除，联机统一走封面「多人游戏」 */
-    var _ly=sy+112+56;
-    rrect(sx+14,_ly,sw-28,72,16,'rgba(255,255,255,0.82)','rgba(190,145,120,0.25)',1);
-    ctx.textAlign='center'; ctx.fillStyle='#6B4436'; ctx.font='800 30px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillText(coop.room?('房间 '+coop.code+' · '+coopPlayerCount()+'人'):'从封面「多人游戏」开房或加入',sx+sw/2,_ly+46);
-    ctx.textAlign='left';
-    var gy=_ly+92;
-    var names=rtPeerNames();
-    for(var pi=0;pi<names.length;pi++){
-      var pn=names[pi], pd=rtPeers()[pn], py2=gy+(pi*78);
-      if(py2>sy+sh-140) break;
-      rrect(sx+14,py2,sw-28,70,16,'rgba(255,255,255,0.76)','rgba(190,145,120,0.22)',1);
-      drawPhoneAvatar('rabbit',sx+48,py2+35,22,'#D6F2DF');
-      ctx.textAlign='left'; ctx.fillStyle='#6B4436'; ctx.font='800 37.4px "Douyin Sans","PingFang SC",sans-serif';
-      ctx.fillText(phoneEllipsis(pn,150,'800 37.4px "Douyin Sans"'),sx+82,py2+30);
-      /* v817：昵称旁边显示在线/离线 */
-      ctx.font='700 28.1px "Douyin Sans","PingFang SC",sans-serif';
-      var _stX=sx+sw-30-(pd.unread>0?34:0);   /* v1001：有未读红点时状态字往左让，红点不再盖住「离线」 */
-      if(rtPeerOnline(pn)){ ctx.fillStyle='#5CAF7D'; ctx.textAlign='right'; ctx.fillText('● 在线',_stX,py2+30); }
-      else { ctx.fillStyle='#B9A896'; ctx.textAlign='right'; ctx.fillText('○ 离线',_stX,py2+30); }
-      ctx.textAlign='left';
-      var lm2=pd.msgs[pd.msgs.length-1];
-      ctx.font='600 31.2px "Douyin Sans","PingFang SC",sans-serif'; ctx.fillStyle='#94745E';
-      ctx.fillText(phoneEllipsis(lm2?(lm2.from==='me'?'我：'+lm2.t:lm2.t):'点开和'+pn+'私聊',250,'600 31.2px "Douyin Sans"'),sx+82,py2+56);
-      if(pd.unread>0){ circ(sx+sw-34,py2+28,11,'#E96B66','rgba(160,60,60,0.25)',1); ctx.fillStyle='#FFF'; ctx.font='800 28.1px "Douyin Sans",sans-serif'; ctx.textAlign='center'; ctx.fillText(pd.unread>9?'9+':String(pd.unread),sx+sw-34,py2+32); }
-      phoneUI.hit.push({kind:'peer',data:{name:pn},x:sx+14,y:py2,w:sw-28,h:70});
-      ctx.textAlign='left';
-    }
-    if(!names.length){
-      ctx.textAlign='center'; ctx.fillStyle='#A37B62'; ctx.font='600 31.2px "Douyin Sans","PingFang SC",sans-serif';
-      ctx.fillText('约一个房间码，好友进来就会出现在这里',sx+sw/2,gy+40);
-      ctx.textAlign='left';
-    }
-    return;
-  }
   var per=3, y0=sy+112+56+14, rh=104;   /* v1001：92→104，三行字（名字/店名/最后一句话）不再压到卡片下边框 */
   if(!friends.length){
     drawPhoneAvatar('rabbit',sx+sw/2,sy+212,34,'#F7D9C8');   /* v999：耳朵原来顶进页签栏 */
@@ -17751,7 +17710,7 @@ function drawCover(t){
   })();
   /* v805：封面右下角版本号角标，两边核对版本用（最后画，不被场景盖住） */
   try{ ctx.save(); ctx.textAlign='right'; ctx.font='700 34.3px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v1006',W-14,H-10); ctx.restore(); }catch(e){}
+    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v1007',W-14,H-10); ctx.restore(); }catch(e){}
 }
 
 function drawBigTree(t){
