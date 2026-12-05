@@ -4102,7 +4102,7 @@ function drawPhoneWechat(){
   }
   var per=3, y0=sy+112+56+14, rh=92;   /* v833：好友列表紧跟页签，像微信一样不留大空隙 */
   if(!friends.length){
-    drawPhoneAvatar('rabbit',sx+sw/2,sy+196,34,'#F7D9C8');
+    drawPhoneAvatar('rabbit',sx+sw/2,sy+212,34,'#F7D9C8');   /* v999：耳朵原来顶进页签栏 */
     ctx.textAlign='center'; ctx.fillStyle='#6B4436'; ctx.font='800 42.1px "Douyin Sans","PingFang SC",sans-serif';
     ctx.fillText('通讯录还空着',sx+sw/2,sy+306);
     ctx.font='600 32.8px "Douyin Sans","PingFang SC",sans-serif'; ctx.fillStyle='#A37B62';
@@ -4231,14 +4231,14 @@ function drawPhoneFood(){
   if(phoneData.orders.length){
     var o=phoneData.orders[0];
     var left=Math.max(0,Math.ceil((o.due-Date.now())/1000));
-    rrect(sx+16,y,sw-32,48,14,'#FFF0DA','rgba(220,150,90,0.3)',1);
+    rrect(sx+16,y,sw-32,64,14,'#FFF0DA','rgba(220,150,90,0.3)',1);   /* v999：两行字塞 48 高卡片，第一行顶出去、第二行被裁 */
     ctx.textAlign='left'; ctx.fillStyle='#8E5A45'; ctx.font='800 32.8px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillText('骑手正在路上 · '+o.food,sx+30,y+20);
+    ctx.fillText('骑手正在路上 · '+o.food,sx+30,y+26);
     ctx.font='600 28.1px "Douyin Sans","PingFang SC",sans-serif'; ctx.fillStyle='#A37B62';
-    ctx.fillText(phoneData.orders.length>1?('还有 '+(phoneData.orders.length-1)+' 单在排队'):'约 '+left+' 秒后送到门口',sx+30,y+40);
-    circ(sx+sw-42,y+24,10,'#F6B672','rgba(200,120,60,0.25)',1);
-    ctx.fillStyle='#FFF'; ctx.font='800 31.2px "Douyin Sans",sans-serif'; ctx.textAlign='center'; ctx.fillText('饿',sx+sw-42,y+28);
-    y+=58;
+    ctx.fillText(phoneData.orders.length>1?('还有 '+(phoneData.orders.length-1)+' 单在排队'):'约 '+left+' 秒后送到门口',sx+30,y+56);
+    circ(sx+sw-42,y+32,10,'#F6B672','rgba(200,120,60,0.25)',1);
+    ctx.fillStyle='#FFF'; ctx.font='800 31.2px "Douyin Sans",sans-serif'; ctx.textAlign='center'; ctx.fillText('饿',sx+sw-42,y+36);
+    y+=74;
   }
   var rh=92;
   /* v703：饿了列表改成上下滑动，和拼夕夕一样 */
@@ -4355,7 +4355,24 @@ function drawPhoneBank(){
   if(_bw>_bMax){ ctx.font='600 '+Math.max(18,28.1*_bMax/_bw).toFixed(1)+'px "Douyin Sans","PingFang SC",sans-serif'; }
   ctx.fillText(_bLine,cx,sy+330,_bMax); ctx.textAlign='left';   /* v988：这行居中，别偏在左边 */
 }
+/* v999：列表被裁的半行文字（饿了底部 4px 残条等）用渐隐盖掉 */
+function phoneListEdgeFade(listTop,listBottom){
+  var sx=PHONE_SX,sw=PHONE_SW,sy=PHONE_SY,sh=PHONE_SH;
+  function cAt(y,a){ var t=Math.max(0,Math.min(1,(y-sy)/sh));
+    return 'rgba(255,'+Math.round(247-6*t)+','+Math.round(236-6*t)+','+a+')'; }
+  if(phoneScroll>4){
+    var h=28,g=ctx.createLinearGradient(0,listTop,0,listTop+h);
+    g.addColorStop(0,cAt(listTop,1)); g.addColorStop(0.25,cAt(listTop+7,0.92)); g.addColorStop(1,cAt(listTop+h,0));
+    ctx.fillStyle=g; ctx.fillRect(sx+10,listTop,sw-18,h);
+  }
+  if(phoneScrollMax>0&&phoneScroll<phoneScrollMax-4){
+    var h2=30,g2=ctx.createLinearGradient(0,listBottom-h2,0,listBottom);
+    g2.addColorStop(0,cAt(listBottom-h2,0)); g2.addColorStop(0.72,cAt(listBottom-8,0.74)); g2.addColorStop(1,cAt(listBottom,1));
+    ctx.fillStyle=g2; ctx.fillRect(sx+10,listBottom-h2,sw-18,h2);
+  }
+}
 function drawPhoneScrollBar(listTop,listBottom){
+  phoneListEdgeFade(listTop,listBottom);
   if(phoneScrollMax<=0) return;
   var sx=PHONE_SX,sw=PHONE_SW;
   var tx=sx+sw-7, ty=listTop+4, th=Math.max(24,listBottom-listTop-8);   /* v991：右移到按钮外面，不再压按钮 */
@@ -4488,17 +4505,17 @@ function drawPhoneMusic(t){
   ctx.beginPath(); ctx.moveTo(art.x+art.w/2+16,art.y+50); ctx.lineTo(art.x+art.w/2+16,art.y+96); ctx.moveTo(art.x+art.w/2+16,art.y+50); ctx.lineTo(art.x+art.w/2+42,art.y+45); ctx.lineTo(art.x+art.w/2+42,art.y+88); ctx.stroke();
   circ(art.x+art.w/2+6,art.y+99,9,'#FFFDF6',null,0); circ(art.x+art.w/2+32,art.y+91,9,'#FFFDF6',null,0);
   ctx.textAlign='center'; ctx.fillStyle='#6B4436'; ctx.font='800 39px "Douyin Sans","PingFang SC",sans-serif';
-  ctx.fillText(audioName||'树屋晨光',sx+sw/2,sy+292);
+  ctx.fillText(audioName||'树屋晨光',sx+sw/2,sy+300);   /* v999：标题下移，别再压封面和副标题 */
   ctx.font='600 28.1px "Douyin Sans","PingFang SC",sans-serif'; ctx.fillStyle='#A37B62';
-  ctx.fillText('绵绵的轻音乐 · 3 首原创',sx+sw/2,sy+310);
-  var pb={x:sx+36,y:sy+328,w:sw-72,h:6};
+  ctx.fillText('绵绵的轻音乐 · 3 首原创',sx+sw/2,sy+332);
+  var pb={x:sx+36,y:sy+342,w:sw-72,h:6};
   rrect(pb.x,pb.y,pb.w,pb.h,3,'rgba(170,130,110,0.22)');
   var prog=audioDur?Math.max(0,Math.min(1,audioProgress/audioDur)):0;
   rrect(pb.x,pb.y,Math.max(3,pb.w*prog),pb.h,3,'#E47C9E');
   ctx.fillStyle='#A37B62'; ctx.font='600 25px "Douyin Sans",sans-serif';
-  ctx.textAlign='left'; ctx.fillText(fmtTime(audioProgress),pb.x,pb.y+20);
-  ctx.textAlign='right'; ctx.fillText(isFinite(audioDur)&&audioDur>0?fmtTime(audioDur):'--:--',pb.x+pb.w,pb.y+20);   /* v988：没读到时长别显示 0:00 */
-  var play={x:sx+sw/2-24,y:sy+347,w:48,h:48};
+  ctx.textAlign='left'; ctx.fillText(fmtTime(audioProgress),pb.x,pb.y+28);   /* v999：时间行与进度条拉开 */
+  ctx.textAlign='right'; ctx.fillText(isFinite(audioDur)&&audioDur>0?fmtTime(audioDur):'--:--',pb.x+pb.w,pb.y+28);   /* v988：没读到时长别显示 0:00 */
+  var play={x:sx+sw/2-24,y:sy+352,w:48,h:48};
   circ(play.x+24,play.y+24,24,'#F3C9B7','rgba(180,120,95,0.28)',1);
   ctx.fillStyle='#8E5A45'; ctx.font='800 46.8px "Douyin Sans",sans-serif'; ctx.textAlign='center';
   ctx.fillText(audioPlaying?'Ⅱ':'▶',play.x+24,play.y+31);
@@ -4508,12 +4525,12 @@ function drawPhoneMusic(t){
     var r={x:sx+18,y:ly+i*rh,w:sw-36,h:rh-7};
     var on=(i===audioIdx);
     rrect(r.x,r.y,r.w,r.h,13,on?'rgba(243,201,183,0.75)':'rgba(255,255,255,0.68)',on?'rgba(190,120,95,0.45)':'rgba(190,145,120,0.2)',1);
-    ctx.textAlign='left'; ctx.fillStyle=on?'#8E5A45':'#6B4436'; ctx.font=on?'800 32.8px "Douyin Sans","PingFang SC",sans-serif':'700 32.8px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillText((i+1)+'. '+list[i].name,r.x+14,r.y+21);
-    ctx.font='600 25px "Douyin Sans","PingFang SC",sans-serif'; ctx.fillStyle='#A37B62';
-    ctx.fillText(list[i].note||'轻音乐',r.x+14,r.y+38);
-    ctx.textAlign='right'; ctx.fillStyle=on?'#C06070':'#A37B62'; ctx.font='700 28.1px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillText(on?(audioPlaying?'播放中':'已选中'):'点我',r.x+r.w-12,r.y+27);
+    ctx.textAlign='left'; ctx.fillStyle=on?'#8E5A45':'#6B4436'; ctx.font=on?'800 30px "Douyin Sans","PingFang SC",sans-serif':'700 30px "Douyin Sans","PingFang SC",sans-serif';   /* v999：歌名与说明行压字，缩字+拉开行距 */
+    ctx.fillText((i+1)+'. '+list[i].name,r.x+14,r.y+25);
+    ctx.font='600 23px "Douyin Sans","PingFang SC",sans-serif'; ctx.fillStyle='#A37B62';
+    ctx.fillText(list[i].note||'轻音乐',r.x+14,r.y+50);
+    ctx.textAlign='right'; ctx.fillStyle=on?'#C06070':'#A37B62'; ctx.font='700 26px "Douyin Sans","PingFang SC",sans-serif';
+    ctx.fillText(on?(audioPlaying?'播放中':'已选中'):'点我',r.x+r.w-12,r.y+31);
     phoneUI.hit.push({kind:'track',data:{i:i},x:r.x,y:r.y,w:r.w,h:r.h});
     ctx.textAlign='left';
   }
@@ -17663,7 +17680,7 @@ function drawCover(t){
   })();
   /* v805：封面右下角版本号角标，两边核对版本用（最后画，不被场景盖住） */
   try{ ctx.save(); ctx.textAlign='right'; ctx.font='700 34.3px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v998',W-14,H-10); ctx.restore(); }catch(e){}
+    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v999',W-14,H-10); ctx.restore(); }catch(e){}
 }
 
 function drawBigTree(t){
@@ -28322,7 +28339,7 @@ function drawPanel(){
     ctx.font='600 29.6px "Douyin Sans","PingFang SC",sans-serif'; ctx.fillStyle='#9A7B55';
     ctx.textAlign='center';
     var emptyMsg=info.home?'衣柜里还没有衣服，先去服装店买一件吧～':(panel==='washer'?'衣服干干净净的，不用洗啦～':'这里空空的');
-    ctx.fillText(emptyMsg,640,320);
+    ctx.fillText(emptyMsg,640,398);   /* v999：空面板文案原来吊在偏上位置，落到视觉中线 */
     ctx.textAlign='left';
   }
 
@@ -28954,9 +28971,12 @@ function drawCollectionIcon(key,id,cx,cy){
   var item={name:id};
   if(key==='furn'){
     item.tool=id;
-    if(id==='broom'){ drawItemIcon(item,cx,cy-4,1.7); return; }
-    if(id==='phone'){ drawItemIcon(item,cx,cy-10,1.45); return; }
-    drawItemIcon(item,cx,cy,2.0); return;
+    /* v999：锄头/扫把/鱼竿/雨伞/手机按 2.0 缩放会顶出卡片、压住「还没收集到」；
+       按每个图标实测外框统一缩到 56 高以内，并居中在卡片上半区 */
+    var _fit={hoe:[1.217,3.9],can:[1.93,-4],broom:[0.933,-9.1],pan:[2.0,-5],rod:[1.436,-2.6],
+              camera:[2.0,-2],umbrella:[1.474,-3.3],thermo:[1.4,-3.3],phone:[1.04,-3.5]}[id];
+    if(_fit){ drawItemIcon(item,cx,cy+_fit[1],_fit[0]); return; }
+    drawItemIcon(item,cx,cy,1.9); return;
   }
   else if(key==='recipes'){
     var r=cookRecipes.find(function(q){return q.id===id;});
