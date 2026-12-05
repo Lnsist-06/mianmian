@@ -755,10 +755,12 @@ function circ(cx,cy,r,fill,stroke,lw){
 var RES_OPTS=[0,720,1080,1440,2160];
 function resLabel(){
   var r=(typeof S!=='undefined'&&S)?S.res:0;
-  if(!r) return '自动';
-  if(S.resAuto && r) return '自动（'+r+'p）';
-  if(r===2160) return '2160p（4K 级）';
-  if(r===1440) return '1440p（2K）';
+  /* v1016：英文/日文下「自动（720p）」原来是中文，设置-画面里会显示成 Resolution: 自动（720p） */
+  var _zhR=(typeof LANG==='undefined'||LANG==='zh'), _jpR=(typeof LANG!=='undefined'&&LANG==='jp');
+  if(!r) return _zhR?'自动':(_jpR?'自動':'Auto');
+  if(S.resAuto && r) return _zhR?('自动（'+r+'p）'):(_jpR?('自動（'+r+'p）'):('Auto ('+r+'p)'));
+  if(r===2160) return _zhR?'2160p（4K 级）':(_jpR?'2160p（4K級）':'2160p (4K)');
+  if(r===1440) return _zhR?'1440p（2K）':(_jpR?'1440p（2K）':'1440p (2K)');
   if(r===1080) return '1080p';
   return r+'p';
 }
@@ -771,7 +773,11 @@ function cycleRes(){
     S.res=next; S.resManual=1; S.resAuto=0;
   }
   saveSettings(); resize();
-  toast('分辨率已切到 '+resLabel()+'：缓冲 '+cv.width+'×'+cv.height+(S.res&&S.res*W/H>cv.width?'（窗口比这大时会略糊）':''),3.5);
+  if(typeof LANG!=='undefined'&&LANG!=='zh'){
+    toast((LANG==='jp'?'解像度：':'Resolution: ')+resLabel()+(LANG==='jp'?'　／　バッファ ':' / buffer ')+cv.width+'×'+cv.height,3.5);
+  }else{
+    toast('分辨率已切到 '+resLabel()+'：缓冲 '+cv.width+'×'+cv.height+(S.res&&S.res*W/H>cv.width?'（窗口比这大时会略糊）':''),3.5);
+  }
 }
 
 /* 角色亮度：把颜色按系数压暗（不透明度不变），比 ctx.filter 快得多 */
@@ -2570,15 +2576,17 @@ function drawStallUI(t){
     var c=stallCusts[ci];
     drawNPC(c.x,c.y,c.kind,1.35,t||0,1,c.state!=='walk'&&c.state!=='leave');
     ctx.save(); ctx.font='600 17.2px "Douyin Sans","PingFang SC",sans-serif';
-    var nw=ctx.measureText(c.name).width+14, byy=c.y-92;
+    var _cn=trText(c.name);
+    var nw=ctx.measureText(_cn).width+14, byy=c.y-92;
     ctx.fillStyle='rgba(255,255,255,0.82)'; rrect(c.x-nw/2,byy,nw,17,7); ctx.fill();
-    ctx.fillStyle='#6B4A30'; ctx.textAlign='center'; ctx.fillText(c.name,c.x,byy+12); ctx.textAlign='left'; ctx.restore();
+    ctx.fillStyle='#6B4A30'; ctx.textAlign='center'; ctx.fillText(_cn,c.x,byy+12); ctx.textAlign='left'; ctx.restore();
     if(c.bubble){
       ctx.save(); ctx.font='700 20.3px "Douyin Sans","PingFang SC",sans-serif';
-      var bw2=ctx.measureText(c.bubble).width+18;
+      var _cb=trText(c.bubble);
+      var bw2=ctx.measureText(_cb).width+18;
       ctx.fillStyle='rgba(255,244,214,0.95)'; rrect(c.x-bw2/2,c.y-118,bw2,22,9); ctx.fill();
       ctx.strokeStyle='#D9A86A'; ctx.lineWidth=1; rrect(c.x-bw2/2,c.y-118,bw2,22,9); ctx.stroke();
-      ctx.fillStyle='#8A5230'; ctx.textAlign='center'; ctx.fillText(c.bubble,c.x,c.y-102); ctx.textAlign='left'; ctx.restore();
+      ctx.fillStyle='#8A5230'; ctx.textAlign='center'; ctx.fillText(_cb,c.x,c.y-102); ctx.textAlign='left'; ctx.restore();
     }
   }
   /* 谈价面板 */
@@ -4086,9 +4094,9 @@ function drawPhoneWechat(){
       rrect(sx+14,y,sw-28,rh-8,16,'rgba(255,255,255,0.76)','rgba(190,145,120,0.22)',1);
       drawPhoneAvatar(f.kind,sx+48,y+38,22,'#F8D9C8');
       ctx.textAlign='left'; ctx.fillStyle='#6B4436'; ctx.font='800 37.4px "Douyin Sans","PingFang SC",sans-serif';
-      ctx.fillText(phoneEllipsis(f.name,300,'800 37.4px "Douyin Sans"'),sx+82,y+32);   /* v1001：190→300，「便利店老板娘」不再被截成「便利店老…」 */
+      ctx.fillText(phoneEllipsis(trText(f.name),300,'800 37.4px "Douyin Sans"'),sx+82,y+32);   /* v1001：190→300，「便利店老板娘」不再被截成「便利店老…」 */
       ctx.font='600 28.1px "Douyin Sans","PingFang SC",sans-serif'; ctx.fillStyle='#A37B62';
-      ctx.fillText(f.title,sx+82,y+62);
+      ctx.fillText(trText(f.title),sx+82,y+62);
       var lm=phoneLastMessage(f.key);
       ctx.font='600 31.2px "Douyin Sans","PingFang SC",sans-serif'; ctx.fillStyle='#94745E';
       ctx.fillText(phoneEllipsis(lm?lm.text:'还没聊过，打个招呼吧',360,'600 31.2px "Douyin Sans"'),sx+82,y+88);
@@ -4124,9 +4132,9 @@ function drawPhoneAddFriends(){
     rrect(sx+14,y,sw-28,rh-7,14,'rgba(255,255,255,0.76)','rgba(190,145,120,0.22)',1);
     drawPhoneAvatar(c.kind,sx+45,y+27,20,c.accent);
     ctx.textAlign='left'; ctx.fillStyle='#6B4436'; ctx.font='800 34.3px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillText(phoneEllipsis(c.name,165,'800 34.3px "Douyin Sans"'),sx+81,y+26);   /* v1008：头像猫耳会压到名字首字，右移 5px */
+    ctx.fillText(phoneEllipsis(trText(c.name),165,'800 34.3px "Douyin Sans"'),sx+81,y+26);   /* v1008：头像猫耳会压到名字首字，右移 5px */
     ctx.font='600 28.1px "Douyin Sans","PingFang SC",sans-serif'; ctx.fillStyle='#A37B62';
-    ctx.fillText(c.title,sx+81,y+60);   /* v1008：店名跟着行高往下挪，和名字拉开，并让开头像猫耳 */
+    ctx.fillText(trText(c.title),sx+81,y+60);   /* v1008：店名跟着行高往下挪，和名字拉开，并让开头像猫耳 */
     var btn={x:sx+sw-96,y:y+12,w:76,h:30};
     rrect(btn.x,btn.y,btn.w,btn.h,12,is?'rgba(200,180,160,0.45)':'#F3C9B7','rgba(180,120,95,0.25)',1);
     ctx.textAlign='center'; ctx.fillStyle=is?'#A08A76':'#8E5A45'; ctx.font='800 31.2px "Douyin Sans","PingFang SC",sans-serif';
@@ -4140,7 +4148,7 @@ function drawPhoneChat(t){
   var f=phoneFriend(phoneChat);
   if(!f){ phoneApp='wechat'; return; }
   var _typing=phoneTypingFor(f.key);
-  drawPhoneHeader(f.name,_typing?'对方正在输入…':(f.title+' · '+phoneTreatStatusShort(f.key)));
+  drawPhoneHeader(trText(f.name),_typing?trText('对方正在输入…'):(trText(f.title)+' · '+phoneTreatStatusShort(f.key)));
   var sx=PHONE_SX,sy=PHONE_SY,sw=PHONE_SW,sh=PHONE_SH;
   var msgs=(phoneData.chats[f.key]||[]).slice(-8);
   var maxW=310, font='600 32.8px "Douyin Sans","PingFang SC",sans-serif';
@@ -8975,9 +8983,9 @@ function drawPostSortRoom(t){
   ctx.fillStyle='#8A949C'; rrect(432,504,416,28,6,'#8A949C',null,0); ctx.fill();
   for(var be=0;be<12;be++){ ctx.fillStyle='rgba(255,255,255,0.22)'; ctx.fillRect(446+be*34,506,16,24); }
   /* v1010：传送带牌原来 y=462 压在带面上，玩家站到带中间就把整块牌遮掉；上移到和大件/小件同一条标签带（y=430..462） */
-  ctx.fillStyle='rgba(255,246,228,0.85)'; rrect(548,430,184,32,10,'rgba(255,246,228,0.85)','rgba(120,86,54,0.35)',1.2); ctx.fill();
+  ctx.fillStyle='rgba(255,246,228,0.85)'; rrect(414,430,184,32,10,'rgba(255,246,228,0.85)','rgba(120,86,54,0.35)',1.2); ctx.fill();
   ctx.fillStyle='#7A5230'; ctx.font='800 23.4px "Douyin Sans","PingFang SC",sans-serif'; ctx.textAlign='center';
-  ctx.fillText('传 送 带',640,453,168); ctx.textAlign='left';
+  ctx.fillText('传 送 带',506,453,168); ctx.textAlign='left';
   /* 传送带上的快递 */
   var J=jobSession;
   if(J&&J.sortParcels){
@@ -17739,7 +17747,7 @@ function drawCover(t){
   })();
   /* v805：封面右下角版本号角标，两边核对版本用（最后画，不被场景盖住） */
   try{ ctx.save(); ctx.textAlign='right'; ctx.font='700 34.3px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v1015',W-14,H-10); ctx.restore(); }catch(e){}
+    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v1017',W-14,H-10); ctx.restore(); }catch(e){}
 }
 
 function drawBigTree(t){
@@ -18133,9 +18141,9 @@ function drawSettings(t){
     ctx.textAlign='left';
   } else if(settingsTab==='admin'){
     drawButton(UI.adminGold,'金币 +1000',settingsSel===0,40);
-    drawButton(UI.adminHeal,'状态全满：'+(adminFullHP?'开':'关'),settingsSel===1,40);
-    drawButton(UI.adminFree,'无限制：'+(adminUnlimited?'开':'关'),settingsSel===2,40);
-    drawButton(UI.adminImmune,'免疫生病：'+(adminImmune?'开':'关'),settingsSel===3,40);
+    drawButton(UI.adminHeal,trText('状态全满')+__pvL('：',': ','：')+(adminFullHP?trText('开'):trText('关')),settingsSel===1,40);
+    drawButton(UI.adminFree,trText('无限制')+__pvL('：',': ','：')+(adminUnlimited?trText('开'):trText('关')),settingsSel===2,40);
+    drawButton(UI.adminImmune,trText('免疫生病')+__pvL('：',': ','：')+(adminImmune?trText('开'):trText('关')),settingsSel===3,40);
     drawButton(UI.adminFurn,'解锁所有家具',settingsSel===4,40);
     drawButton(UI.adminCollect,'全图鉴点亮',settingsSel===5,40);
     drawButton(UI.adminPlayers,'玩家资料',settingsSel===6,40);
@@ -18144,7 +18152,7 @@ function drawSettings(t){
     ctx.fillStyle='#7A5230';
     ctx.font='600 22px "Douyin Sans","PingFang SC","Microsoft YaHei",system-ui,sans-serif';
     ctx.fillText('金币 '+gold+' · 心情 '+Math.round(mood)+' · 饱腹 '+Math.round(hunger)+' · 干净 '+Math.round(clean),c.x+c.w/2,c.y+556);
-    ctx.fillText((adminUnlimited?'洗澡·如厕·洗衣·做饭·切菜·洗碗·商店 都不受限':'所有互动按正常条件')+'　·　'+(adminImmune?'不会生病':'会生病'),c.x+c.w/2,c.y+584);
+    ctx.fillText(trText(adminUnlimited?'洗澡·如厕·洗衣·做饭·切菜·洗碗·商店 都不受限':'所有互动按正常条件')+__pvL('　·　',' · ','　·　')+trText(adminImmune?'不会生病':'会生病'),c.x+c.w/2,c.y+584);
     ctx.textAlign='left';
   }
   /* v919：画面/存档/收藏页右上角给一个小返回，手机上不用点空处也能退 */
@@ -22111,8 +22119,13 @@ function drawCollectionRoom(t){
   ctx.fillStyle='rgba(72,44,28,0.18)'; rrect(64,512,62,188,16); ctx.fill();
   ctx.strokeStyle='#D8B47C'; ctx.lineWidth=3; rrect(64,512,62,188,16); ctx.stroke();
   ctx.fillStyle='#6E4526'; rrect(73,520,52,180,12); ctx.fill();
-  ctx.fillStyle='#F7E8C8'; ctx.font='700 21.8px "Douyin Sans","PingFang SC",sans-serif'; ctx.textAlign='center';
-  ctx.fillText('回',110,576); ctx.fillText('厨',110,598); ctx.fillText('房',110,620); ctx.textAlign='left';
+  /* v1017：门牌原来竖排贴在门洞里，被门边的斜靠道具挡住，中英日都只看得到半个字；
+     改成门洞正上方的横排小牌子，三种语言都完整可读 */
+  ctx.fillStyle='#FFF6E2'; rrect(66,476,124,34,10,'#FFF6E2','rgba(150,110,70,0.45)',1.6); ctx.fill();
+  ctx.strokeStyle='rgba(150,110,70,0.45)'; ctx.lineWidth=1.6; rrect(66,476,124,34,10); ctx.stroke();
+  ctx.fillStyle='#6B4630'; ctx.font='800 19.5px "Douyin Sans","PingFang SC",sans-serif'; ctx.textAlign='center';
+  /* v1017：牌子只有 124px，「Back to kitchen」太长会被压扁挤出牌边，门牌用短写法 */
+  ctx.fillText(LANG==='en'?'Kitchen':(LANG==='jp'?'キッチン':'回厨房'),128,499,110); ctx.textAlign='left';
   /* 墙上小射灯 */
   for(var lx of [332,960]){
     ctx.strokeStyle='rgba(150,110,70,0.55)'; ctx.lineWidth=4;
@@ -22221,12 +22234,12 @@ function drawKitchen(){
   /* 左段两扇门 */
   cabDoor(388,276,134,58); cabDoor(538,276,134,58);
   /* 右段两扇门 */
-  cabDoor(748,276,86,58); cabDoor(854,276,78,58);
+  cabDoor(748,276,90,58); cabDoor(842,276,90,58);   /* v1017：右边两扇原来 86/78 一宽一窄，改成等宽 90/90，左右留边都是 8px */
   /* v163：吊柜门全部改成圆把手 */
   bearPawAt(519,306,6,'#9AA7AD',null);
   bearPawAt(543,306,6,'#9AA7AD',null);
-  bearPawAt(831,306,6,'#9AA7AD',null);
-  bearPawAt(855,306,6,'#9AA7AD',null);
+  bearPawAt(832,306,6,'#9AA7AD',null);   /* v1017：把手跟着新门宽挪到两扇门对缝处 */
+  bearPawAt(848,306,6,'#9AA7AD',null);
 
   /* 家用药箱（挂在厨房左侧墙面，家具城购买后出现） */
   if(hasMedBox){
@@ -26402,7 +26415,7 @@ function drawOutside(t){
               for(var mh=0;mh<mailLetters.length;mh++){ if(mailLetters[mh].name===clerkName){ mailHere=mh; break; } }
               /* 有这家的信时，别再说招揽生意的台词，免得跟「送信给X」叠在一起 */
               if(nd<150&&mailHere<0&&!(mailThanks&&mailThanks.name===clerkName&&performance.now()-mailThanks.t0<2600))
-                drawBubble(walkX,walkY-96,npcNameFor('shop'+defIdx)+__pvL('：',': ','：')+trText(def.greet));
+                drawBubble(walkX,walkY-96,trText(npcNameFor('shop'+defIdx))+__pvL('：',': ','：')+trText(def.greet));
               if(mailHere>=0){
                 var mhp=Math.sin(t*4)*3;
                 ctx.strokeStyle='rgba(255,224,122,0.85)'; ctx.lineWidth=2.4;
@@ -28348,7 +28361,7 @@ function drawPanel(){
     else if(info.kind==='arcade') sub+='';
     if(LANG!=='zh'){ sub=trText(sub); }   /* v997：先翻译再量宽，别让中文字宽把译文截断/缩错字号 */
     if(ctx.measureText(sub).width>_textW){
-      var _sf=Math.max(19,Math.floor(26.5*_textW/ctx.measureText(sub).width));
+      var _sf=Math.max(17,Math.floor(26.5*_textW/ctx.measureText(sub).width));
       ctx.font='600 '+_sf+'px "Douyin Sans","PingFang SC",sans-serif';
     }
     ctx.fillText(fitPanelText(sub,_textW),_tx,r.y+64);   /* v995：超宽先缩字，再兜省略号 */
@@ -28408,6 +28421,7 @@ function drawPanel(){
       var isPrev2=previewWorn2&&previewWorn2[row.id];
       drawSmallBtn(pr2,isPrev2?'✓试':'试',isPrev2);
     }
+    if(LANG!=='zh') label=label.replace(/^(\d+)\u00a5$/,'\u00a5$1');   /* v1016：英/日价格前置成 ¥25，别沿用中文的后置写法 */
     drawSmallBtn({x:r.x+r.w-130,y:r.y+9,w:118,h:r.h-18},label,!disabled);
   }
   ctx.restore();
@@ -28713,7 +28727,7 @@ function drawAchPanel(){
   ctx.fillStyle='#9A7B55'; ctx.font='600 28px "Douyin Sans","PingFang SC",sans-serif';
   ctx.fillText('已达成 '+got+' / '+ACH_DEFS.length,c.x+c.w/2,c.y+84);
 
-  var lx=c.x+40, ly=c.y+110, lw=c.w-80, lh=408, rh=104;
+  var lx=c.x+40, ly=c.y+110, lw=c.w-80, lh=392, rh=98;   /* v1017：行高 104→98，四张卡收进面板内，底部提示不再压卡 */
   var total=ACH_DEFS.length*rh;
   achMax=Math.max(0,total-lh);
   achScroll=Math.max(0,Math.min(achScroll,achMax));
@@ -28723,9 +28737,9 @@ function drawAchPanel(){
     var a=ACH_DEFS[j], on=!!achievements[a.id];
     var by=ly+j*rh-achScroll;
     if(by+rh<ly-10||by>ly+lh+10) continue;
-    ctx.fillStyle=on?'#FFF3D6':'#F0E4D0'; rrect(lx,by,lw,rh-18,16); ctx.fill();
+    ctx.fillStyle=on?'#FFF3D6':'#F0E4D0'; rrect(lx,by,lw,rh-14,16); ctx.fill();
     ctx.strokeStyle=on?'#F6B672':'rgba(176,146,110,0.5)'; ctx.lineWidth=2;
-    rrect(lx,by,lw,rh-18,16); ctx.stroke();
+    rrect(lx,by,lw,rh-14,16); ctx.stroke();
     ctx.textAlign='left';
     ctx.fillStyle=on?'#4A3826':'#9A8B76';
     /* v1010：成就名原来不给 maxWidth，译文缩不缩全看全站 12% 规则，四张卡字号忽大忽小（第4张明显更粗更大）；改成本地按卡宽统一缩字 */
@@ -28733,16 +28747,16 @@ function drawAchPanel(){
     ctx.font='800 28px "Douyin Sans","PingFang SC",sans-serif';
     var _achW=ctx.measureText(_achN).width||0, _achMax=lw-160;
     if(_achW>_achMax&&_achW>0){ ctx.font='800 '+Math.max(19,28*_achMax/_achW).toFixed(1)+'px "Douyin Sans","PingFang SC",sans-serif'; }
-    ctx.fillText(_achN,lx+24,by+34);
+    ctx.fillText(_achN,lx+24,by+31);
     ctx.textAlign='right';
     ctx.fillStyle=on?'#E8933C':'#B7A98F';
     ctx.font='700 22px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillText(on?'已达成':'未达成',lx+lw-24,by+34);
+    ctx.fillText(on?'已达成':'未达成',lx+lw-24,by+31);
     ctx.textAlign='left';
     ctx.fillStyle=on?'#7A5230':'#A99E8C';
     ctx.font='600 28px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillText(a.desc,lx+24,by+70,lw-48);
-    achUI.list.push({x:lx,y:by,w:lw,h:rh-18,idx:j});
+    ctx.fillText(a.desc,lx+24,by+64,lw-48);
+    achUI.list.push({x:lx,y:by,w:lw,h:rh-14,idx:j});
   }
   ctx.restore();
   drawScrollbar(lx+lw-14,ly,lh,achScroll,achMax,total);
@@ -29767,10 +29781,10 @@ function drawSinkView(t){
     ctx.fillStyle='rgba(40,26,14,0.55)'; rrect(560,420,160,14,7); ctx.fill();
     ctx.fillStyle='#7FB6E8'; rrect(562,422,156*prog,10,5); ctx.fill();
     ctx.font='700 31.2px "Douyin Sans","PingFang SC",sans-serif'; ctx.textAlign='center';
-    ctx.fillStyle='#5A4632'; ctx.fillText('刷牙中…',640,410);
+    ctx.fillStyle='#5A4632'; ctx.fillText(trText('刷牙中…'),640,410);
   } else {
     ctx.font='700 34.3px "Douyin Sans","PingFang SC",sans-serif'; ctx.textAlign='center';
-    ctx.fillStyle='#5A4632'; ctx.fillText('点互动刷牙',640,420);
+    ctx.fillStyle='#5A4632'; ctx.fillText(trText('点互动刷牙'),640,420);
   }
   ctx.restore();
 
@@ -29782,14 +29796,14 @@ function drawSinkView(t){
     ctx.beginPath(); ctx.arc(a.x+a.w/2,a.y+a.h/2,a.w/2,0,Math.PI*2); ctx.fill();
     ctx.strokeStyle='rgba(200,140,80,0.7)'; ctx.lineWidth=3; ctx.stroke();
     ctx.fillStyle='#7A4326'; ctx.font='800 '+actFontSize(26)+'px "Douyin Sans","PingFang SC",sans-serif'; ctx.textAlign='center';
-    ctx.fillText('刷牙',a.x+a.w/2,a.y+a.h/2+9); ctx.textAlign='left'; ctx.restore();
+    ctx.fillText(trText('刷牙'),a.x+a.w/2,a.y+a.h/2+9); ctx.textAlign='left'; ctx.restore();
     var ex=exitRect();
     ctx.save(); ctx.globalAlpha=0.95;
     ctx.fillStyle='#E8B0A0';
     ctx.beginPath(); ctx.arc(ex.x+ex.w/2,ex.y+ex.h/2,ex.w/2,0,Math.PI*2); ctx.fill();
     ctx.strokeStyle='rgba(180,120,100,0.7)'; ctx.lineWidth=3; ctx.stroke();
     ctx.fillStyle='#7A3A32'; ctx.font='800 40.6px "Douyin Sans","PingFang SC",sans-serif'; ctx.textAlign='center';
-    ctx.fillText('离开',ex.x+ex.w/2,ex.y+ex.h/2+9); ctx.textAlign='left'; ctx.restore();
+    ctx.fillText(trText('离开'),ex.x+ex.w/2,ex.y+ex.h/2+9); ctx.textAlign='left'; ctx.restore();
   }
 }
 
@@ -30137,7 +30151,7 @@ function drawCutView(t){
       ctx.beginPath(); ctx.arc(ca.x+ca.w/2,ca.y+ca.h/2,ca.w/2,0,Math.PI*2); ctx.fill();
       ctx.strokeStyle='rgba(200,140,80,0.7)'; ctx.lineWidth=3; ctx.stroke();
       ctx.fillStyle='#7A4326'; ctx.font='800 '+actFontSize(26)+'px "Douyin Sans","PingFang SC",sans-serif'; ctx.textAlign='center';
-      ctx.fillText('切鱼',ca.x+ca.w/2,ca.y+ca.h/2+9); ctx.textAlign='left'; ctx.restore();
+      ctx.fillText(trText('切鱼'),ca.x+ca.w/2,ca.y+ca.h/2+9); ctx.textAlign='left'; ctx.restore();
     }
     var ce=exitRect();
     ctx.save(); ctx.globalAlpha=0.95;
@@ -30145,7 +30159,7 @@ function drawCutView(t){
     ctx.beginPath(); ctx.arc(ce.x+ce.w/2,ce.y+ce.h/2,ce.w/2,0,Math.PI*2); ctx.fill();
     ctx.strokeStyle='rgba(180,120,100,0.7)'; ctx.lineWidth=3; ctx.stroke();
     ctx.fillStyle='#7A3A32'; ctx.font='800 40.6px "Douyin Sans","PingFang SC",sans-serif'; ctx.textAlign='center';
-    ctx.fillText('离开',ce.x+ce.w/2,ce.y+ce.h/2+9); ctx.textAlign='left'; ctx.restore();
+    ctx.fillText(trText('离开'),ce.x+ce.w/2,ce.y+ce.h/2+9); ctx.textAlign='left'; ctx.restore();
   }
 }
 
@@ -30941,24 +30955,24 @@ function drawGameHUD(t,dt){
       rrect(gb.x,gb.y,gb.w,gb.h,18); ctx.stroke();
       // 序号 + 地点标签
       ctx.fillStyle='#7A5230'; ctx.font='800 28.1px "Douyin Sans","PingFang SC",sans-serif'; ctx.textAlign='left';
-      ctx.fillText('引导 '+(guideStep+1)+'/'+GUIDE_STEPS.length,gb.x+22,gb.y+40);
+      ctx.fillText((LANG==='zh'?'引导 ':(LANG==='jp'?'ガイド ':'Guide '))+(guideStep+1)+'/'+GUIDE_STEPS.length,gb.x+22,gb.y+40);
       ctx.fillStyle='#F3D9B0'; rrect(gb.x+128,gb.y+16,186,40,12); ctx.fill();
       ctx.fillStyle='#8A5A2E'; ctx.font='700 23.4px "Douyin Sans","PingFang SC",sans-serif'; ctx.textAlign='center';
-      ctx.fillText(gs.where,gb.x+221,gb.y+44);
+      ctx.fillText(trText(gs.where),gb.x+221,gb.y+44);
       // 主文案
       ctx.textAlign='left'; ctx.fillStyle='#4A3826'; ctx.font='600 28.1px "Douyin Sans","PingFang SC",sans-serif';
-      ctx.fillText(gs.text,gb.x+22,gb.y+84,gb.w-170);
+      ctx.fillText(trText(gs.text),gb.x+22,gb.y+84,gb.w-170);
       // 动态副提示
       var hint=gs.hint?gs.hint():'';
       if(hint){
         ctx.fillStyle='#B86A2E'; ctx.font='600 23.4px "Douyin Sans","PingFang SC",sans-serif';
-        ctx.fillText('· '+hint,gb.x+22,gb.y+120,gb.w-170);
+        ctx.fillText('· '+trText(hint),gb.x+22,gb.y+120,gb.w-170);
       }
       guideSkip={x:gb.x+gb.w-150,y:gb.y+32,w:130,h:70};
       ctx.fillStyle='#F0E4D0'; rrect(guideSkip.x,guideSkip.y,guideSkip.w,guideSkip.h,20); ctx.fill();
       ctx.strokeStyle='rgba(150,110,70,0.28)'; ctx.lineWidth=2; rrect(guideSkip.x,guideSkip.y,guideSkip.w,guideSkip.h,20); ctx.stroke();
       ctx.fillStyle='#6B5238'; ctx.font='800 32.8px "Douyin Sans","PingFang SC",sans-serif'; ctx.textAlign='center';
-      ctx.fillText('跳过',guideSkip.x+guideSkip.w/2,guideSkip.y+46);
+      ctx.fillText(trText('跳过'),guideSkip.x+guideSkip.w/2,guideSkip.y+46);
       ctx.restore();
       ctx.textAlign='left';
     }
@@ -36409,7 +36423,7 @@ function _clothLine(wl, season, desc){
           jp:{'秋冬':'秋冬','春夏':'春夏','四季':'オール','室内':'室内','夏天':'夏','雨天':'雨'}};
   var s=(SM[LANG]&&SM[LANG][season])||season;
   var t=(d[desc]!==undefined?d[desc]:desc);
-  return (LANG==='en'?'Warm ':'暖')+wl+' · '+s+' · '+t;
+  return (LANG==='en'?'Warm ':'暖')+wl+'·'+s+'·'+t;
 }
 var __TRC = {zh:{},en:{},jp:{}};
 /* v1001：宠物面板的文案之前漏进词典，英文/日文下整屏还是中文 */
@@ -36720,6 +36734,41 @@ function __auName(n){   /* v1003：拍卖会里的「拍卖师 / 你 / NPC 名�
   ];
   for(var i=0;i<P_EN.length;i++) I18N_RULES.en.push(P_EN[i]);
   for(var j=0;j<P_JP.length;j++) I18N_RULES.jp.push(P_JP[j]);
+})();
+/* v1016：剩余 91 条一句话提示（背包/移动/摆摊/存档/天气身体/宠物等）英日整条还是中文，这里补齐 */
+(function(){
+  var en={"4位存档码还在验证，等一两秒再备份":"Still checking the 4-digit save code — wait a second, then back up","一个小偷溜进店里，顺走一包货，工资 -52":"A thief slipped in and walked off with a pack — pay -52","一件外套微微有点闷，还可以接受":"The coat feels a bit stuffy, but it's bearable","一阵轻风拂过，舒服极了":"A soft breeze rolls by — feels lovely","从床上跳下来啦":"Hopped off the bed","冻了 30 秒发起高烧……只发烧没感冒，快套厚衣服回屋，吃退烧药":"Frozen for 30s — now a high fever… no cold, just fever. Put on warm clothes, head inside, take a fever pill","双人模式开：键盘玩 1P（方向键/WASD+E），手柄玩 2P（摇杆+A互动+X跳）":"Co-op on: keyboard = P1 (arrows/WASD + E), gamepad = P2 (stick + A interact + X jump)","图鉴全部集齐啦！奖励 100 金币":"Collection complete! Reward: 100 gold","夜间看店：守在店门口，客人进店前打个招呼，看着不对劲的当场抓住":"Night shift: guard the door, greet guests on the way in, grab anyone who looks off","已收起物品，空手啦":"Item stowed — hands are empty","已经有一支体温计啦，不用再买":"You already have a thermometer — no need to buy another","已经有更大的背包啦":"You already have a bigger bag","已跳过新手引导":"Guide skipped","已退出全屏":"Exited fullscreen","手上正忙着，等一下再接活":"Hands are busy — take a job in a moment","手上正忙着，等一下再摸它":"Hands are busy — pet it in a moment","手上正忙着，等一下再逗它":"Hands are busy — play with it in a moment","手上没有信":"No letter in hand","手柄已连接：A 互动 / X 跳 / B 返回 / Start 设置":"Gamepad connected: A interact / X jump / B back / Start settings","手里有斧头啦：走近树按互动砍三下，落下的木头抱去右边小推车":"Axe in hand: walk to a tree, interact to chop 3 times, carry the logs to the cart on the right","手里没花":"No flowers in hand","手里还抱着快递，先放进对应区域":"Still holding a parcel — put it in the right area first","手里还没花呢，先去货架拿":"No flowers yet — grab some from the shelf","扒拉垃圾桶里的东西……":"Digging through the trash…","抓住了！小偷被按在门口，奖金 +15":"Got them! The thief is pinned at the door — bonus +15","拍卖会还没开始，晚上 10 点到 2 点再来吧":"The auction hasn't started — come back between 10pm and 2am","拍照失败了，再试一次":"Photo failed — try again","招呼了一声，客人笑着进店了，工资 +10":"Greeted them — the guest smiles and walks in, pay +10","指针模式关":"Pointer mode off","指针模式开：摇杆移动，A 点击，B 退出，按住 LB 走路":"Pointer mode on: stick to move, A to click, B to exit, hold LB to walk","按钮位置和大小已保存":"Button positions and sizes saved","摆件挪好啦":"Ornament moved","摆摊模式！点下面背包里的东西上架，点摊位上的东西改价格；手柄 B 键 / 再点互动收摊":"Stall mode! Tap items in your bag to stock them, tap stall items to change the price; gamepad B / interact again to close","撑地一下跳起来啦！":"Pushed off the floor and jumped up!","收摊啦，没卖掉的东西都收回背包了":"Stall closed — unsold items went back to your bag","新手引导完成，剩下的日子交给你啦～":"Guide complete — the days ahead are yours～","无限制模式：这一班改为不限时、不扣体力、工资不封顶":"Unlimited mode: this shift has no timer, no stamina cost, no pay cap","无限制模式：这活不限时、不扣体力，工资也不封顶":"Unlimited mode: no timer, no stamina cost, no pay cap","旧照片已清理，只保留墙上相框那张":"Old photos cleared — only the framed one on the wall stays","早餐店下午 2 点收摊啦，明天凌晨 4 点再来～":"Breakfast shop closed at 2pm — come back from 4am tomorrow～","有点热，穿薄一点会更凉快":"A bit hot — thinner clothes would feel cooler","本机存档已删除":"Local save deleted","来客人啦：去左边货架按颜色取花，送到客人手里，别拿错颜色":"Customer! Take flowers from the left shelf by color and hand them over — don't mix up the color","树倒啦！木头抱去小推车，林子清清爽爽":"Timber! Carry the logs to the cart — the woods look tidy now","正在保存到云端最新档":"Saving to the latest cloud save","正在存云档…":"Saving to cloud…","正背着这个背包呢":"You're wearing this bag already","毛线球放到阳台啦，小家伙会自己追着玩，也能拿起来逗它":"Yarn ball set on the balcony — your pet will chase it, and you can pick it up to tease them","没憋住……太社死了，没脸见人啦！":"Couldn't hold it… so embarrassing, can't face anyone!","没有金币可存":"No gold to deposit","淋了一分钟雨，冷得直打喷嚏……感冒了，去医院买点感冒药吧":"A minute in the rain left you sneezing… you caught a cold — grab some cold medicine at the clinic","照片已删除":"Photo deleted","物品顺序已调整":"Item order updated","现在挂的就是这款窗帘":"This curtain is already hung","现在用的就是这个盆":"You're using this basin already","现在用的就是这台":"You're using this one already","睡衣不能穿出门，已帮你换下；回家会自动穿回来":"Pajamas can't go outside — changed for you; they'll come back on at home","睡衣只能在家里穿哦，回家再换吧":"Pajamas are for indoors — change back home","空瓶丢在地上了，想卖钱再走回来捡～":"Empty bottle dropped on the ground — walk back to pick it up if you want the money～","穿得有点多，捂得出汗啦，减一件会舒服些":"A bit overdressed — you're sweating; take one layer off","站起来啦":"Stood up","背包满了，先腾一格或买个冰箱再点外卖":"Bag full — free a slot or buy a fridge before ordering takeout","背包满啦，先腾出一格再取":"Bag full — free a slot before taking it","背包满啦，先腾出一格再捡鸡蛋":"Bag full — free a slot before picking up the egg","被家具卡住啦，帮你挪到空地":"Stuck on furniture — moved you to open floor","踩到便便滑倒了！臭臭的，得赶紧去洗澡啦":"Slipped on poop! Smelly — go take a bath","蹦蹦床！在床上弹呀弹～":"Trampoline! Bouncing on the bed～","蹦蹦床！在床上弹呀弹～再点一下床就下来":"Trampoline! Bouncing on the bed～ tap the bed again to get down","身上有点脏啦，去卫生间洗个澡吧～":"Getting dirty — go take a bath in the bathroom～","还没买冰箱，去家具城看看吧":"No fridge yet — check the furniture store","还没买药箱，去家具城看看吧":"No medicine box yet — check the furniture store","还没买这件，先去服装店看看吧":"You don't own this yet — check the clothes shop","还没有衣架，先去商店买个衣架，洗完要晾到阳台":"No clothes rack yet — buy one at the shop, laundry hangs on the balcony","这一档太大，云端放不下":"This save is too big for the cloud","这一趟送到，工资已经拿满啦！3 秒后收工回去领钱～":"Last delivery — pay is maxed! Wrapping up in 3s to collect～","这个不好送出手，选点吃的喝的吧":"That's an odd gift — pick something to eat or drink","这个桶已经翻了两次，要等冷却后再来":"This bin's been tipped twice — wait for it to cool down","这个浏览器不支持全屏，试试按键盘 F11":"This browser doesn't support fullscreen — try pressing F11","这件你已经有了，换一件吧":"You already own this one — pick another","这件衣服找不到啦":"Can't find that outfit","这份礼物已经领过啦":"You already claimed this gift","这单交付，工资拿满啦！3 秒后收工":"Delivered — pay maxed! Wrapping up in 3s","这台设备还没有备份":"This device has no backup yet","这张照片挂进相框啦":"Photo placed in the frame","这条凳子已经有人坐啦":"Someone's already on this stool","进度已恢复，欢迎回来～":"Progress restored — welcome back～","逗猫棒挂到阳台啦，走近点一下就能逗小家伙玩":"Cat wand hung on the balcony — walk over and tap to play","锄头放进背包！可以去后院种地了":"Hoe in your bag! Time to farm the backyard","阳台已经有一只毛线球啦":"There's already a yarn ball on the balcony","阳台已经有一根逗猫棒啦":"There's already a cat wand on the balcony","雨伞放进背包！撑开就能挡雨啦":"Umbrella in your bag! Open it to stay dry"};
+  var jp={"4位存档码还在验证，等一两秒再备份":"4桁のセーブコードを確認中。少し待ってからバックアップしてね","一个小偷溜进店里，顺走一包货，工资 -52":"泥棒が入って荷物を一つ持っていった。給料 -52","一件外套微微有点闷，还可以接受":"コートは少し蒸れるけど、まだ我慢できる","一阵轻风拂过，舒服极了":"そよ風が吹いて、とても気持ちいい","从床上跳下来啦":"ベッドからぴょんと降りたよ","冻了 30 秒发起高烧……只发烧没感冒，快套厚衣服回屋，吃退烧药":"30秒凍えて高熱が…風邪じゃなく熱だけ。厚着して家へ戻って解熱剤を飲んで","双人模式开：键盘玩 1P（方向键/WASD+E），手柄玩 2P（摇杆+A互动+X跳）":"2人モード開始：キーボードが1P（矢印/WASD＋E）、パッドが2P（スティック＋Aで触る＋Xでジャンプ）","图鉴全部集齐啦！奖励 100 金币":"図鑑コンプリート！ごほうび 100コイン","夜间看店：守在店门口，客人进店前打个招呼，看着不对劲的当场抓住":"夜の店番：入口を見張って、お客さんを迎えて、怪しい人はその場で捕まえて","已收起物品，空手啦":"持ち物をしまって、手ぶらになったよ","已经有一支体温计啦，不用再买":"体温計はもう持ってるよ、買わなくて大丈夫","已经有更大的背包啦":"もっと大きいかばんを既に持ってるよ","已跳过新手引导":"チュートリアルをスキップしたよ","已退出全屏":"全画面を終了したよ","手上正忙着，等一下再接活":"いま手がふさがってる、あとで仕事を引き受けてね","手上正忙着，等一下再摸它":"いま手がふさがってる、あとでなでてあげて","手上正忙着，等一下再逗它":"いま手がふさがってる、あとで遊んであげて","手上没有信":"手に手紙がないよ","手柄已连接：A 互动 / X 跳 / B 返回 / Start 设置":"パッド接続：A さわる / X ジャンプ / B 戻る / Start 設定","手里有斧头啦：走近树按互动砍三下，落下的木头抱去右边小推车":"斧を持ったよ：木に近づいて3回切って、落ちた丸太を右の台車へ","手里没花":"花を持ってないよ","手里还抱着快递，先放进对应区域":"荷物を抱えてるよ、まず決まった場所に置いてね","手里还没花呢，先去货架拿":"まだ花を持ってないよ、棚から取ってきて","扒拉垃圾桶里的东西……":"ごみ箱をあさってみた…","抓住了！小偷被按在门口，奖金 +15":"捕まえた！泥棒を入口で押さえた、ボーナス +15","拍卖会还没开始，晚上 10 点到 2 点再来吧":"オークションはまだ。22時から2時の間に来てね","拍照失败了，再试一次":"写真が撮れなかった、もう一度やってみて","招呼了一声，客人笑着进店了，工资 +10":"声をかけたらお客さんが笑って入店、給料 +10","指针模式关":"ポインターモード オフ","指针模式开：摇杆移动，A 点击，B 退出，按住 LB 走路":"ポインターモード オン：スティックで移動、Aでクリック、Bで終了、LBを押しながら歩く","按钮位置和大小已保存":"ボタンの位置と大きさを保存したよ","摆件挪好啦":"置物を動かしたよ","摆摊模式！点下面背包里的东西上架，点摊位上的东西改价格；手柄 B 键 / 再点互动收摊":"屋台モード！下のかばんの物をタップで陳列、屋台の物をタップで値段変更。パッドB／もう一度さわると片づけ","撑地一下跳起来啦！":"手をついてぴょんと跳んだ！","收摊啦，没卖掉的东西都收回背包了":"屋台を片づけたよ、売れ残りはかばんに戻した","新手引导完成，剩下的日子交给你啦～":"チュートリアル完了、あとは自由にどうぞ〜","无限制模式：这一班改为不限时、不扣体力、工资不封顶":"無制限モード：このシフトは時間なし・体力消費なし・給料上限なし","无限制模式：这活不限时、不扣体力，工资也不封顶":"無制限モード：時間なし・体力消費なし・給料上限なし","旧照片已清理，只保留墙上相框那张":"古い写真は整理したよ、壁の額縁の一枚だけ残した","早餐店下午 2 点收摊啦，明天凌晨 4 点再来～":"朝ごはん屋は14時で閉店、明日の4時からだよ〜","有点热，穿薄一点会更凉快":"少し暑いね、薄着のほうが涼しいよ","本机存档已删除":"この端末のセーブを削除したよ","来客人啦：去左边货架按颜色取花，送到客人手里，别拿错颜色":"お客さんだ：左の棚から色どおりに花を取って渡してね、色を間違えないで","树倒啦！木头抱去小推车，林子清清爽爽":"木が倒れた！丸太を台車へ、森がすっきりしたね","正在保存到云端最新档":"クラウドの最新セーブに保存中","正在存云档…":"クラウドセーブ中…","正背着这个背包呢":"そのかばんは今使ってるよ","毛线球放到阳台啦，小家伙会自己追着玩，也能拿起来逗它":"毛糸玉をベランダに置いたよ、自分で追いかけて遊ぶし、持ってあやすこともできる","没憋住……太社死了，没脸见人啦！":"がまんできなかった…恥ずかしすぎて人に会えない！","没有金币可存":"預けるコインがないよ","淋了一分钟雨，冷得直打喷嚏……感冒了，去医院买点感冒药吧":"1分雨に濡れてくしゃみが止まらない…風邪ひいた、病院で風邪薬を買ってね","照片已删除":"写真を削除したよ","物品顺序已调整":"持ち物の順番を入れ替えたよ","现在挂的就是这款窗帘":"そのカーテンはもう掛けてあるよ","现在用的就是这个盆":"そのたらいを今使ってるよ","现在用的就是这台":"それはもう使ってるよ","睡衣不能穿出门，已帮你换下；回家会自动穿回来":"パジャマでは外に出られない、着替えておいたよ。家に戻ればまた着るね","睡衣只能在家里穿哦，回家再换吧":"パジャマは家の中だけ、家で着替えてね","空瓶丢在地上了，想卖钱再走回来捡～":"空きびんを地面に置いたよ、売るなら戻って拾ってね〜","穿得有点多，捂得出汗啦，减一件会舒服些":"少し厚着すぎ、汗ばんでるよ。一枚ぬぐと楽になるよ","站起来啦":"立ち上がったよ","背包满了，先腾一格或买个冰箱再点外卖":"かばんがいっぱい。1マス空けるか冷蔵庫を買ってから注文してね","背包满啦，先腾出一格再取":"かばんがいっぱい、1マス空けてから取ってね","背包满啦，先腾出一格再捡鸡蛋":"かばんがいっぱい、1マス空けてから卵を拾ってね","被家具卡住啦，帮你挪到空地":"家具に引っかかってた、空いてる場所に動かしたよ","踩到便便滑倒了！臭臭的，得赶紧去洗澡啦":"うんちで滑った！くさい、すぐお風呂に入ってね","蹦蹦床！在床上弹呀弹～":"トランポリン！ベッドでぴょんぴょん〜","蹦蹦床！在床上弹呀弹～再点一下床就下来":"トランポリン！ベッドでぴょんぴょん〜もう一度ベッドをタップで降りる","身上有点脏啦，去卫生间洗个澡吧～":"ちょっと汚れてきた、お風呂に入ってね〜","还没买冰箱，去家具城看看吧":"冷蔵庫はまだ、家具屋を見てみてね","还没买药箱，去家具城看看吧":"薬箱はまだ、家具屋を見てみてね","还没买这件，先去服装店看看吧":"これはまだ持ってないよ、ふく屋を見てみて","还没有衣架，先去商店买个衣架，洗完要晾到阳台":"ハンガーがないよ、お店で買ってね。洗濯物はベランダに干すよ","这一档太大，云端放不下":"このデータは大きすぎてクラウドに入らないよ","这一趟送到，工资已经拿满啦！3 秒后收工回去领钱～":"この配達で給料は満額！3秒で終了して受け取りに戻るよ〜","这个不好送出手，选点吃的喝的吧":"それは贈りにくいよ、食べ物か飲み物を選んでね","这个桶已经翻了两次，要等冷却后再来":"このごみ箱は2回あさったよ、冷めるまで待ってね","这个浏览器不支持全屏，试试按键盘 F11":"このブラウザは全画面に対応してないよ、F11を押してみて","这件你已经有了，换一件吧":"それはもう持ってるよ、別のを選んでね","这件衣服找不到啦":"その服が見つからないよ","这份礼物已经领过啦":"このごほうびはもう受け取ったよ","这单交付，工资拿满啦！3 秒后收工":"配達完了、給料満額！3秒で終了","这台设备还没有备份":"この端末はまだバックアップがないよ","这张照片挂进相框啦":"写真を額縁に入れたよ","这条凳子已经有人坐啦":"このいすはもう誰かが座ってるよ","进度已恢复，欢迎回来～":"進行状況を復元したよ、おかえり〜","逗猫棒挂到阳台啦，走近点一下就能逗小家伙玩":"ねこじゃらしをベランダに掛けたよ、近づいてタップで遊べる","锄头放进背包！可以去后院种地了":"くわをかばんに入れた！裏の畑で耕せるよ","阳台已经有一只毛线球啦":"ベランダにはもう毛糸玉があるよ","阳台已经有一根逗猫棒啦":"ベランダにはもうねこじゃらしがあるよ","雨伞放进背包！撑开就能挡雨啦":"かさをかばんに入れた！開けば雨をしのげるよ"};
+  for(var k in en){ if(I18N_EN[k]===undefined) I18N_EN[k]=en[k]; }
+  for(var k2 in jp){ if(I18N_JP[k2]===undefined) I18N_JP[k2]=jp[k2]; }
+})();
+/* v1016：微聊/摆摊/商店街里 NPC 名字仍是中文，补齐名字词典 */
+(function(){
+  var en={"初音":"Hatsune","怡怡":"Yiyi","珮源":"Peiyuan","开开":"Kaikai","阿柚":"Yuzu","好好":"HaoHao","灿灿":"Cancan","小满":"Xiaoman","千千":"Qianqian","豆豆":"Doudou","千问":"Qwen","豆包":"Doubao","奕寺":"Yisi","白脸婆":"Auntie Baek","雯雯":"Wenwen"};
+  var jp={"初音":"ハツネ","怡怡":"イーイー","珮源":"ペイユエン","开开":"カイカイ","阿柚":"ユズ","好好":"ハオハオ","灿灿":"ツァンツァン","小满":"シャオマン","千千":"チェンチェン","豆豆":"ドウドウ","千问":"チェンウェン","豆包":"ドウバオ","奕寺":"イースー","白脸婆":"シラガオバサン","雯雯":"ウェンウェン"};
+  for(var k in en){ if(I18N_EN[k]===undefined) I18N_EN[k]=en[k]; }
+  for(var k2 in jp){ if(I18N_JP[k2]===undefined) I18N_JP[k2]=jp[k2]; }
+})();
+/* v1016：新手引导 5 步（序号/地点/正文/动态提示/跳过）英文日文下整块是中文，补齐 */
+(function(){
+  var en={"商铺街·服装店":"Shop street · Clothes shop","院子里":"In the yard","厨房":"Kitchen","公园 / 街边":"Park / Street","商店":"Shop","去服装店买衣服和背包，扩到 5 格":"Buy clothes and a bag at the clothes shop — expand to 5 slots","回院子看小镇地图，认认路":"Head back to the yard and check the town map","回厨房灶台做一道菜":"Go back to the kitchen stove and cook a dish","去湖边钓鱼，或去街上打工":"Fish by the pond, or take a job on the street","买相机，给小屋拍张照片":"Buy a camera and take a photo of your room","先出门到街边商店，买一把锄头（25 金币）":"Head out to the street shop and buy a hoe (25 gold)","缺种子：去菜场买蔬菜种子":"No seeds — buy veggie seeds at the market","再买个洒水壶，浇浇水长得更快":"Also grab a watering can — watering speeds growth","靠近菜地按 E：开垦 → 播种 → 浇水，耐心等成熟":"Near the plot press E: till → sow → water, then wait","出门往左到商铺街，翻到第 2 页进服装店":"Go left to the shop street, flip to page 2 for the clothes shop","挑一件便宜衣服，小鞋子 18 金币":"Pick a cheap outfit — little shoes are 18 gold","金币不够啦，先去街上打一份工再回来买":"Not enough gold — take a job on the street first","再买猫猫背包 30 金币，背包扩到 5 格":"Then the cat backpack for 30 gold — 5 slots","背包没食材：先去收菜、钓鱼或打工赚食材":"No ingredients — harvest, fish, or work for them","走近灶台按 E，选一道能做的菜下锅":"Near the stove press E, pick a dish you can cook","先去商店买一台相机":"Buy a camera at the shop first","点右上角相机按钮，给小屋拍张照":"Tap the camera button top-right to shoot your room","看完点「知道啦」关闭地图":"Tap \"Got it\" to close the map","走到院子左侧的地图告示牌旁，按 E 打开":"Walk to the map board on the left of the yard, press E","走近湖边按 E 钓鱼":"Near the pond, press E to fish","没有鱼竿也能直接去街上打工":"No rod? Take a street job instead","跳过":"Skip"};
+  var jp={"商铺街·服装店":"おみせ通り・ふく屋","院子里":"にわの中","厨房":"だいどころ","公园 / 街边":"こうえん／道ばた","商店":"お店","去服装店买衣服和背包，扩到 5 格":"ふく屋で服とかばんを買って、5マスに広げよう","回院子看小镇地图，认认路":"にわに戻ってマップを見て、道をおぼえよう","回厨房灶台做一道菜":"だいどころのコンロで料理を一品つくろう","去湖边钓鱼，或去街上打工":"いけで釣り、または通りでバイト","买相机，给小屋拍张照片":"カメラを買って部屋の写真を撮ろう","先出门到街边商店，买一把锄头（25 金币）":"外に出て通りのお店でくわを買おう（25コイン）","缺种子：去菜场买蔬菜种子":"種がない：いちばで野菜の種を買おう","再买个洒水壶，浇浇水长得更快":"じょうろも買うと、水やりで早く育つよ","靠近菜地按 E：开垦 → 播种 → 浇水，耐心等成熟":"畑でE：たがやし→種まき→水やり、あとは待つだけ","出门往左到商铺街，翻到第 2 页进服装店":"外に出て左のおみせ通り、2ページ目がふく屋","挑一件便宜衣服，小鞋子 18 金币":"安い服を選ぼう、小さなくつは18コイン","金币不够啦，先去街上打一份工再回来买":"コイン不足、通りでバイトしてから買おう","再买猫猫背包 30 金币，背包扩到 5 格":"ねこかばん30コインで5マスに","背包没食材：先去收菜、钓鱼或打工赚食材":"材料がない：収穫・釣り・バイトで集めよう","走近灶台按 E，选一道能做的菜下锅":"コンロでE、つくれる料理を選ぼう","先去商店买一台相机":"まずお店でカメラを買おう","点右上角相机按钮，给小屋拍张照":"右上のカメラボタンで部屋を撮ろう","看完点「知道啦」关闭地图":"「わかった」でマップを閉じる","走到院子左侧的地图告示牌旁，按 E 打开":"にわの左のマップ板のそばでE","走近湖边按 E 钓鱼":"いけのそばでEで釣り","没有鱼竿也能直接去街上打工":"釣り竿がなくても通りでバイトできる","跳过":"スキップ"};
+  for(var k in en){ if(I18N_EN[k]===undefined) I18N_EN[k]=en[k]; }
+  for(var k2 in jp){ if(I18N_JP[k2]===undefined) I18N_JP[k2]=jp[k2]; }
+})();
+/* v1016：管理员面板的开关标签/说明 + 收藏室门牌，英文日文下还是中文，补齐 */
+(function(){
+  var en={"回厨房":"Back to kitchen","状态全满":"Max out stats","无限制":"No limits","免疫生病":"Immune to illness","开":"On","关":"Off","所有互动按正常条件":"All interactions follow normal rules","洗澡·如厕·洗衣·做饭·切菜·洗碗·商店 都不受限":"Bath · toilet · laundry · cooking · chopping · dishes · shops all unrestricted","不会生病":"Never gets sick","会生病":"Can get sick"};
+  var jp={"回厨房":"キッチンへ","状态全满":"ステータス全回復","无限制":"無制限","免疫生病":"病気にならない","开":"オン","关":"オフ","所有互动按正常条件":"すべて通常の条件どおり","洗澡·如厕·洗衣·做饭·切菜·洗碗·商店 都不受限":"おふろ・トイレ・洗濯・料理・切る・食器・お店 すべて制限なし","不会生病":"病気にならない","会生病":"病気になる"};
+  for(var k in en){ if(I18N_EN[k]===undefined) I18N_EN[k]=en[k]; }
+  for(var k2 in jp){ if(I18N_JP[k2]===undefined) I18N_JP[k2]=jp[k2]; }
+})();
+/* v1016：洗漱台/切台的近景提示与触屏圆钮还是中文，补词条 */
+(function(){
+  var en={"点互动刷牙":"Tap Interact to brush","刷牙中…":"Brushing…","刷牙":"Brush","切鱼":"Cut fish","离开":"Leave"};
+  var jp={"点互动刷牙":"インタラクトで歯みがき","刷牙中…":"歯みがき中…","刷牙":"歯みがき","切鱼":"魚を切る","离开":"出る"};
+  for(var k in en){ if(I18N_EN[k]===undefined) I18N_EN[k]=en[k]; }
+  for(var k2 in jp){ if(I18N_JP[k2]===undefined) I18N_JP[k2]=jp[k2]; }
 })();
 function __trCore(s){
   var d = (LANG==='en')?I18N_EN:(LANG==='jp'?I18N_JP:null);
