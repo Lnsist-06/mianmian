@@ -17739,7 +17739,7 @@ function drawCover(t){
   })();
   /* v805：封面右下角版本号角标，两边核对版本用（最后画，不被场景盖住） */
   try{ ctx.save(); ctx.textAlign='right'; ctx.font='700 34.3px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v1013',W-14,H-10); ctx.restore(); }catch(e){}
+    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v1014',W-14,H-10); ctx.restore(); }catch(e){}
 }
 
 function drawBigTree(t){
@@ -34656,8 +34656,30 @@ function setLang(l){
   }catch(e){}
 }
 
+/* v1014：日文字体回退——Douyin Sans 没有「給/満/額/動/終」等日文汉字，逐字回退会让字距忽大忽小；
+   JP 模式统一把系统日文字体排到最前，其它语言不受影响 */
+(function(){
+  try{
+    var proto=CanvasRenderingContext2D.prototype;
+    var d=Object.getOwnPropertyDescriptor(proto,'font');
+    if(!d||!d.set||!d.get) return;
+    Object.defineProperty(proto,'font',{
+      configurable:true, enumerable:true,
+      get:function(){ return d.get.call(this); },
+      set:function(v){
+        try{
+          if(typeof LANG!=='undefined' && LANG==='jp' && typeof v==='string' && v.indexOf('"Douyin Sans"')>=0){
+            v=v.replace('"Douyin Sans"','"Yu Gothic UI","Meiryo","Douyin Sans"');
+          }
+        }catch(e){}
+        d.set.call(this,v);
+      }
+    });
+  }catch(e){}
+})();
 var I18N_EN = {
   /* —— v1013：提示条 toast 与「打工点」首批词条 —— */
+  '二号兔': 'P2',
   '打工点': 'Work Spot',
   '4位存档码还在验证，等一两秒': 'Save code is still verifying, one moment',
   '下雨了，摊上的东西先收回背包吧～': 'It is raining - put the stall goods back in your bag～',
@@ -35259,7 +35281,14 @@ var I18N_EN = {
 };
 
 var I18N_JP = {
+  /* —— v1014：动作提示词条（原来只有英文有，日文显示简体中文） —— */
+  '吃': '食べる',
+  '喝': '飲む',
+  '打开': '開ける',
+  '关掉': '閉じる',
+  '玩游戏': '遊ぶ',
   /* —— v1013：提示条 toast と「打工点」 —— */
+  '二号兔': '2P',
   '打工点': 'バイト先',
   '4位存档码还在验证，等一两秒': 'セーブコードを確認中、少し待ってね',
   '下雨了，摊上的东西先收回背包吧～': '雨だよ、屋台の品はバッグに戻そう～',
@@ -35886,7 +35915,23 @@ var I18N_RULES = {
     [/^恢复 (\d+) 点?饥饿$/, '+$1 hunger'],
     [/^(\d+ ?[根颗棵条块包枚只个杯].*)$/, function(m){ return _matLine(m[1],I18N_EN); }],
     /* —— v998 —— */
-    [/^已达成 (\d+) \/ (\d+)$/, 'Unlocked $1 / $2']
+    [/^已达成 (\d+) \/ (\d+)$/, 'Unlocked $1 / $2'],
+    /* —— v1014：动态拼接的提示条（温度/数量/家具名/宠物名） —— */
+    [/^暖气 (\d+)℃，屋里暖乎乎的$/, function(m){ return 'Heater '+m[1]+'°C — cozy inside'; }],
+    [/^空调 (\d+)℃，凉风吹得好舒服$/, function(m){ return 'AC '+m[1]+'°C — nice cool breeze'; }],
+    [/^取回了 (\d+) 件碗碟$/, function(m){ return 'Took back '+m[1]+' dishes'; }],
+    [/^取回了 (\d+) 件碗碟，背包满啦，还有 (\d+) 件留在架上$/, function(m){ return 'Took back '+m[1]+' dishes — bag full, '+m[2]+' left on the rack'; }],
+    [/^取回了 (\d+) 件农具$/, function(m){ return 'Took back '+m[1]+' farm tools'; }],
+    [/^取回了 (\d+) 件农具，背包满啦，还有 (\d+) 件留在架上$/, function(m){ return 'Took back '+m[1]+' tools — bag full, '+m[2]+' left'; }],
+    [/^穿上了(.+?)！$/, function(m){ return 'Put on '+(I18N_EN[m[1]]||m[1])+'!'; }],
+    [/^脱下了(.+)$/, function(m){ return 'Took off '+(I18N_EN[m[1]]||m[1]); }],
+    [/^(.+?)搬进来啦，原来的家具自动换掉～$/, function(m){ return (I18N_EN[m[1]]||m[1])+' moved in — the old one was swapped out～'; }],
+    [/^(.+?)装上啦，原来的家具自动换掉～$/, function(m){ return (I18N_EN[m[1]]||m[1])+' installed — the old one was swapped out～'; }],
+    [/^(骑上|坐进)(.+?)，移速变快啦$/, function(m){ return 'On the '+(I18N_EN[m[2]]||m[2])+' — faster now!'; }],
+    [/^(.+?) 来家里串门啦$/, function(m){ return (I18N_EN[m[1]]||m[1])+' came over to visit!'; }],
+    [/^(.+?)收下礼物，好感提升了（(.+?)）$/, function(m){ return m[1]+' took the gift — affection up ('+m[2]+')'; }],
+    [/^(.+?)起床啦$/, function(m){ return (I18N_EN[m[1]]||m[1])+' is up!'; }],
+    [/^(.+?)把 (.+?) 放到地上啦$/, function(m){ return (I18N_EN[m[1]]||m[1])+' put the '+(I18N_EN[m[2]]||m[2])+' down'; }],
   ],
   jp:[
     [/^要离开(.+)家吗？$/, '$1の家を出ますか？'],
@@ -35930,7 +35975,23 @@ var I18N_RULES = {
     [/^恢复 (\d+) 点?饥饿$/, '満腹度+$1'],
     [/^(\d+ ?[根颗棵条块包枚只个杯].*)$/, function(m){ return _matLine(m[1],I18N_JP); }],
     /* —— v998 —— */
-    [/^已达成 (\d+) \/ (\d+)$/, '$1 / $2 達成']
+    [/^已达成 (\d+) \/ (\d+)$/, '$1 / $2 達成'],
+    /* —— v1014：動的な通知（温度・個数・家具名・ペット名） —— */
+    [/^暖气 (\d+)℃，屋里暖乎乎的$/, function(m){ return '暖房 '+m[1]+'℃、ぽかぽか'; }],
+    [/^空调 (\d+)℃，凉风吹得好舒服$/, function(m){ return 'エアコン '+m[1]+'℃、いい風～'; }],
+    [/^取回了 (\d+) 件碗碟$/, function(m){ return 'お皿を'+m[1]+'枚戻したよ'; }],
+    [/^取回了 (\d+) 件碗碟，背包满啦，还有 (\d+) 件留在架上$/, function(m){ return 'お皿を'+m[1]+'枚戻したよ（バッグ満杯、あと'+m[2]+'枚）'; }],
+    [/^取回了 (\d+) 件农具$/, function(m){ return '農具を'+m[1]+'点戻したよ'; }],
+    [/^取回了 (\d+) 件农具，背包满啦，还有 (\d+) 件留在架上$/, function(m){ return '農具を'+m[1]+'点戻したよ（バッグ満杯、あと'+m[2]+'点）'; }],
+    [/^穿上了(.+?)！$/, function(m){ return (I18N_JP[m[1]]||m[1])+'を着たよ！'; }],
+    [/^脱下了(.+)$/, function(m){ return (I18N_JP[m[1]]||m[1])+'を脱いだよ'; }],
+    [/^(.+?)搬进来啦，原来的家具自动换掉～$/, function(m){ return (I18N_JP[m[1]]||m[1])+'を置いたよ、元の家具は自動で入れ替え～'; }],
+    [/^(.+?)装上啦，原来的家具自动换掉～$/, function(m){ return (I18N_JP[m[1]]||m[1])+'を付けたよ、元の家具は自動で入れ替え～'; }],
+    [/^(骑上|坐进)(.+?)，移速变快啦$/, function(m){ return (I18N_JP[m[2]]||m[2])+'に乗ったよ、速くなった！'; }],
+    [/^(.+?) 来家里串门啦$/, function(m){ return (I18N_JP[m[1]]||m[1])+'が遊びに来たよ'; }],
+    [/^(.+?)收下礼物，好感提升了（(.+?)）$/, function(m){ return m[1]+'が贈り物を受け取った、好感度アップ（'+m[2]+'）'; }],
+    [/^(.+?)起床啦$/, function(m){ return (I18N_JP[m[1]]||m[1])+'が起きたよ'; }],
+    [/^(.+?)把 (.+?) 放到地上啦$/, function(m){ return (I18N_JP[m[1]]||m[1])+'が'+(I18N_JP[m[2]]||m[2])+'を下ろしたよ'; }],
   ]
 };
 
