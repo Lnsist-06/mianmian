@@ -11219,7 +11219,7 @@ var POINTS_OUT=[
   {id:'sweepOut',room:null, ax:player.x, ay:player.y,r:150,type:'sweep', hint:'扫地',  name:'绵绵',lines:[]},
   {id:'postbox',room:'post',ax:216, ay:608,r:104,type:'mailbox',hint:'信箱',name:'绵绵',lines:[]},
   {id:'postOffice',room:'post',ax:640,ay:535,r:118,type:'postOffice',hint:'进邮局',name:'绵绵',lines:[]},
-  {id:'shop',  room:'shop', ax:240, ay:450,r:150,type:'shop', hint:'商店',  name:'绵绵',lines:[],page:0},
+  {id:'shop',  room:'shop', ax:240, ay:450,r:150,type:'shop', hint:'小商店',  name:'绵绵',lines:[],page:0},
   {id:'bbq',   room:'shop', ax:640, ay:450,r:150,type:'bbq',  hint:'点单',name:'绵绵',lines:[],page:0},
   {id:'work',  room:'shop', ax:1040,ay:450,r:130,type:'work',  hint:'打工',  name:'绵绵',lines:[],page:0},
   {id:'hotpot',room:'shop', ax:240, ay:450,r:140,type:'hotpot',hint:'零食店',name:'绵绵',lines:[],page:1},
@@ -17747,7 +17747,7 @@ function drawCover(t){
   })();
   /* v805：封面右下角版本号角标，两边核对版本用（最后画，不被场景盖住） */
   try{ ctx.save(); ctx.textAlign='right'; ctx.font='700 34.3px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v1018',W-14,H-10); ctx.restore(); }catch(e){}
+    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v1019',W-14,H-10); ctx.restore(); }catch(e){}
 }
 
 function drawBigTree(t){
@@ -20832,7 +20832,7 @@ function drawShopInterior(room,t){
   ell(152,500,63,16,'#F3E0BC','rgba(150,110,68,0.40)',2);
   ell(152,500,55,12,'rgba(255,250,238,0.72)',null);
   ctx.fillStyle='rgba(170,130,86,0.45)'; ctx.font='700 18px "Douyin Sans","PingFang SC",sans-serif'; ctx.textAlign='center';
-  ctx.fillText('欢迎',152,507); ctx.textAlign='left';
+  ctx.fillText('请进',152,507); ctx.textAlign='left';
   /* v939：柜台右边一只橘猫（改成明显是猫：橘色、虎斑、胡须，不再像瘪掉的兔子） */
   (function(){
     var _cx=1128,_cy=468,_br=Math.sin((t||0)*2.2)*0.03+1;
@@ -20995,7 +20995,7 @@ function drawShopInterior(room,t){
       ctx.fillStyle='#FFF6E6'; rrect(x+48,172,82,22,8,'#FFF6E6','rgba(120,86,54,0.35)',1.4);
       ctx.fillStyle='rgba(255,255,255,0.55)'; rrect(x+51,175,76,2,1,'rgba(255,255,255,0.55)',null,0);
       ctx.fillStyle='#8A5A36'; ctx.font='700 20.3px "Douyin Sans","PingFang SC",sans-serif'; ctx.textAlign='center';
-      ctx.fillText('小商店',x+89,187); ctx.textAlign='left';
+      ctx.fillText('货架',x+89,187); ctx.textAlign='left';
     };
     goodsShelf(230); goodsShelf(865);   /* v631：柜子往中间收，门口不再被挡 */
     /* v655：小商店货架不再挂零食，改摆店里真正在卖的商品 */
@@ -25535,6 +25535,7 @@ function drawBubble(x,y,text,sc){
   ctx.save();
   ctx.font='600 23.4px "Douyin Sans","PingFang SC",sans-serif';
   var tw=ctx.measureText(text).width+26;
+  window.__lastBub1019={x:x-tw/2,y:y-30,w:tw,h:38,t:performance.now()};
   ctx.fillStyle='rgba(255,251,241,0.95)';
   rrect(x-tw/2,y-30,tw,30,12); ctx.fill();
   ctx.strokeStyle='rgba(180,140,100,0.5)'; ctx.lineWidth=1.6;
@@ -27446,7 +27447,7 @@ function drawCuteShopTrim(x,y,w,h,col){
 
 /* v1008：店铺招牌圆牌只有 104px 宽，英文/日文比中文长，按实测宽度缩字防顶出牌面 */
 function shopSignFit(cx,by,fs0,title,col,maxW){
-  var t=trText(title||'商店'), f=fs0||29.6, lim=maxW||88;
+  var t=trText(title||'小商店'), f=fs0||29.6, lim=maxW||88;
   while(f>12){ ctx.font='800 '+f.toFixed(1)+'px "Douyin Sans","PingFang SC",sans-serif'; if(ctx.measureText(t).width<=lim) break; f-=0.5; }
   ctx.font='800 '+f.toFixed(1)+'px "Douyin Sans","PingFang SC",sans-serif';
   ctx.fillStyle=col; ctx.textAlign='center'; ctx.fillText(t,cx,by);
@@ -27466,7 +27467,7 @@ function drawShop(x,y,w,h,title){
   /* 招牌圆牌 */
   ctx.fillStyle='#FFF6E6'; rrect(x+w/2-52,y+h*0.10,104,30,14); ctx.fill();
   ctx.strokeStyle='rgba(126,88,50,0.4)'; ctx.lineWidth=1.6; rrect(x+w/2-52,y+h*0.10,104,30,14); ctx.stroke();
-  ctx.fillStyle='#7A4A28'; shopSignFit(x+w/2,y+h*0.10+21,29.6,title||'商店',ctx.fillStyle);
+  ctx.fillStyle='#7A4A28'; shopSignFit(x+w/2,y+h*0.10+21,29.6,title||'小商店',ctx.fillStyle);
   drawCuteShopTrim(x,y,w,h,'#A83C32');
   ctx.textAlign='left';
 }
@@ -29447,11 +29448,11 @@ function drawNightMenu(){
 
   /* 四格储物（2×2） */
   nightUI.take=[]; nightUI.store=[];
-  var gw=(c.w-68-18)/2, gh=84, tk=0;
+  var gw=(c.w-68-18)/2, gh=78, tk=0;
   for(var s=0;s<NIGHT_MAX;s++){
     var col=s%2, row=Math.floor(s/2);
     var gx=c.x+34+col*(gw+18);
-    var gy=c.y+78+row*(gh+12);
+    var gy=c.y+72+row*(gh+10);
     var _selT=(nightZone===0&&nightSel===tk);
     ctx.fillStyle=_selT?'#FFE3BF':'#F0E4D0'; rrect(gx,gy,gw,gh,16); ctx.fill();
     ctx.strokeStyle=_selT?'rgba(206,126,66,0.95)':'rgba(176,146,110,0.5)'; ctx.lineWidth=_selT?3:2;
@@ -30220,13 +30221,18 @@ function drawInteractionUI(t){
   var tw=ctx.measureText(label).width+40;
   if(tw>620){ ctx.font='700 '+(34.3*580/(tw-40)).toFixed(2)+'px "Douyin Sans","PingFang SC","Microsoft YaHei",sans-serif'; tw=ctx.measureText(label).width+40; }
   /* v1009：记下这张气泡的位置，画 NPC 名牌时用来避让，别让名字被气泡压掉半截 */
-  window.__bub1009={x:bx-tw/2,y:by-196+bob,w:tw,h:42,t:performance.now()};
+  var _py=by-196+bob;
+  var _lb=window.__lastBub1019;
+  if(_lb&&(performance.now()-_lb.t)<120&&(bx-tw/2)<(_lb.x+_lb.w)&&(bx+tw/2)>_lb.x&&(_py+42)>_lb.y&&_py<(_lb.y+_lb.h)){
+    _py=_lb.y-48; if(_py<96) _py=96;
+  }
+  window.__bub1009={x:bx-tw/2,y:_py,w:tw,h:42,t:performance.now()};
   ctx.fillStyle=disabled?'rgba(224,218,208,0.92)':'rgba(255,250,238,1)';
-  rrect(bx-tw/2,by-196+bob,tw,42,21); ctx.fill();
+  rrect(bx-tw/2,_py,tw,42,21); ctx.fill();
   ctx.strokeStyle=disabled?'rgba(150,140,124,0.72)':'rgba(200,160,110,0.82)'; ctx.lineWidth=2.5;
-  rrect(bx-tw/2,by-196+bob,tw,42,21); ctx.stroke();
+  rrect(bx-tw/2,_py,tw,42,21); ctx.stroke();
   ctx.fillStyle=disabled?'#8C8272':'#7A5230'; ctx.textAlign='center';
-  ctx.fillText(label,bx,by-167+bob);
+  ctx.fillText(label,bx,_py+29);
   ctx.textAlign='left'; ctx.restore();
 }
 
@@ -31467,19 +31473,22 @@ function drawDialog(t){
   ctx.restore();
 
   ctx.save();
-  ctx.fillStyle='#F6B672'; rrect(bx+34,by-26,128,46,23); ctx.fill();
+  ctx.font='800 37.4px "Douyin Sans","PingFang SC",sans-serif';
+  var _nw19=Math.max(128, ctx.measureText(dialog.name).width+44);   /* v1019：英文/日文长名字别顶出橙底名牌 */
+  ctx.fillStyle='#F6B672'; rrect(bx+98-_nw19/2,by-26,_nw19,46,23); ctx.fill();
   ctx.strokeStyle='rgba(198,140,80,0.8)'; ctx.lineWidth=2.5;
-  rrect(bx+34,by-26,128,46,23); ctx.stroke();
-  ctx.fillStyle='#7A4326'; ctx.font='800 37.4px "Douyin Sans","PingFang SC",sans-serif';
+  rrect(bx+98-_nw19/2,by-26,_nw19,46,23); ctx.stroke();
+  ctx.fillStyle='#7A4326'; 
   ctx.textAlign='center'; ctx.fillText(dialog.name,bx+98,by+6);
   ctx.textAlign='left'; ctx.restore();
 
   var full=dialog.lines[dialog.i]||'';
   var shownText=full.slice(0,Math.floor(dialog.shown));
-  ctx.font='600 46.8px "Douyin Sans","PingFang SC",sans-serif';
+  var _lw19=/[A-Za-z]/.test(full)&&full.length>52;   /* v1019：英文长台词会折成三行，字号收一点别压到底边页码 */
+  ctx.font='600 '+(_lw19?40.2:46.8)+'px "Douyin Sans","PingFang SC",sans-serif';
   ctx.fillStyle='#5B4630';
   ctx.textAlign='left';
-  wrapText(shownText,bx+46,by+82,bw-120,44);
+  wrapText(shownText,bx+46,by+82,(_lw19?bw-110:bw-120),(_lw19?38:44));
 
   if(dialog.shown>=full.length){
     var a=Math.sin(t*4)*3;
@@ -36451,6 +36460,13 @@ function __pvL(z,e,j){ return LANG==='en'?e:(LANG==='jp'?j:z); }
   var jp={"打开床头灯 ·X": "ベッドライト 入 ·X","关掉床头灯 ·X": "ベッドライト 切 ·X","床头灯亮啦，暖暖的": "ベッドライトをつけた、ぽかぽか","关掉了床头灯": "ベッドライトを消した","这个空瓶不要啦～": "このあきびん、いらない～","桌上有一壶还温着的花茶。": "テーブルの上に、まだあたたかい花茶が一壺。","喝一口，暖暖的，连耳朵尖都热了。": "一口のむと、耳の先までぽかぽか。","《森林里的星星》《橡果与月亮》……": "『森の星』『どんぐりと月』……","随便抽一本翻翻，没一会儿就犯困啦～": "どれか一冊めくっていると、すぐにねむくなってしまう～","叶子今天又长高了一点点。": "葉っぱが今日もすこしだけ大きくなった。","（悄悄给它浇了一小杯水。）": "（こっそり小さなコップ一杯の水をあげた。）","窗外是一整片森林。": "窓の外は一面の森。","风一吹，树影就一起轻轻摇晃。": "風が吹くと、木の影がそろってゆらゆら。","拧开水龙头洗了洗手，干干净净～": "蛇口をひねって手を洗った、きれいさっぱり～","欢迎光临": "いらっしゃいませ！"};
   for(var k18 in en){ if(I18N_EN[k18]===undefined) I18N_EN[k18]=en[k18]; }
   for(var k18j in jp){ if(I18N_JP[k18j]===undefined) I18N_JP[k18j]=jp[k18j]; }
+})();
+/* v1019：邮局值班员与邻居串门台词、憋尿提示、店内小牌与地垫文案的英日文词条 */
+(function(){
+  var en={"邮局值班员": "Post clerk","邻居阿姨": "Auntie next door","分拣室现在没开工，去打工板接“分快递”再来吧～": "The sorting room is closed — take the \"Sort parcels\" job at the work board and come back～","来串门啦，家里有没有好吃的招待一下呀？": "Just dropped by — got anything tasty to treat a neighbor?","（背包里放一份食物就能招待邻居）": "(Put a food item in your bag to treat your neighbor)","再不去上厕所，就要出奥利给啦！": "If you don't get to the toilet now, it's going to be a disaster!","货架": "Shelf","请进": "Come in"};
+  var jp={"邮局值班员": "郵便局の係員","邻居阿姨": "となりのおばさん","分拣室现在没开工，去打工板接“分快递”再来吧～": "仕分け室はまだ閉まってる。バイト板で「荷分け」を引き受けてから来てね～","来串门啦，家里有没有好吃的招待一下呀？": "遊びに来たよ、何かおいしいものある？","（背包里放一份食物就能招待邻居）": "（カバンに食べ物を入れておくとお客さんをもてなせるよ）","再不去上厕所，就要出奥利给啦！": "今トイレに行かないと、大変なことになる！","货架": "棚","请进": "どうぞ"};
+  for(var k19 in en){ if(I18N_EN[k19]===undefined) I18N_EN[k19]=en[k19]; }
+  for(var k19j in jp){ if(I18N_JP[k19j]===undefined) I18N_JP[k19j]=jp[k19j]; }
 })();
 /* v1003：拍卖现场整块 + 剩余 hint/存档对话框提示的中文词条，英文日文下之前原样显示中文 */
 (function(){   /* v1003b：竞拍 NPC 里「蕊蕊 / 何同志」两个名字漏进词典，英文日文下还是中文 */
