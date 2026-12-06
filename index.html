@@ -29633,9 +29633,15 @@ function drawPetPanel(){
     ctx.restore();
     ctx.strokeStyle='rgba(190,150,105,0.65)'; ctx.lineWidth=3.5; rrect(mx,my,mw,mh,30); ctx.stroke();
     ctx.textAlign='center'; ctx.font='900 42.1px "Douyin Sans","PingFang SC",sans-serif'; ctx.fillStyle='#6F4A2E';
-    ctx.fillText(__pvL('真的要弃养我吗，主人…','You really want to give me away, master…','ほんとに私をすてるの、ご主人さま…'),mx+mw/2,my+88);
+    var _abT1=__pvL('真的要弃养我吗，主人…','You really want to give me away, master…','ほんとに私をすてるの、ご主人さま…');
+    var _abS1=42.1; ctx.font='900 '+_abS1+'px "Douyin Sans","PingFang SC",sans-serif';
+    while(LANG!=='zh' && ctx.measureText(_abT1).width>mw-40 && _abS1>22){ _abS1-=2; ctx.font='900 '+_abS1+'px "Douyin Sans","PingFang SC",sans-serif'; }
+    ctx.fillText(_abT1,mx+mw/2,my+88);
     ctx.font='600 26.5px "Douyin Sans","PingFang SC",sans-serif'; ctx.fillStyle='#A17F60';
-    ctx.fillText(__pvL('我会很乖的，不想离开你。',"I'll be good. I don't want to leave you.",'お利口にするから、離れたくないよ。'),mx+mw/2,my+124);
+    var _abT2=__pvL('我会很乖的，不想离开你。',"I'll be good. I don't want to leave you.",'お利口にするから、離れたくないよ。');
+    var _abS2=26.5; ctx.font='600 '+_abS2+'px "Douyin Sans","PingFang SC",sans-serif';
+    while(LANG!=='zh' && ctx.measureText(_abT2).width>mw-50 && _abS2>16){ _abS2-=1.5; ctx.font='600 '+_abS2+'px "Douyin Sans","PingFang SC",sans-serif'; }
+    ctx.fillText(_abT2,mx+mw/2,my+124);
     ctx.save(); ctx.translate(mx+mw/2,my+210); ctx.scale(0.86,0.86);
     drawPet({id:petAbandonAsk.id,x:0,y:0,dir:1,phase:0,alpha:1,follow:false},time);
     ctx.restore();
