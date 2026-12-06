@@ -3992,7 +3992,9 @@ function drawRtRemote(){
   drawNameTag(rtDraw.x,rtDraw.y-118,rtVisit.peer);
   /* 一起玩的小挂件 */
   if(!phoneOpen){
-    var label='和 '+rtVisit.peer+' 一起玩中 · '+rtLocName(scene,(scene==='inside')?(indoorRoom||''):(outRoom||''));
+    /* v1022：联机横幅跟着语言走，英文日文下不再串中文 */
+    var _locName=trText(rtLocName(scene,(scene==='inside')?(indoorRoom||''):(outRoom||'')));
+    var label=(LANG==='zh')?('和 '+rtVisit.peer+' 一起玩中 · '+_locName):((LANG==='jp')?(rtVisit.peer+' と一緒にプレイ中 · '+_locName):('Playing with '+rtVisit.peer+' · '+_locName));
     var lw=ctx.measureText(label).width+30;
     rrect(W/2-lw/2,96,lw,36,14,'#FFF3E0','rgba(200,140,90,0.45)',1.4);
     ctx.textAlign='center'; ctx.fillStyle='#8E5A45'; ctx.font='800 29.6px "Douyin Sans","PingFang SC",sans-serif';
@@ -17747,7 +17749,7 @@ function drawCover(t){
   })();
   /* v805：封面右下角版本号角标，两边核对版本用（最后画，不被场景盖住） */
   try{ ctx.save(); ctx.textAlign='right'; ctx.font='700 34.3px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v1021',W-14,H-10); ctx.restore(); }catch(e){}
+    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v1022',W-14,H-10); ctx.restore(); }catch(e){}
 }
 
 function drawBigTree(t){
@@ -36522,6 +36524,13 @@ function __pvL(z,e,j){ return LANG==='en'?e:(LANG==='jp'?j:z); }
   var jp={"邮局值班员": "郵便局の係員","邻居阿姨": "となりのおばさん","分拣室现在没开工，去打工板接“分快递”再来吧～": "仕分け室はまだ閉まってる。バイト板で「荷分け」を引き受けてから来てね～","来串门啦，家里有没有好吃的招待一下呀？": "遊びに来たよ、何かおいしいものある？","（背包里放一份食物就能招待邻居）": "（カバンに食べ物を入れておくとお客さんをもてなせるよ）","再不去上厕所，就要出奥利给啦！": "今トイレに行かないと、大変なことになる！","货架": "棚","请进": "どうぞ"};
   for(var k19 in en){ if(I18N_EN[k19]===undefined) I18N_EN[k19]=en[k19]; }
   for(var k19j in jp){ if(I18N_JP[k19j]===undefined) I18N_JP[k19j]=jp[k19j]; }
+})();
+/* v1022：零食店货架挂牌、游戏厅机台图案、开屏文案、收工木牌、切鱼提示、邮局结账牌的英日文词条 */
+(function(){
+  var en={"零食货架":"Snack shelf","接住!":"Catch!","敲!":"Whack!","今天也要好好打工呀":"Let's work hard today!","正在布置小屋":"Setting up the room","正在摆好碗筷":"Plating the dishes","马上就好":"Almost there","点一下跳过":"Tap to skip","再等一下下～":"Just a moment~","收　工":"Clock out","切鱼中…":"Filleting…","点互动切鱼": "Tap to fillet", "扔": "Drop", "Q / 手柄X": "Q / X","结 账":"Checkout"};
+  var jp={"零食货架":"スナック棚","接住!":"キャッチ！","敲!":"たたく！","今天也要好好打工呀":"今日もお仕事がんばろう！","正在布置小屋":"お部屋を準備中","正在摆好碗筷":"お皿を並べ中","马上就好":"もうすぐ","点一下跳过":"タップでスキップ","再等一下下～":"ちょっと待ってね～","收　工":"仕事おわり","切鱼中…":"魚をさばき中…","点互动切鱼": "タップで魚をさばく", "扔": "投げる", "Q / 手柄X": "Q / X","结 账":"お会計"};
+  for(var k22 in en){ if(I18N_EN[k22]===undefined) I18N_EN[k22]=en[k22]; }
+  for(var k22j in jp){ if(I18N_JP[k22j]===undefined) I18N_JP[k22j]=jp[k22j]; }
 })();
 /* v1021：店内招牌/铭牌/菜单板标题/机台名的英日文词条 */
 (function(){
