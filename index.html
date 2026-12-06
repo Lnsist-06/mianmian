@@ -11164,7 +11164,7 @@ var POINTS_IN=[
   {id:'sw_counter',room:'sh_work',   ax:640,ay:430,r:150,type:'shopCounter',  hint:'接活',     name:'绵绵',lines:[]},
   /* 火锅店内室 */
   {id:'sp_exit',  room:'sh_hotpot',  ax:154,ay:490,r:130,type:'shopExit',      hint:'出门',     name:'绵绵',lines:[]},
-  {id:'sp_counter',room:'sh_hotpot', ax:640,ay:430,r:150,type:'shopCounter',  hint:'点菜',     name:'绵绵',lines:[]},
+  {id:'sp_counter',room:'sh_hotpot', ax:640,ay:430,r:150,type:'shopCounter',  hint:'点单',     name:'绵绵',lines:[]},
   /* 宠物店内室 */
   {id:'pe_exit',  room:'sh_pet',     ax:154,ay:490,r:130,type:'shopExit',      hint:'出门',     name:'绵绵',lines:[]},
   {id:'pe_counter',room:'sh_pet',   ax:640,ay:430,r:150,type:'shopCounter',  hint:'店员',     name:'绵绵',lines:[]},
@@ -17747,7 +17747,7 @@ function drawCover(t){
   })();
   /* v805：封面右下角版本号角标，两边核对版本用（最后画，不被场景盖住） */
   try{ ctx.save(); ctx.textAlign='right'; ctx.font='700 34.3px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v1019',W-14,H-10); ctx.restore(); }catch(e){}
+    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v1020',W-14,H-10); ctx.restore(); }catch(e){}
 }
 
 function drawBigTree(t){
@@ -19145,9 +19145,9 @@ function drawFrames(){
     ctx.fillStyle='#B99A70'; rrect(fx+58,fy+23,14,6,2,'#B99A70',null,0);
     circ(fx+65,fy+36,6,'#F7ECD8','#B99A70',2); circ(fx+65,fy+36,2.4,'#D8BE98',null,0);
     ctx.fillStyle='#A98A64'; ctx.font='700 15.5px "Douyin Sans","PingFang SC",sans-serif'; ctx.textAlign='center';
-    ctx.fillText('还没有照片',fx+fw/2,fy+68);
+    ctx.fillText('还没有照片',fx+fw/2,fy+62);
     ctx.fillStyle='rgba(169,138,100,0.70)'; ctx.font='600 11.2px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillText(hasCamera?'点右上角相机拍一张':'先买台相机才能拍',fx+fw/2,fy+81);
+    ctx.fillText(hasCamera?'点右上角相机拍一张':'先买台相机才能拍',fx+fw/2,fy+75);
     ctx.textAlign='left';
   }
 
@@ -21216,15 +21216,16 @@ function drawShopInterior(room,t){
     for(var sk=0;sk<5;sk++){ ctx.beginPath(); ctx.moveTo(946+sk*7,578); ctx.lineTo(942+sk*7,552); ctx.stroke(); }
   } else if(room==='sh_work'){
     /* 右侧公告板：三张招工单放大，能看清纸和钉 */
-    ctx.fillStyle='#8A6440'; rrect(760,170,224,156,12,'#8A6440','rgba(70,42,22,0.6)',2.6);
-    ctx.fillStyle='#B98A5C'; rrect(772,182,200,132,8,'#B98A5C',null,0);
+    /* v1020：公告板下移收窄，别压住店员招呼气泡右半句 */
+    ctx.fillStyle='#8A6440'; rrect(766,252,208,130,12,'#8A6440','rgba(70,42,22,0.6)',2.6);
+    ctx.fillStyle='#B98A5C'; rrect(778,264,184,106,8,'#B98A5C',null,0);
     var notes=['#FFF6E6','#FBE3B0','#FBD3DE'];
     for(var ni=0;ni<3;ni++){
-      var nx=784+ni*64;
-      ctx.fillStyle=notes[ni]; rrect(nx,194,50,104,4,'#FFF6E6','rgba(150,110,70,0.35)',1.2);
-      ctx.fillStyle='#E86A6A'; circ(nx+25,200,3.5,'#E86A6A',null,0);
+      var nx=790+ni*60;
+      ctx.fillStyle=notes[ni]; rrect(nx,276,46,86,4,'#FFF6E6','rgba(150,110,70,0.35)',1.2);
+      ctx.fillStyle='#E86A6A'; circ(nx+23,282,3.5,'#E86A6A',null,0);
       ctx.strokeStyle='rgba(120,90,60,0.45)'; ctx.lineWidth=1.2;
-      for(var nl=0;nl<4;nl++){ ctx.beginPath(); ctx.moveTo(nx+9,222+nl*16); ctx.lineTo(nx+41,222+nl*14); ctx.stroke(); }
+      for(var nl=0;nl<4;nl++){ ctx.beginPath(); ctx.moveTo(nx+8,302+nl*14); ctx.lineTo(nx+38,302+nl*13); ctx.stroke(); }
     }
     /* 右墙文件架 */
     ctx.fillStyle='#8A6440'; rrect(1004,300,140,122,10,'#8A6440','rgba(70,42,22,0.5)',2);
@@ -21457,10 +21458,19 @@ function drawShopInterior(room,t){
     /* 右侧菜单板：包子、油条、豆浆价目 */
     ctx.fillStyle='#6B4A2E'; rrect(918,188,214,228,14,'#6B4A2E','rgba(70,42,22,0.5)',2);
     ctx.fillStyle='#2F3A30'; rrect(930,200,190,204,9,'#2F3A30',null,0);
-    ctx.fillStyle='#F7F1E3'; ctx.font='700 23.4px "Douyin Sans","PingFang SC",sans-serif'; ctx.textAlign='center';
-    ctx.fillText('今日早餐',1025,228); ctx.textAlign='left';
-    ctx.font='600 18.7px "Douyin Sans","PingFang SC",sans-serif'; ctx.fillStyle='#EADFC4';
-    ['鲜肉包 5¥','青菜包 4¥','现炸油条 3¥','热豆浆 3¥','茶叶蛋 4¥','小笼包 9¥'].forEach(function(tx,ti){ ctx.fillText(tx,944,254+ti*25); });
+    ctx.fillStyle='#F7F1E3'; ctx.textAlign='center';
+    /* v1020：黑板标题与菜名跟着语言翻，长译文按板宽缩字 */
+    var _btT=trText('今日早餐'), _btF=23.4;
+    ctx.font='700 '+_btF+'px "Douyin Sans","PingFang SC",sans-serif';
+    while(ctx.measureText(_btT).width>172 && _btF>13){ _btF-=0.4; ctx.font='700 '+_btF+'px "Douyin Sans","PingFang SC",sans-serif'; }
+    ctx.fillText(_btT,1025,228+(23.4-_btF)*0.3); ctx.textAlign='left';
+    ctx.fillStyle='#EADFC4';
+    ['鲜肉包 5¥','青菜包 4¥','现炸油条 3¥','热豆浆 3¥','茶叶蛋 4¥','小笼包 9¥'].forEach(function(tx,ti){
+      var _blT=trText(tx), _blF=18.7;
+      ctx.font='600 '+_blF+'px "Douyin Sans","PingFang SC",sans-serif';
+      while(ctx.measureText(_blT).width>172 && _blF>11){ _blF-=0.4; ctx.font='600 '+_blF+'px "Douyin Sans","PingFang SC",sans-serif'; }
+      ctx.fillText(_blT,944,254+ti*25+(18.7-_blF)*0.3);
+    });
     /* 柜台上的豆浆锅 */
     ctx.fillStyle='#E8D9BE'; rrect(456,366,74,34,10,'#E8D9BE','#B99A72',1.5);
     ctx.fillStyle='#F7F1E3'; ell(493,366,37,9,'#F7F1E3','#B99A72',1.2);
@@ -21495,8 +21505,15 @@ function drawShopInterior(room,t){
     /* 小价签 */
     ctx.fillStyle='#FFF6E6'; rrect(244,552,72,20,6,'#FFF6E6','rgba(120,90,50,0.35)',1.1);
     rrect(378,562,66,18,6,'#FFF6E6','rgba(120,90,50,0.35)',1.1);
-    ctx.fillStyle='#5F8A42'; ctx.font='700 17.2px "Douyin Sans","PingFang SC",sans-serif'; ctx.textAlign='center';
-    ctx.fillText('番茄 3¥',280,566); ctx.fillText('白菜 4¥',411,575); ctx.textAlign='left';
+    ctx.fillStyle='#5F8A42'; ctx.textAlign='center';
+    /* v1020：小价签跟着语言翻，长译文按牌子宽度缩字 */
+    [['番茄 3¥',280,566,60],['白菜 4¥',411,575,54]].forEach(function(pt){
+      var ptT=trText(pt[0]), ptF=17.2;
+      ctx.font='700 '+ptF+'px "Douyin Sans","PingFang SC",sans-serif';
+      while(ctx.measureText(ptT).width>pt[3] && ptF>10){ ptF-=0.4; ctx.font='700 '+ptF+'px "Douyin Sans","PingFang SC",sans-serif'; }
+      ctx.fillText(ptT,pt[1],pt[2]+(17.2-ptF)*0.3);
+    });
+    ctx.textAlign='left';
     /* 右侧水果架：两层藤篮，苹果/橘子/梨 */
     ctx.fillStyle='#8A6440'; rrect(894,372,224,14,6,'#8A6440',null,0); ctx.fillRect(904,386,9,184); ctx.fillRect(1099,386,9,184);
     ctx.fillStyle='#8A6440'; rrect(894,472,224,12,5,'#8A6440',null,0);
@@ -21507,9 +21524,13 @@ function drawShopInterior(room,t){
     drawItemIcon({name:'番茄'},930,496,0.50); drawItemIcon({name:'番茄'},954,492,0.52); drawItemIcon({name:'橘子'},1038,496,0.52);
     drawItemIcon({name:'蘑菇'},1062,492,0.54); drawItemIcon({name:'玉米'},1086,496,0.50);
     /* 价格牌放在架子下沿 */
-    ctx.fillStyle='#FFF6E6'; rrect(936,548,150,30,8,'#FFF6E6','rgba(120,90,50,0.35)',1.2);
-    ctx.fillStyle='#5F8A42'; ctx.font='700 20.3px "Douyin Sans","PingFang SC",sans-serif'; ctx.textAlign='center';
-    ctx.fillText('今日菜价 · 新鲜直送',1011,568); ctx.textAlign='left';
+    ctx.fillStyle='#FFF6E6'; rrect(888,548,178,30,8,'#FFF6E6','rgba(120,90,50,0.35)',1.2);
+    ctx.fillStyle='#5F8A42'; ctx.textAlign='center';
+    /* v1020：牌面加宽左移，字按译文宽度缩，别顶出牌面也别钻到右下互动按钮底下 */
+    var _mpT=trText('今日菜价 · 新鲜直送'), _mpF=19.4;
+    ctx.font='700 '+_mpF+'px "Douyin Sans","PingFang SC",sans-serif';
+    while(ctx.measureText(_mpT).width>162 && _mpF>12){ _mpF-=0.4; ctx.font='700 '+_mpF+'px "Douyin Sans","PingFang SC",sans-serif'; }
+    ctx.fillText(_mpT,977,568+(19.4-_mpF)*0.3); ctx.textAlign='left';
     /* 中间手推车：挪高一点，轮子不被物品栏挡住 */
     ctx.fillStyle='#7FAE76'; rrect(700,530,138,52,10,'#7FAE76','#4E8A58',1.8);
     ctx.fillStyle='rgba(255,255,255,0.18)'; rrect(708,536,122,6,3,'rgba(255,255,255,0.18)',null,0);
@@ -21529,8 +21550,12 @@ function drawShopInterior(room,t){
     [ [1050,196,'今日新鲜','#DDEBC0'], [900,196,'本地菜','#F7E3B0'] ].forEach(function(pp){
       ctx.fillStyle='#8A6440'; rrect(pp[0]-46,pp[1],92,64,8,'#8A6440','rgba(90,55,30,0.4)',1.4);
       ctx.fillStyle=pp[3]; rrect(pp[0]-40,pp[1]+6,80,52,5, pp[3],null,0);
-      ctx.fillStyle='#5F7A42'; ctx.font='700 21.8px "Douyin Sans","PingFang SC",sans-serif'; ctx.textAlign='center';
-      ctx.fillText(pp[2],pp[0],pp[1]+36); ctx.textAlign='left';
+      ctx.fillStyle='#5F7A42'; ctx.textAlign='center';
+      /* v1020：海报字跟着语言翻，别顶到木框上 */
+      var ppT=trText(pp[2]), ppF=21.8;
+      ctx.font='700 '+ppF+'px "Douyin Sans","PingFang SC",sans-serif';
+      while(ctx.measureText(ppT).width>70 && ppF>12){ ppF-=0.4; ctx.font='700 '+ppF+'px "Douyin Sans","PingFang SC",sans-serif'; }
+      ctx.fillText(ppT, pp[0], pp[1]+36+(21.8-ppF)*0.3); ctx.textAlign='left';
     });
   } else if(room==='sh_auction'){
     /* v633：拍卖场内景——金边玻璃展柜、拍品编号，做得像正式拍卖行 */
@@ -21566,7 +21591,7 @@ function drawShopInterior(room,t){
     drawAucPiece(946,420,'watch',1.10);
     drawAucPiece(1014,420,'music',1.10);
     drawAucPiece(1082,420,'jar',1.10);
-    drawAucPiece(1014,500,'album',1.10);
+    drawAucPiece(1014,507,'album',0.80);   /* v1020：下层相册缩一号下移，别顶到 03/04 标签行 */
     /* 拍品小标签 */
     ctx.fillStyle='#FFF6E6'; rrect(922,466,48,15,4,'#FFF6E6','rgba(120,90,50,0.3)',1);
     rrect(990,466,48,15,4,'#FFF6E6','rgba(120,90,50,0.3)',1);
@@ -30221,7 +30246,7 @@ function drawInteractionUI(t){
   var tw=ctx.measureText(label).width+40;
   if(tw>620){ ctx.font='700 '+(34.3*580/(tw-40)).toFixed(2)+'px "Douyin Sans","PingFang SC","Microsoft YaHei",sans-serif'; tw=ctx.measureText(label).width+40; }
   /* v1009：记下这张气泡的位置，画 NPC 名牌时用来避让，别让名字被气泡压掉半截 */
-  var _py=by-196+bob;
+  var _py=by-216+bob;   /* v1020：抬高 20px，别压在兔子耳朵尖上 */
   var _lb=window.__lastBub1019;
   if(_lb&&(performance.now()-_lb.t)<120&&(bx-tw/2)<(_lb.x+_lb.w)&&(bx+tw/2)>_lb.x&&(_py+42)>_lb.y&&_py<(_lb.y+_lb.h)){
     _py=_lb.y-48; if(_py<96) _py=96;
@@ -36467,6 +36492,13 @@ function __pvL(z,e,j){ return LANG==='en'?e:(LANG==='jp'?j:z); }
   var jp={"邮局值班员": "郵便局の係員","邻居阿姨": "となりのおばさん","分拣室现在没开工，去打工板接“分快递”再来吧～": "仕分け室はまだ閉まってる。バイト板で「荷分け」を引き受けてから来てね～","来串门啦，家里有没有好吃的招待一下呀？": "遊びに来たよ、何かおいしいものある？","（背包里放一份食物就能招待邻居）": "（カバンに食べ物を入れておくとお客さんをもてなせるよ）","再不去上厕所，就要出奥利给啦！": "今トイレに行かないと、大変なことになる！","货架": "棚","请进": "どうぞ"};
   for(var k19 in en){ if(I18N_EN[k19]===undefined) I18N_EN[k19]=en[k19]; }
   for(var k19j in jp){ if(I18N_JP[k19j]===undefined) I18N_JP[k19j]=jp[k19j]; }
+})();
+/* v1020：菜场招牌价签与早餐店黑板菜单的英日文词条 */
+(function(){
+  var en={"今日菜价 · 新鲜直送": "Today's prices · farm fresh","今日新鲜": "Fresh today","本地菜": "Local greens","番茄 3¥": "Tomato 3¥","白菜 4¥": "Cabbage 4¥","今日早餐": "Breakfast menu","鲜肉包 5¥": "Pork bun 5¥","青菜包 4¥": "Veggie bun 4¥","现炸油条 3¥": "Fried dough 3¥","热豆浆 3¥": "Soy milk 3¥","茶叶蛋 4¥": "Tea egg 4¥","小笼包 9¥": "Soup dumplings 9¥"};
+  var jp={"今日菜价 · 新鲜直送": "本日の野菜価格・新鮮直送","今日新鲜": "今日の新鮮","本地菜": "地元野菜","番茄 3¥": "トマト 3¥","白菜 4¥": "キャベツ 4¥","今日早餐": "本日の朝食","鲜肉包 5¥": "肉まん 5¥","青菜包 4¥": "野菜まん 4¥","现炸油条 3¥": "揚げパン 3¥","热豆浆 3¥": "豆乳 3¥","茶叶蛋 4¥": "茶卵 4¥","小笼包 9¥": "小籠包 9¥"};
+  for(var k20 in en){ if(I18N_EN[k20]===undefined) I18N_EN[k20]=en[k20]; }
+  for(var k20j in jp){ if(I18N_JP[k20j]===undefined) I18N_JP[k20j]=jp[k20j]; }
 })();
 /* v1003：拍卖现场整块 + 剩余 hint/存档对话框提示的中文词条，英文日文下之前原样显示中文 */
 (function(){   /* v1003b：竞拍 NPC 里「蕊蕊 / 何同志」两个名字漏进词典，英文日文下还是中文 */
