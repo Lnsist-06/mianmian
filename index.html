@@ -7923,8 +7923,10 @@ function drawAuctionLiveRoom(t){
   ctx.fillStyle='#F6A6C0'; rrect(600,658,80,17,8,'#F6A6C0',null,0); ctx.fill();
   /* v1003：坐下后角色正好坐在凳子上，把这行字盖死了；坐着时不画，空凳时才给提示 */
   if(!(A&&A.seated)){
+    /* v1027：这行提示写死 y=689，正好落在底部物品栏(623–702)里被 1/2 号格子压住，只剩半截字；挪到凳子上方并加深色小底 */
+    ctx.fillStyle='rgba(74,48,32,0.62)'; rrect(566,590,148,28,14,'rgba(74,48,32,0.62)',null,0); ctx.fill();
     ctx.fillStyle='#FFF6E6'; ctx.font='800 18.7px "Douyin Sans","PingFang SC",sans-serif'; ctx.textAlign='center';
-    ctx.fillText(__pvL('中间凳子','Center seat','まんなかの席'),640,689); ctx.textAlign='left';
+    ctx.fillText(__pvL('中间凳子','Center seat','まんなかの席'),640,610); ctx.textAlign='left';
   }
 }
 function drawAuctionOverlayBubbles(){
@@ -17750,7 +17752,7 @@ function drawCover(t){
   })();
   /* v805：封面右下角版本号角标，两边核对版本用（最后画，不被场景盖住） */
   try{ ctx.save(); ctx.textAlign='right'; ctx.font='700 34.3px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v1026',W-14,H-10); ctx.restore(); }catch(e){}
+    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v1027',W-14,H-10); ctx.restore(); }catch(e){}
 }
 
 function drawBigTree(t){
@@ -20936,9 +20938,16 @@ function drawShopInterior(room,t){
     circ(626,533,9,'#E8D3A8','#A8844E',1.6); circ(650,533,9,'#E8D3A8','#A8844E',1.6);
     circ(630,543,3,'#3A2A1C',null,0); circ(646,543,3,'#3A2A1C',null,0);
     ell(638,553,7,4,'#8A5A70',null);
-    /* 墙上爱心挂饰 */
-    circ(860,214,26,'#FBD3DE','#E86A6A',1.6);
-    ctx.fillStyle='#E86A6A'; circ(850,208,4,'#E86A6A',null,0); circ(870,208,4,'#E86A6A',null,0);
+    /* 墙上爱心挂饰：v1027 原来只有一颗粉圆+两个红点，没有心形轮廓，看着像张凭空悬浮的粉色脸；改成真正的心形 */
+    ctx.fillStyle='#FBD3DE'; ctx.strokeStyle='#E86A6A'; ctx.lineWidth=1.8;
+    ctx.beginPath();
+    ctx.moveTo(860,226);
+    ctx.bezierCurveTo(824,204,824,186,846,186);
+    ctx.bezierCurveTo(856,186,860,196,860,199);
+    ctx.bezierCurveTo(860,196,864,186,874,186);
+    ctx.bezierCurveTo(896,186,896,204,860,226);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle='#E86A6A'; circ(852,207,3.6,'#E86A6A',null,0); circ(868,207,3.6,'#E86A6A',null,0);
   } else if(room==='sh_vehicle'){
     /* 四台车统一放大，展示台和头盔也跟上 */
     function bigV(fn,x5){
@@ -20959,13 +20968,13 @@ function drawShopInterior(room,t){
       circ(hx,hy,22,hr[1],hr[2],2.2);
       ctx.fillStyle='rgba(35,45,60,0.55)'; ell(hx,hy+2,17,7,'rgba(35,45,60,0.55)',null);
       ctx.fillStyle='rgba(255,255,255,0.40)'; circ(hx-8,hy-8,4,'rgba(255,255,255,0.40)',null,0);
-      ctx.fillStyle='#FFF6E6'; rrect(hx-22,hy+26,44,16,6,'#FFF6E6','rgba(120,90,60,0.35)',1.1);
+      ctx.fillStyle='#FFF6E6'; rrect(hx-32,hy+26,64,17,6,'#FFF6E6','rgba(120,90,60,0.35)',1.1);   /* v1027：44px 小牌把 en/jp 名压到 9px，加宽到 64 */
       ctx.fillStyle='#7A5538'; ctx.textAlign='center';
       /* v1021：头盔铭牌跟着语言翻，44px 小牌按译文缩字 */
       var _hmT=trText('头盔'), _hmF=17.2;
       ctx.font='700 '+_hmF+'px "Douyin Sans","PingFang SC",sans-serif';
-      while(ctx.measureText(_hmT).width>36 && _hmF>9){ _hmF-=0.4; ctx.font='700 '+_hmF+'px "Douyin Sans","PingFang SC",sans-serif'; }
-      ctx.fillText(_hmT,hx,hy+38+(17.2-_hmF)*0.3); ctx.textAlign='left';
+      while(ctx.measureText(_hmT).width>56 && _hmF>10){ _hmF-=0.4; ctx.font='700 '+_hmF+'px "Douyin Sans","PingFang SC",sans-serif'; }
+      ctx.fillText(_hmT,hx,hy+39+(17.2-_hmF)*0.3); ctx.textAlign='left';
     });
     /* 滑板 */
     ell(1080,608,28,9,'#F2C66D','#A8844E',1.6);
@@ -21369,8 +21378,14 @@ function drawShopInterior(room,t){
     for(var fi=0;fi<3;fi++){
       var fx=752+fi*72, fy=268;   /* v1026：三个相框原来贴在左上角，被 HUD 状态卡整块盖住；挪到右侧空墙（让开欢迎气泡 y193–235） */
       ctx.fillStyle='#8A6440'; rrect(fx,fy,64,54,8); ctx.fill();
-      ctx.fillStyle=frameCols[fi]; rrect(fx+7,fy+7,50,40,6); ctx.fill();
-      circ(fx+32,fy+30,9,'#FFF6E6',null); circ(fx+28,fy+27,2.4,'#3A2A1C',null); circ(fx+36,fy+27,2.4,'#3A2A1C',null);
+      /* v1027：原来只有一枚 9px 白圆+两只眼，远看就是一块彩色空板；补耳朵和鼻子做成宠物小头像，底色改浅奶油 */
+      ctx.fillStyle='#FFF8EC'; rrect(fx+7,fy+7,50,40,6,'#FFF8EC',frameCols[fi],2); ctx.fill();
+      var _pfcx=fx+32, _pfcy=fy+30;
+      circ(_pfcx-10,_pfcy-11,6,frameCols[fi],'rgba(90,70,50,0.30)',1.2);
+      circ(_pfcx+10,_pfcy-11,6,frameCols[fi],'rgba(90,70,50,0.30)',1.2);
+      circ(_pfcx,_pfcy,12,'#FFF6E6','rgba(90,70,50,0.28)',1.2);
+      circ(_pfcx-4,_pfcy-2,2.2,'#3A2A1C',null,0); circ(_pfcx+4,_pfcy-2,2.2,'#3A2A1C',null,0);
+      circ(_pfcx,_pfcy+5,2.2,'#F6A6C0',null,0);
     }
     ctx.strokeStyle='#8A6440'; ctx.lineWidth=3;
     ctx.beginPath(); ctx.moveTo(560,210); ctx.lineTo(700,210); ctx.moveTo(590,210); ctx.lineTo(590,250); ctx.moveTo(670,210); ctx.lineTo(670,250); ctx.stroke();
@@ -21553,13 +21568,13 @@ function drawShopInterior(room,t){
     drawItemIcon({name:'番茄'},930,496,0.50); drawItemIcon({name:'番茄'},954,492,0.52); drawItemIcon({name:'橘子'},1038,496,0.52);
     drawItemIcon({name:'蘑菇'},1062,492,0.54); drawItemIcon({name:'玉米'},1086,496,0.50);
     /* 价格牌放在架子下沿 */
-    ctx.fillStyle='#FFF6E6'; rrect(888,548,178,30,8,'#FFF6E6','rgba(120,90,50,0.35)',1.2);
+    ctx.fillStyle='#FFF6E6'; rrect(886,548,160,30,8,'#FFF6E6','rgba(120,90,50,0.35)',1.2);   /* v1027：牌面右端 1066 顶到右下互动圆钮(左缘约 1055)，缩到 1046 */
     ctx.fillStyle='#5F8A42'; ctx.textAlign='center';
     /* v1020：牌面加宽左移，字按译文宽度缩，别顶出牌面也别钻到右下互动按钮底下 */
     var _mpT=trText('今日菜价 · 新鲜直送'), _mpF=19.4;
     ctx.font='700 '+_mpF+'px "Douyin Sans","PingFang SC",sans-serif';
-    while(ctx.measureText(_mpT).width>162 && _mpF>12){ _mpF-=0.4; ctx.font='700 '+_mpF+'px "Douyin Sans","PingFang SC",sans-serif'; }
-    ctx.fillText(_mpT,977,568+(19.4-_mpF)*0.3); ctx.textAlign='left';
+    while(ctx.measureText(_mpT).width>144 && _mpF>12){ _mpF-=0.4; ctx.font='700 '+_mpF+'px "Douyin Sans","PingFang SC",sans-serif'; }
+    ctx.fillText(_mpT,966,568+(19.4-_mpF)*0.3); ctx.textAlign='left';
     /* 中间手推车：挪高一点，轮子不被物品栏挡住 */
     ctx.fillStyle='#7FAE76'; rrect(700,530,138,52,10,'#7FAE76','#4E8A58',1.8);
     ctx.fillStyle='rgba(255,255,255,0.18)'; rrect(708,536,122,6,3,'rgba(255,255,255,0.18)',null,0);
@@ -21775,12 +21790,12 @@ function drawArcadeMachine(x,y,emoji,col,s,gid){
   ctx.fillStyle='rgba(20,16,40,0.20)'; rrect(-50,-80,100,160,14,'rgba(20,16,40,0.20)',null,0);
   ctx.fillStyle='#3A335C'; rrect(-48,-84,96,152,14,'#3A335C','rgba(20,16,40,0.65)',2.4);
   /* 顶部灯箱：直接写这台机是什么游戏 */
-  ctx.fillStyle=col; rrect(-42,-78,84,28,7,'#3A335C',null,0);
+  ctx.fillStyle=col; rrect(-42,-78,84,28,7,col,'rgba(20,16,40,0.55)',1.8);   /* v1027：这里原来把 col 盖成 #3A335C，五台机顶牌全一个色 */
   ctx.fillStyle='rgba(255,255,255,0.28)'; rrect(-38,-74,76,8,4,'rgba(255,255,255,0.28)',null,0);
   ctx.fillStyle='#3A2A1C'; ctx.textAlign='center';
   var _acF=17.2;
   ctx.font='700 '+_acF+'px "Douyin Sans","PingFang SC",sans-serif';
-  while(ctx.measureText(_acT).width>76 && _acF>10){ _acF-=0.4; ctx.font='700 '+_acF+'px "Douyin Sans","PingFang SC",sans-serif'; }
+  while(ctx.measureText(_acT).width>60 && _acF>8.5){ _acF-=0.4; ctx.font='700 '+_acF+'px "Douyin Sans","PingFang SC",sans-serif'; }
   ctx.fillText(_acT,0,-57+(17.2-_acF)*0.3); ctx.textAlign='left';
   /* 屏幕：深色边框 + 对应游戏的画面 */
   ctx.fillStyle='#1E1930'; rrect(-36,-46,72,52,7,'#1E1930',null,0);
@@ -27386,10 +27401,13 @@ function drawPond(t,pal){
   }
   reed(290,604); reed(990,604); reed(320,584); reed(960,584);
   // 木牌
-  ctx.fillStyle='#B98A5C'; rrect(597,424,86,30,8); ctx.fill();
-  ctx.strokeStyle='rgba(126,88,50,0.5)'; ctx.lineWidth=2; rrect(597,424,86,30,8); ctx.stroke();
+  /* v1027：木牌原来整块悬在水面上（下面没有任何立柱），又正好压在玩家默认站位 640 的兔子头上；右移 140px 并补一根入水木桩 */
+  ctx.fillStyle='#A9754A'; rrect(775,452,9,64,4,'#A9754A','rgba(110,72,40,0.55)',1.4);
+  ell(779,516,15,5,'rgba(70,110,130,0.32)',null);
+  ctx.fillStyle='#B98A5C'; rrect(737,424,86,30,8); ctx.fill();
+  ctx.strokeStyle='rgba(126,88,50,0.5)'; ctx.lineWidth=2; rrect(737,424,86,30,8); ctx.stroke();
   ctx.fillStyle='#FFF6E6'; ctx.font='700 28.1px "Douyin Sans","PingFang SC",sans-serif';
-  ctx.textAlign='center'; ctx.fillText('池塘',640,445); ctx.textAlign='left';
+  ctx.textAlign='center'; ctx.fillText(trText('池塘'),780,445); ctx.textAlign='left';
 }
 /* 钓鱼动画：抛线 → 等待 → 咬钩 → 提竿收鱼 */
 function drawFishingAnim(pl,t){
@@ -36593,7 +36611,7 @@ function __pvL(z,e,j){ return LANG==='en'?e:(LANG==='jp'?j:z); }
 })();
 /* v1004d：冰箱 / 床头柜 / 药箱面板 */
 (function(){
-  var en={"冰箱": "Fridge", "冰箱空空的，把背包里的食物放进来吧": "Fridge is empty — put food in from your bag", "床头柜": "Nightstand", "背包（点「放入」收进床头柜）": "Bag (tap Put to store)", "背包空空的": "Bag is empty", "空格": "Empty", "家用药箱": "Medicine box", "药箱空空的，去医院买药就会自动收进来": "Empty — buy meds at the hospital", "左摇杆选择 · A 取出 · B 返回": "Stick: pick · A take · B back"};
+  var en={"冰箱": "Fridge", "冰箱空空的，把背包里的食物放进来吧": "Fridge is empty — put food in from your bag", "床头柜": "Nightstand", "背包（点「放入」收进床头柜）": "Bag (tap Put to store it)", "背包空空的": "Bag is empty", "空格": "Empty", "家用药箱": "Medicine box", "药箱空空的，去医院买药就会自动收进来": "Empty — buy meds at the hospital", "左摇杆选择 · A 取出 · B 返回": "Stick: pick · A take · B back"};
   var jp={"冰箱": "冷蔵庫", "冰箱空空的，把背包里的食物放进来吧": "冷蔵庫は空・カバンの食べ物を入れよう", "床头柜": "ベッド脇", "背包（点「放入」收进床头柜）": "カバン（入れるで収納）", "背包空空的": "カバンは空", "空格": "空き", "家用药箱": "家庭用薬箱", "药箱空空的，去医院买药就会自动收进来": "空・病院で薬を買うと自動で入る", "左摇杆选择 · A 取出 · B 返回": "スティック選択・A 取り出す・B 戻る"};
   for(var k in en){ if(I18N_EN[k]===undefined) I18N_EN[k]=en[k]; }
   for(var k2 in jp){ if(I18N_JP[k2]===undefined) I18N_JP[k2]=jp[k2]; }
