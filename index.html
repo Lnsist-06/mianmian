@@ -4089,7 +4089,12 @@ function drawPhoneWechat(){
     ctx.textAlign='center'; ctx.fillStyle='#6B4436'; ctx.font='800 42.1px "Douyin Sans","PingFang SC",sans-serif';
     ctx.fillText('通讯录还空着',sx+sw/2,sy+306);
     ctx.font='600 32.8px "Douyin Sans","PingFang SC",sans-serif'; ctx.fillStyle='#A37B62';
-    ctx.fillText('加几个店里的朋友，给她们发消息吧',sx+sw/2,sy+348);
+    /* v1031：日文译文几乎顶满内宽，量宽缩字再兜 maxWidth */
+    var _wcTxt=(typeof trText==='function')?trText('加几个店里的朋友，给她们发消息吧'):'加几个店里的朋友，给她们发消息吧';
+    var _wcMax=sw-72, _wcFs=32.8;
+    ctx.font='600 '+_wcFs+'px "Douyin Sans","PingFang SC",sans-serif';
+    while(_wcFs>21&&ctx.measureText(_wcTxt).width>_wcMax){ _wcFs-=0.8; ctx.font='600 '+_wcFs.toFixed(1)+'px "Douyin Sans","PingFang SC",sans-serif'; }
+    ctx.fillText(_wcTxt,sx+sw/2,sy+348,_wcMax);
   } else {
     phonePage=Math.max(0,Math.min(Math.ceil(friends.length/per)-1,phonePage));
     for(var i=phonePage*per;i<Math.min(friends.length,(phonePage+1)*per);i++){
@@ -4223,14 +4228,18 @@ function drawPhoneFood(){
     var left=Math.max(0,Math.ceil((o.due-Date.now())/1000));
     rrect(sx+16,y,sw-32,64,14,'#FFF0DA','rgba(220,150,90,0.3)',1);   /* v999：两行字塞 48 高卡片，第一行顶出去、第二行被裁 */
     ctx.textAlign='left'; ctx.fillStyle='#8E5A45'; ctx.font='800 32.8px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillText(__pvL('骑手正在路上 · '+o.food,'Rider on the way · '+trText(o.food),'配達中 · '+trText(o.food)),sx+30,y+26);
+    /* v1031：长菜名（EN「Rider on the way · Pork bun + soymilk」）会顶出粉色卡片并压到右侧小徽标，先量宽缩字再兜 maxWidth */
+    var _ridTxt=__pvL('骑手正在路上 · '+o.food,'Rider on the way · '+trText(o.food),'配達中 · '+trText(o.food)), _ridMax=sw-92, _ridFs=32.8;
+    ctx.font='800 '+_ridFs+'px "Douyin Sans","PingFang SC",sans-serif';
+    while(_ridFs>21&&ctx.measureText(_ridTxt).width>_ridMax){ _ridFs-=0.8; ctx.font='800 '+_ridFs.toFixed(1)+'px "Douyin Sans","PingFang SC",sans-serif'; }
+    ctx.fillText(_ridTxt,sx+30,y+26,_ridMax);
     ctx.font='600 28.1px "Douyin Sans","PingFang SC",sans-serif'; ctx.fillStyle='#A37B62';
     ctx.fillText(phoneData.orders.length>1?__pvL('还有 '+(phoneData.orders.length-1)+' 单在排队',(phoneData.orders.length-1)+' more queued',(phoneData.orders.length-1)+' 件が待ち中'):__pvL('约 '+left+' 秒后送到门口','Arriving in ~'+left+'s','約 '+left+' 秒で玄関に届く'),sx+30,y+56);
     circ(sx+sw-42,y+32,10,'#F6B672','rgba(200,120,60,0.25)',1);
     phoneEatBadge(sx+sw-42,y+36,10,31.2,'#FFF');
     y+=74;
   }
-  var rh=92;
+  var rh=98;   /* v1031：92→98，¥ 价签与副标题不再压字 */
   /* v703：饿了列表改成上下滑动，和拼夕夕一样 */
   var listBottom=sy+sh-56, listH=Math.max(80,listBottom-y);
   phoneListRect={x:sx+12,y:y,w:sw-24,h:listH};
@@ -4253,7 +4262,7 @@ function drawPhoneFood(){
     if(LANG!=='zh'&&ctx.measureText(_fSub).width>300){ ctx.font=_fF='600 '+Math.max(20,Math.floor(25*300/ctx.measureText(_fSub).width))+'px "Douyin Sans","PingFang SC",sans-serif'; }   /* v996：译文比中文长，先缩字再兜省略号 */
     ctx.fillText(phoneEllipsis(_fSub,300,_fF),sx+72,ry+46);   /* v987：副标题限宽，别钻到「下单」按钮底下 */
     ctx.fillStyle='#B4633E'; ctx.font='800 32.8px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillText('¥'+f.price,sx+72,ry+72);
+    ctx.fillText('¥'+f.price,sx+72,ry+80);
     var ob={x:sx+sw-86,y:ry+17,w:64,h:28};
     rrect(ob.x,ob.y,ob.w,ob.h,11,'#F3A867','rgba(200,120,60,0.3)',1);
     ctx.textAlign='center'; ctx.fillStyle='#FFF8EC'; ctx.font='800 31.2px "Douyin Sans","PingFang SC",sans-serif';
@@ -4286,9 +4295,9 @@ function drawPhoneStock(){
       ctx.textAlign='left'; ctx.fillStyle='#6B4436'; ctx.font='800 32.8px "Douyin Sans","PingFang SC",sans-serif';
       var _sumTxt='总资产 '+Math.round(gold+bankBal+stockWorth())+' 金币（现金 '+Math.round(gold)+'）', _sumMax=sw-58, _sumW2=ctx.measureText(_sumTxt).width;
       if(_sumW2>_sumMax){ ctx.font='800 '+Math.max(19,Math.floor(32.8*_sumMax/_sumW2))+'px "Douyin Sans","PingFang SC",sans-serif'; }   /* v995：大数总资产也收在卡片内 */
-      ctx.fillText(_sumTxt,sx+30,ry+40,_sumMax);
+      ctx.fillText(_sumTxt,sx+30,ry+38,_sumMax);
       ctx.font='600 26.5px "Douyin Sans","PingFang SC",sans-serif'; ctx.fillStyle='#A37B62';
-      ctx.fillText('股价每天变一变，跌了别哭，涨了别飘',sx+30,ry+64);
+      ctx.fillText('股价每天变一变，跌了别哭，涨了别飘',sx+30,ry+70);
       continue;
     }
     var st=STOCKS[row.i], chg=st.price-stockPrev[row.i], _up=chg>=0;   /* v991：按当日涨跌显示“涨/跌” */
@@ -4325,14 +4334,14 @@ function drawPhoneBank(){
   drawPhoneHeader('银行',null);
   var sx=PHONE_SX,sy=PHONE_SY,sw=PHONE_SW,sh=PHONE_SH;
   var cx=sx+sw/2;
-  rrect(sx+30,sy+104,sw-60,120,18,'rgba(255,255,255,0.78)','rgba(190,145,120,0.24)',1);
+  rrect(sx+30,sy+104,sw-60,136,18,'rgba(255,255,255,0.78)','rgba(190,145,120,0.24)',1);   /* v1031：120→136，利息提示不再被卡片下沿切掉 */
   ctx.textAlign='center'; ctx.fillStyle='#6B4436'; ctx.font='800 34.3px "Douyin Sans","PingFang SC",sans-serif';
   ctx.fillText('存款余额',cx,sy+132);
   ctx.font='900 62.4px "Douyin Sans","PingFang SC",sans-serif'; ctx.fillStyle='#B4633E';
   ctx.fillText(bankBal+' 金币',cx,sy+188);
   ctx.textAlign='left'; ctx.font='600 26.5px "Douyin Sans","PingFang SC",sans-serif'; ctx.fillStyle='#A37B62';
-  ctx.fillText('每天利息 '+Math.round(bankRate*100)+'%，自动存进余额',sx+48,sy+212);
-  var b1={x:sx+30,y:sy+244,w:(sw-72)/2,h:52}, b2={x:sx+42+(sw-72)/2,y:sy+244,w:(sw-72)/2,h:52};
+  ctx.fillText('每天利息 '+Math.round(bankRate*100)+'%，自动存进余额',sx+48,sy+220,sw-96);
+  var b1={x:sx+30,y:sy+250,w:(sw-72)/2,h:52}, b2={x:sx+42+(sw-72)/2,y:sy+250,w:(sw-72)/2,h:52};
   var _bIn=gold>0, _bOut=bankBal>0;   /* v988：没金币/没余额时按钮灰掉，别做成能点的样子 */
   rrect(b1.x,b1.y,b1.w,b1.h,14,_bIn?'#7FAF5A':'#D8CFC4',_bIn?'rgba(90,120,60,0.3)':'rgba(150,130,110,0.4)',1.2);
   rrect(b2.x,b2.y,b2.w,b2.h,14,_bOut?'#E0895A':'#D8CFC4',_bOut?'rgba(150,90,50,0.3)':'rgba(150,130,110,0.4)',1.2);
@@ -17752,7 +17761,7 @@ function drawCover(t){
   })();
   /* v805：封面右下角版本号角标，两边核对版本用（最后画，不被场景盖住） */
   try{ ctx.save(); ctx.textAlign='right'; ctx.font='700 34.3px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v1030',W-14,H-10); ctx.restore(); }catch(e){}
+    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v1031',W-14,H-10); ctx.restore(); }catch(e){}
 }
 
 function drawBigTree(t){
@@ -27878,7 +27887,7 @@ function drawVehicleShop(x,y,w,h){
   drawStorePlant(x+14,y+h-2,'#7FB66A');
   drawStorePlant(x+w-16,y+h-2,'#6FA85A');
   ctx.save(); ctx.translate(x+w*0.34,y+h*0.66); ctx.scale(0.7,0.7); drawCarGraphic(0,0,1,0,false,false,0.52); ctx.restore();
-  ctx.save(); ctx.translate(x+w*0.67,y+h*0.66); ctx.scale(0.7,0.7); drawVehicleGraphic('bike',0,0,1,0,false); ctx.restore();
+  ctx.save(); ctx.translate(x+w*0.86,y+h*0.655); ctx.scale(0.44,0.44); drawVehicleGraphic('bike',0,0,1,0,false); ctx.restore();   /* v1031：自行车原来横跨门口、车身顶出白墙右沿，缩小并右移 */
   ctx.fillStyle='#FFF6E6'; rrect(x+w/2-52,y+h*0.10,104,30,14); ctx.fill();
   ctx.strokeStyle='rgba(70,110,140,0.4)'; ctx.lineWidth=1.6; rrect(x+w/2-52,y+h*0.10,104,30,14); ctx.stroke();
   ctx.fillStyle='#3A6E8E'; shopSignFit(x+w/2,y+h*0.10+21,29.6,'车店',ctx.fillStyle);
@@ -35813,7 +35822,7 @@ var I18N_JP = {
   /* —— v995：スマホのボタン / パネル見出し / 銀行 / バイト / 病院 —— */
   '下单':'注文','互动':'ふれあい','试':'試着','厨房灶台':'キッチンコンロ',
   '存款余额':'預金残高','存入全部金币':'全コインを預ける','取出全部余额':'全額引き出す',
-  '每天利息 1%，自动存进余额':'毎日1%の利息が自動で残高に',
+  '每天利息 1%，自动存进余额':'毎日1%の利息が自動で残高に入る',
   '采集果子':'果実拾い','送信跑腿':'手紙配達','伐木小工':'木こり','菜园帮工':'菜園手伝い','花店店员':'花屋店員',
   '摘果子':'果実を摘む','送一封信':'手紙を届ける','砍树搬木头':'木を切って運ぶ','收菜装筐':'野菜を収穫','给客人拿花':'花を渡す',
   '感冒药':'風邪薬','退烧药':'解熱剤','冰袋':'保冷剤',
@@ -35829,7 +35838,7 @@ var I18N_JP = {
   '松软蛋糕夹草莓奶油，甜度刚刚好':'いちごケーキ',
   '薯片、果冻、巧克力混装一大袋':'お菓子の詰合せ',
   '番茄、土豆、青菜装一小篮':'野菜の詰合せ',
-  '十串烤肉配一杯冰可乐，夜宵刚刚好':'串焼きとコーラ',
+  '十串烤肉配一杯冰可乐，夜宵刚刚好':'盛り合わせとコーラ',
   '火锅店':'火鍋','早餐店':'朝食','蛋糕店':'ケーキ','零食店':'お菓子','烧烤摊':'串焼き','购物':'購入','进货':'仕入れ','拼一单':'購入','已装好':'設置済','已下单':'注文済',
   '胡萝卜种子':'にんじんの種','番茄种子':'トマトの種','白菜种子':'白菜の種','黄瓜种子':'きゅうりの種',
   '南瓜种子':'かぼちゃの種','土豆种子':'じゃがいもの種','肥皂':'石けん','洗衣粉':'洗剤',
