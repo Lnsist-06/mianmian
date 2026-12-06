@@ -2594,11 +2594,11 @@ function drawStallUI(t){
     var d=stallDeal, pw=380, px2=640-pw/2, py2=150;
     rrect(px2,py2,pw,150,16,'#FFF6E6','rgba(190,140,95,0.55)',2.5);
     ctx.fillStyle='#6B4436'; ctx.font='800 31.2px "Douyin Sans","PingFang SC",sans-serif'; ctx.textAlign='center';
-    ctx.fillText(d.cust.name+'看中了你的「'+d.item.name+'」',640,py2+34);
+    ctx.fillText(__pvL(d.cust.name+'看中了你的「'+d.item.name+'」',d.cust.name+' loves your "'+trText(d.item.name)+'"',d.cust.name+'が「'+trText(d.item.name)+'」を気に入った'),640,py2+34);
     ctx.font='600 25px "Douyin Sans","PingFang SC",sans-serif'; ctx.fillStyle='#A37B62';
-    ctx.fillText('你的标价 ¥'+d.item.price+'（市场价 ¥'+stallMkt(d.item.name,d.item.val)+'）',640,py2+62);
+    ctx.fillText(__pvL('你的标价 ¥'+d.item.price+'（市场价 ¥'+stallMkt(d.item.name,d.item.val)+'）','Your price ¥'+d.item.price+' (market ¥'+stallMkt(d.item.name,d.item.val)+')','あなたの値段 ¥'+d.item.price+'（相場 ¥'+stallMkt(d.item.name,d.item.val)+'）'),640,py2+62);
     ctx.fillStyle='#E47C76'; ctx.font='800 28.1px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillText(d.countered?'最后价：':'出价：'+'¥'+d.offer+'，卖不卖？',640,py2+88);
+    ctx.fillText(__pvL((d.countered?'最后价：':'出价：')+'¥'+d.offer+'，卖不卖？',(d.countered?'Final: ':'Offer: ')+'¥'+d.offer+', deal?',(d.countered?'最終価格：':'提示額：')+'¥'+d.offer+'、売る？'),640,py2+88);
     var db=[['dealSell','卖了',86,'#8FBF7C'],['dealCounter','还价',86,'#F3A867'],['dealNo','不卖',86,'#D98A8A']];
     var bx2=640-(86*3+2*14)/2;
     for(var di=0;di<db.length;di++){
@@ -11099,7 +11099,7 @@ function drawFlowerScene(t){
     ctx.fillStyle=nearC?'rgba(58,44,28,0.9)':'rgba(58,44,28,0.7)';
     rrect(cu.x-62,cu.y-162,124,44,14); ctx.fill();
     ctx.fillStyle='#FFF3D0'; ctx.font='600 21.8px "Douyin Sans","PingFang SC",sans-serif'; ctx.textAlign='center';
-    ctx.fillText('要 '+FLOWER_NAMES[cu.color]+' '+cu.need+' 朵',cu.x,cu.y-141); ctx.textAlign='left';
+    ctx.fillText(__pvL('要 '+FLOWER_NAMES[cu.color]+' '+cu.need+' 朵','Wants '+trText(FLOWER_NAMES[cu.color])+' x'+cu.need,'「'+trText(FLOWER_NAMES[cu.color])+'」を'+cu.need+'本'),cu.x,cu.y-141); ctx.textAlign='left';
     /* 等待条：一直显示到客人离开 */
     var wr=Math.max(0,Math.min(1,cu.wait/14));
     ctx.fillStyle='rgba(255,255,255,0.28)'; rrect(cu.x-54,cu.y-136,108,9,5); ctx.fill();
@@ -17749,7 +17749,7 @@ function drawCover(t){
   })();
   /* v805：封面右下角版本号角标，两边核对版本用（最后画，不被场景盖住） */
   try{ ctx.save(); ctx.textAlign='right'; ctx.font='700 34.3px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v1022',W-14,H-10); ctx.restore(); }catch(e){}
+    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v1023',W-14,H-10); ctx.restore(); }catch(e){}
 }
 
 function drawBigTree(t){
@@ -29364,9 +29364,9 @@ function drawDiaryPanel(){
     ctx.fillText('DAY',lx+43,by+70);
     ctx.textAlign='left';
     ctx.fillStyle='#7A5230'; ctx.font='800 28px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillText('第 '+d.day+' 天 · '+d.weather,lx+86,by+36);
+    ctx.fillText(__pvL('第 '+d.day+' 天 · '+d.weather,'Day '+d.day+' · '+trText(d.weather),d.day+'日目 · '+trText(d.weather)),lx+86,by+36);
     ctx.fillStyle='#9A7B55'; ctx.font='600 22px "Douyin Sans","PingFang SC",sans-serif'; ctx.textAlign='right';
-    ctx.fillText('心情 '+d.mood,lx+lw-24,by+36);
+    ctx.fillText(__pvL('心情 '+d.mood,'Mood '+d.mood,'きもち '+d.mood),lx+lw-24,by+36);
     ctx.textAlign='left';
     /* 一天的概况：条目数 + 前两条活动 */
     var brief='';
@@ -29377,7 +29377,7 @@ function drawDiaryPanel(){
     ctx.fillStyle='#4A3826'; ctx.font='600 22px "Douyin Sans","PingFang SC",sans-serif';
     ctx.fillText(brief,lx+86,by+66,lw-170);
     ctx.fillStyle='#B08A5E'; ctx.font='600 22px "Douyin Sans","PingFang SC",sans-serif'; ctx.textAlign='right';
-    ctx.fillText((d.log?d.log.length:1)+' 条记录 · 点开看 ›',lx+lw-24,by+84);
+    ctx.fillText(__pvL((d.log?d.log.length:1)+' 条记录 · 点开看 ›',(d.log?d.log.length:1)+' entries · tap ›',(d.log?d.log.length:1)+'件の記録 · ひらく ›'),lx+lw-24,by+84);
     ctx.textAlign='left';
     diaryUI.list.push({x:lx,y:by,w:lw,h:rh-18,idx:i});
   }
@@ -29633,9 +29633,9 @@ function drawPetPanel(){
     ctx.restore();
     ctx.strokeStyle='rgba(190,150,105,0.65)'; ctx.lineWidth=3.5; rrect(mx,my,mw,mh,30); ctx.stroke();
     ctx.textAlign='center'; ctx.font='900 42.1px "Douyin Sans","PingFang SC",sans-serif'; ctx.fillStyle='#6F4A2E';
-    ctx.fillText('真的要弃养我吗，主人…',mx+mw/2,my+88);
+    ctx.fillText(__pvL('真的要弃养我吗，主人…','You really want to give me away, master…','ほんとに私をすてるの、ご主人さま…'),mx+mw/2,my+88);
     ctx.font='600 26.5px "Douyin Sans","PingFang SC",sans-serif'; ctx.fillStyle='#A17F60';
-    ctx.fillText('我会很乖的，不想离开你。',mx+mw/2,my+124);
+    ctx.fillText(__pvL('我会很乖的，不想离开你。',"I'll be good. I don't want to leave you.",'お利口にするから、離れたくないよ。'),mx+mw/2,my+124);
     ctx.save(); ctx.translate(mx+mw/2,my+210); ctx.scale(0.86,0.86);
     drawPet({id:petAbandonAsk.id,x:0,y:0,dir:1,phase:0,alpha:1,follow:false},time);
     ctx.restore();
@@ -36870,6 +36870,19 @@ function __auName(n){   /* v1003：拍卖会里的「拍卖师 / 你 / NPC 名�
   var jp={"点互动刷牙":"インタラクトで歯みがき","刷牙中…":"歯みがき中…","刷牙":"歯みがき","切鱼":"魚を切る","离开":"出る"};
   for(var k in en){ if(I18N_EN[k]===undefined) I18N_EN[k]=en[k]; }
   for(var k2 in jp){ if(I18N_JP[k2]===undefined) I18N_JP[k2]=jp[k2]; }
+})();
+/* v1023：日记卡片标签、摆摊谈价/弃养窗、打工点名称与提示、花店客人气泡、取出按钮的英日文词条 */
+(function(){
+  var en={'晴天':'Sunny','雨天':'Rainy','雪天':'Snowy','确定':'OK','卖了':'Sell','还价':'Counter','不卖':'No deal','确认弃养':'Yes, give away','取消':'Cancel','取出':'Take out','等等——':'Wait—','红花':'red flower','白花':'white flower','粉花':'pink flower','黄花':'yellow flower',
+    '邮局送信':'Mail run','送信':'Mail run','伐木场砍树':'Lumberjack','菜园收菜':'Veggie picking','花店当店员':'Flower clerk','码头开叉车':'Forklift at the dock','夜市守店':'Night shift','送外卖':'Food delivery','分快递':'Parcel sorting','摆地摊':'Street stall','烧烤摊帮工':'BBQ stall helper','早餐店服务员':'Breakfast server',
+    '进到烧烤摊啦：客人会点单，去前台对应餐盘按互动拿餐，再送到点单的客人手里':'Welcome to the BBQ stall: guests order, pick up the right tray at the counter, then hand it to them',
+    '到红信箱按互动一封一封拿，一封占背包一格，遇到同名的人递给她（每单 30，直接到账，80 秒）':'Press Interact at the red mailbox to take letters one by one (each takes a bag slot), and hand them to the person with that name (30 each, paid instantly, 80s)'};
+  var jp={'晴天':'晴れ','雨天':'雨','雪天':'雪','确定':'OK','卖了':'売る','还价':'値切る','不卖':'やめる','确认弃养':'手放す','取消':'やめる','取出':'出す','等等——':'ちょっと——','红花':'赤い花','白花':'白い花','粉花':'ピンクの花','黄花':'黄色い花',
+    '邮局送信':'郵便配達','送信':'郵便配達','伐木场砍树':'木こり','菜园收菜':'野菜しゅうかく','花店当店员':'花屋の店員','码头开叉车':'埠頭のフォークリフト','夜市守店':'夜の店番','送外卖':'出前配達','分快递':'荷物仕分け','摆地摊':'屋台','烧烤摊帮工':'焼き串屋の手伝い','早餐店服务员':'朝食屋の店員',
+    '进到烧烤摊啦：客人会点单，去前台对应餐盘按互动拿餐，再送到点单的客人手里':'焼き串屋に着いたよ：お客さんが注文したら、カウンターの皿から取って届けよう',
+    '到红信箱按互动一封一封拿，一封占背包一格，遇到同名的人递给她（每单 30，直接到账，80 秒）':'赤いポストでインタラクトして手紙を1通ずつ取る（1通＝1マス）。同じ名前の人に渡す（1件30、即時、80秒）'};
+  for(var k23 in en){ if(I18N_EN[k23]===undefined) I18N_EN[k23]=en[k23]; }
+  for(var k23j in jp){ if(I18N_JP[k23j]===undefined) I18N_JP[k23j]=jp[k23j]; }
 })();
 function __trCore(s){
   var d = (LANG==='en')?I18N_EN:(LANG==='jp'?I18N_JP:null);
