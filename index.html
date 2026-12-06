@@ -17752,7 +17752,7 @@ function drawCover(t){
   })();
   /* v805：封面右下角版本号角标，两边核对版本用（最后画，不被场景盖住） */
   try{ ctx.save(); ctx.textAlign='right'; ctx.font='700 34.3px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v1027',W-14,H-10); ctx.restore(); }catch(e){}
+    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v1028',W-14,H-10); ctx.restore(); }catch(e){}
 }
 
 function drawBigTree(t){
@@ -21178,7 +21178,7 @@ function drawShopInterior(room,t){
     ell(620,612,210,24,'rgba(251,211,222,0.24)',null);
   } else if(room==='sh_bbq'){
     /* 吊灯：把烧烤摊照暖，别让墙和桌子糊成一片 */
-    [380,900].forEach(function(lx5){
+    [470,900].forEach(function(lx5){   /* v1028：左灯位 380 的灯罩被左上 HUD 卡片切掉一半，挪到 470 */
       ctx.strokeStyle='#3A2A1E'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(lx5,0); ctx.lineTo(lx5,96); ctx.stroke();
       ctx.fillStyle='#C9564A'; ctx.beginPath(); ctx.moveTo(lx5-26,96); ctx.lineTo(lx5+26,96); ctx.lineTo(lx5+17,130); ctx.lineTo(lx5-17,130); ctx.closePath(); ctx.fill();
       ctx.strokeStyle='#8A342C'; ctx.lineWidth=2; ctx.stroke();
@@ -21207,7 +21207,7 @@ function drawShopInterior(room,t){
     /* 右侧饮料冰柜 */
     ctx.fillStyle='#CFE6EE'; rrect(930,372,168,190,14,'#CFE6EE','rgba(70,110,120,0.55)',2.5);
     ctx.fillStyle='rgba(191,227,242,0.30)'; rrect(940,384,148,166,9,'rgba(191,227,242,0.30)',null,0);
-    ctx.strokeStyle='rgba(130,175,190,0.55)'; ctx.lineWidth=1.4; rrect(900,384,148,166,9); ctx.stroke();
+    ctx.strokeStyle='rgba(130,175,190,0.55)'; ctx.lineWidth=1.4; rrect(940,384,148,166,9); ctx.stroke();   /* v1028：内层描边原来从 900 起，比玻璃填充左移 40px，冰柜左边多出一圈错位轮廓 */
     drawItemIcon({name:'冰镇可乐'},975,430,1.0);
     drawItemIcon({name:'鲜橙汁'},1035,430,1.0);
     drawItemIcon({name:'冰啤酒'},975,500,1.0);
@@ -21494,7 +21494,7 @@ function drawShopInterior(room,t){
     }
     /* 最上层蒸笼里露出白白胖胖的包子，别画成三个空抽屉 */
     for(var bn=0;bn<4;bn++){
-      var bxp=308+bn*24, byp=466;
+      var bxp=308+bn*24, byp=458;   /* v1028：原 466 时包子下沿 478 溢出土沿 472，上移到 458 */
       circ(bxp,byp,12,'#FFF9EC','#D9C2A0',1.2);
       ctx.fillStyle='rgba(255,255,255,0.6)'; circ(bxp-3,byp-4,4,'rgba(255,255,255,0.6)',null,0);
       ctx.fillStyle='#E8D3B0'; circ(bxp,byp-8,2,'#E8D3B0',null,0); circ(bxp-5,byp-10,2,'#E8D3B0',null,0); circ(bxp+5,byp-10,2,'#E8D3B0',null,0);
@@ -26814,25 +26814,28 @@ function drawCarGraphic(x,y,dir,t,moving,withBunny,scale){
   /* 车门小把手 */
   ctx.fillStyle='#FFF4DA'; rrect(10,-29,8,3,1.5); ctx.fill();
 
-  /* 前挡风玻璃：斜一点，别把兔子整个挡住 */
-  ctx.save(); ctx.translate(33,-37); ctx.rotate(-0.17);
-  ctx.fillStyle='rgba(227,249,255,0.60)'; rrect(-3,-29,8,31,3); ctx.fill();
-  ctx.strokeStyle='#4E88A6'; ctx.lineWidth=2; rrect(-3,-29,8,31,3); ctx.stroke();
-  ctx.fillStyle='rgba(255,255,255,0.55)'; rrect(-1,-25,3,18,1.5); ctx.fill();
+  /* 前挡风玻璃：v1028 原来 8×31 直立条高出车顶 22px，像根竖杆；
+     改成落在车身轮廓里的前侧窗，不再戳出车顶 */
+  ctx.save(); ctx.translate(36,-30); ctx.rotate(-0.45);
+  ctx.fillStyle='rgba(227,249,255,0.60)'; rrect(-3,-10,8,20,3); ctx.fill();
+  ctx.strokeStyle='#4E88A6'; ctx.lineWidth=2; rrect(-3,-10,8,20,3); ctx.stroke();
+  ctx.fillStyle='rgba(255,255,255,0.55)'; rrect(-1,-7,3,13,1.5); ctx.fill();
   ctx.restore();
 
-  /* 方向盘：压在兔子身前 */
+  /* 方向盘：压在兔子身前；v1028 只有车里坐着兔子时才画，展示车不再有悬空方向盘 */
+  if(withBunny){
   ctx.save(); ctx.translate(19,-45); ctx.rotate(-0.28);
   ctx.strokeStyle='#4A4038'; ctx.lineWidth=2.2;
   ctx.beginPath(); ctx.ellipse(0,0,8,6.5,0,0,Math.PI*2); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(-8,0); ctx.lineTo(8,0); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(1,8); ctx.stroke();
   ctx.restore();
+  }
 
   /* 车灯、耳朵后视镜、爱心贴纸 */
   circ(55,-18,5,'#FFF3B0','#E0B64A',1.4);
   circ(-54,-18,4,'#FFB7B7','#D97777',1.2);
-  ell(13,-46,6,3,'#C2E8F3','#4E88A6',1.2);  // 后视镜
+  ell(47,-36,6,3,'#C2E8F3','#4E88A6',1.2);  // 后视镜（v1028：原来画在 x13,y-46 车顶正上方，浮空，挪到车门上沿）
   ctx.fillStyle='rgba(214,105,120,0.85)';
   ctx.beginPath();
   ctx.moveTo(-9,-15); ctx.quadraticCurveTo(-15,-21,-11,-23); ctx.quadraticCurveTo(-8,-24,-7,-20);
@@ -34946,7 +34949,7 @@ var I18N_EN = {
   '肥料':'Fertilizer','白瓷碗':'Porcelain bowl','盛菜用的小碗':'A little bowl for serving','小盘子':'Small plate',
   '好看的小碟子':'A pretty little saucer','送礼':'Gift','去打工':'Start work','能赚多少':'Earnings','森林医院':'Forest Clinic',
   /* —— 互动提示 —— */
-  '回厨房':'Back to kitchen','出门':'Out','商店':'Shop','打工':'Work','菜地':'Garden plot',
+  '回厨房':'Back to kitchen','出门':'Out','商店':'Shop','打工':'Work','菜地':'Veggie patch',
   '水井':'Well','农具架':'Tool rack','看地图':'Map','采集浆果':'Pick berries','信箱':'Mailbox',
   '进邮局':'Post office','烧烤摊':'BBQ stall','零食店':'Snack shop','宠物店':'Pet shop',
   '服装店':'Clothes shop','车店':'Vehicle shop','游戏厅':'Arcade','医院':'Hospital',
