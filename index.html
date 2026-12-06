@@ -17747,7 +17747,7 @@ function drawCover(t){
   })();
   /* v805：封面右下角版本号角标，两边核对版本用（最后画，不被场景盖住） */
   try{ ctx.save(); ctx.textAlign='right'; ctx.font='700 34.3px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v1020',W-14,H-10); ctx.restore(); }catch(e){}
+    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v1021',W-14,H-10); ctx.restore(); }catch(e){}
 }
 
 function drawBigTree(t){
@@ -20901,7 +20901,12 @@ function drawShopInterior(room,t){
     /* 左墙健康海报 */
     ctx.fillStyle='#FFFDF6'; rrect(248,330,154,132,10,'#FFFDF6','rgba(70,110,140,0.45)',2.2);
     ctx.fillStyle='#7FB3D5'; rrect(258,340,134,24,6,'#7FB3D5',null,0);
-    ctx.fillStyle='#FFFDF6'; ctx.font='700 20.3px "Douyin Sans","PingFang SC",sans-serif'; ctx.textAlign='center'; ctx.fillText('健康小贴士',325,356); ctx.textAlign='left';
+    ctx.fillStyle='#FFFDF6'; ctx.textAlign='center';
+    /* v1021：海报标题跟着语言翻，译文按 134px 的蓝条宽度缩字 */
+    var _hpT=trText('健康小贴士'), _hpF=20.3;
+    ctx.font='700 '+_hpF+'px "Douyin Sans","PingFang SC",sans-serif';
+    while(ctx.measureText(_hpT).width>120 && _hpF>12){ _hpF-=0.4; ctx.font='700 '+_hpF+'px "Douyin Sans","PingFang SC",sans-serif'; }
+    ctx.fillText(_hpT,325,356+(20.3-_hpF)*0.3); ctx.textAlign='left';
     ctx.fillStyle='#7FB3D5'; circ(286,392,16,'#7FB3D5',null,0); ctx.fillStyle='#E86A6A'; circ(336,392,16,'#E86A6A',null,0); ctx.fillStyle='#8FD196'; circ(386,392,16,'#8FD196',null,0);
     ctx.strokeStyle='#7E96A0'; ctx.lineWidth=1.6;
     ctx.beginPath(); ctx.moveTo(266,426); ctx.lineTo(386,426); ctx.moveTo(266,440); ctx.lineTo(366,440); ctx.stroke();
@@ -20952,8 +20957,12 @@ function drawShopInterior(room,t){
       ctx.fillStyle='rgba(35,45,60,0.55)'; ell(hx,hy+2,17,7,'rgba(35,45,60,0.55)',null);
       ctx.fillStyle='rgba(255,255,255,0.40)'; circ(hx-8,hy-8,4,'rgba(255,255,255,0.40)',null,0);
       ctx.fillStyle='#FFF6E6'; rrect(hx-22,hy+26,44,16,6,'#FFF6E6','rgba(120,90,60,0.35)',1.1);
-      ctx.fillStyle='#7A5538'; ctx.font='700 17.2px "Douyin Sans","PingFang SC",sans-serif'; ctx.textAlign='center';
-      ctx.fillText('头盔',hx,hy+38); ctx.textAlign='left';
+      ctx.fillStyle='#7A5538'; ctx.textAlign='center';
+      /* v1021：头盔铭牌跟着语言翻，44px 小牌按译文缩字 */
+      var _hmT=trText('头盔'), _hmF=17.2;
+      ctx.font='700 '+_hmF+'px "Douyin Sans","PingFang SC",sans-serif';
+      while(ctx.measureText(_hmT).width>36 && _hmF>9){ _hmF-=0.4; ctx.font='700 '+_hmF+'px "Douyin Sans","PingFang SC",sans-serif'; }
+      ctx.fillText(_hmT,hx,hy+38+(17.2-_hmF)*0.3); ctx.textAlign='left';
     });
     /* 滑板 */
     ell(1080,608,28,9,'#F2C66D','#A8844E',1.6);
@@ -21050,8 +21059,12 @@ function drawShopInterior(room,t){
       ctx.fillStyle='#7C5534'; ctx.fillRect(x+12,450,18,11); ctx.fillRect(x+146,450,18,11);
       ctx.fillStyle='rgba(255,240,214,0.35)'; ctx.fillRect(x+12,450,18,2); ctx.fillRect(x+146,450,18,2);
       ctx.fillStyle='#FFF6E6'; rrect(x+42,172,94,22,8,'#FFF6E6','rgba(120,86,54,0.35)',1.4);
-      ctx.fillStyle='#8A5A36'; ctx.font='700 20.3px "Douyin Sans","PingFang SC",sans-serif'; ctx.textAlign='center';
-      ctx.fillText('家居家电',x+89,187); ctx.textAlign='left';
+      ctx.fillStyle='#8A5A36'; ctx.textAlign='center';
+      /* v1021：货架挂牌跟着语言翻，94px 木牌按译文缩字 */
+      var _fsT=trText('家居家电'), _fsF=20.3;
+      ctx.font='700 '+_fsF+'px "Douyin Sans","PingFang SC",sans-serif';
+      while(ctx.measureText(_fsT).width>78 && _fsF>11){ _fsF-=0.4; ctx.font='700 '+_fsF+'px "Douyin Sans","PingFang SC",sans-serif'; }
+      ctx.fillText(_fsT,x+89,187+(20.3-_fsF)*0.3); ctx.textAlign='left';
     };
     furShelf(230); furShelf(865);   /* v631：柜子往中间收，门口不再被挡 */
     /* 左架：洗衣机 + 两只洗衣盆 + 叠好的毛巾 */
@@ -21143,8 +21156,12 @@ function drawShopInterior(room,t){
       ctx.fillStyle='rgba(255,255,255,0.30)'; rrect(bx-38,by-3,76,2,1,'rgba(255,255,255,0.30)',null,0);
       /* 小牌子 */
       ctx.fillStyle='#FFF6E6'; rrect(bx-31,by+14,62,20,7,'#FFF6E6','rgba(120,86,54,0.35)',1.2);
-      ctx.fillStyle='#8A5A36'; ctx.font='700 18.7px "Douyin Sans","PingFang SC",sans-serif'; ctx.textAlign='center';
-      ctx.fillText('绵绵的小熊',bx,by+28); ctx.textAlign='left';
+      ctx.fillStyle='#8A5A36'; ctx.textAlign='center';
+      /* v1021：小熊名牌跟着语言翻，62px 小牌按译文缩字 */
+      var _pbT=trText('绵绵的小熊'), _pbF=18.7;
+      ctx.font='700 '+_pbF+'px "Douyin Sans","PingFang SC",sans-serif';
+      while(ctx.measureText(_pbT).width>52 && _pbF>9){ _pbF-=0.4; ctx.font='700 '+_pbF+'px "Douyin Sans","PingFang SC",sans-serif'; }
+      ctx.fillText(_pbT,bx,by+28+(18.7-_pbF)*0.3); ctx.textAlign='left';
     })();
     ell(620,612,210,24,'rgba(251,211,222,0.24)',null);
   } else if(room==='sh_bbq'){
@@ -21198,7 +21215,12 @@ function drawShopInterior(room,t){
     /* 墙面菜单板：加字和粉笔线 */
     ctx.fillStyle='#5E4433'; rrect(966,176,194,86,10,'#5E4433','rgba(50,32,22,0.6)',2);
     ctx.fillStyle='#FFF6E6'; rrect(978,188,170,18,6,'#FFF6E6',null,0);
-    ctx.fillStyle='#7A5538'; ctx.font='700 20.3px "Douyin Sans","PingFang SC",sans-serif'; ctx.textAlign='center'; ctx.fillText('今日烤串',1063,202); ctx.textAlign='left';
+    ctx.fillStyle='#7A5538'; ctx.textAlign='center';
+    /* v1021：烧烤菜单板标题跟着语言翻，170px 白条按译文缩字 */
+    var _qkT=trText('今日烤串'), _qkF=20.3;
+    ctx.font='700 '+_qkF+'px "Douyin Sans","PingFang SC",sans-serif';
+    while(ctx.measureText(_qkT).width>158 && _qkF>11){ _qkF-=0.4; ctx.font='700 '+_qkF+'px "Douyin Sans","PingFang SC",sans-serif'; }
+    ctx.fillText(_qkT,1063,202+(20.3-_qkF)*0.3); ctx.textAlign='left';
     ctx.fillStyle='#E8795A'; circ(998,228,7,'#E8795A',null,0); circ(1038,228,7,'#F2C66D',null,0); circ(1078,228,7,'#8FCB6A',null,0); circ(1118,228,7,'#B98AA0',null,0);
     ctx.strokeStyle='rgba(255,246,230,0.55)'; ctx.lineWidth=1.6;
     ctx.beginPath(); ctx.moveTo(998,244); ctx.lineTo(1134,244); ctx.moveTo(998,254); ctx.lineTo(1106,254); ctx.stroke();
@@ -21384,8 +21406,12 @@ function drawShopInterior(room,t){
       /* 笼顶品种铭牌：跟着缩一半，字号收到 9px 保证还看得清 */
       ctx.fillStyle='#FFF6E6'; rrect(scx-46*k,sby-128*k,92*k,20*k,7*k); ctx.fill();
       ctx.strokeStyle='#C9A66B'; ctx.lineWidth=1.2; rrect(scx-46*k,sby-128*k,92*k,20*k,7*k); ctx.stroke();
-      ctx.fillStyle='#8A5A70'; ctx.font='800 18.7px "Douyin Sans","PingFang SC",sans-serif'; ctx.textAlign='center';
-      ctx.fillText(sp.name+' '+sp.price+'¥',scx,sby-114*k+4);
+      ctx.fillStyle='#8A5A70'; ctx.textAlign='center';
+      /* v1021：品种铭牌跟着语言翻（橘猫/垂耳兔/小鸡 词典里已有），长译文按 87px 牌子缩字 */
+      var _pnT=trText(sp.name)+' '+sp.price+'¥', _pnF=18.7;
+      ctx.font='800 '+_pnF+'px "Douyin Sans","PingFang SC",sans-serif';
+      while(ctx.measureText(_pnT).width>78 && _pnF>9){ _pnF-=0.4; ctx.font='800 '+_pnF+'px "Douyin Sans","PingFang SC",sans-serif'; }
+      ctx.fillText(_pnT,scx,sby-114*k+4+(18.7-_pnF)*0.3);
       ctx.textAlign='left';
     }
     /* 展示区地台 */
@@ -21740,6 +21766,7 @@ function drawArcadeMachine(x,y,emoji,col,s,gid){
   s=s||1; gid=gid||'race';
   var NAMES={race:'赛车',claw:'抓娃娃',catch:'接果子',shoot:'投篮',whack:'打地鼠'};
   var label=emoji||NAMES[gid]||'GAME';
+  var _acT=trText(label);   /* v1021：机台名跟着语言翻（投篮→Hoops/バスケ） */
   ctx.save(); ctx.translate(x,y); ctx.scale(s,s);
   /* 机身：圆角深紫 + 底部散热格栅 */
   ctx.fillStyle='rgba(20,16,40,0.20)'; rrect(-50,-80,100,160,14,'rgba(20,16,40,0.20)',null,0);
@@ -21747,8 +21774,11 @@ function drawArcadeMachine(x,y,emoji,col,s,gid){
   /* 顶部灯箱：直接写这台机是什么游戏 */
   ctx.fillStyle=col; rrect(-42,-78,84,28,7,'#3A335C',null,0);
   ctx.fillStyle='rgba(255,255,255,0.28)'; rrect(-38,-74,76,8,4,'rgba(255,255,255,0.28)',null,0);
-  ctx.fillStyle='#3A2A1C'; ctx.font='700 17.2px "Douyin Sans","PingFang SC",sans-serif'; ctx.textAlign='center';
-  ctx.fillText(label,0,-57); ctx.textAlign='left';
+  ctx.fillStyle='#3A2A1C'; ctx.textAlign='center';
+  var _acF=17.2;
+  ctx.font='700 '+_acF+'px "Douyin Sans","PingFang SC",sans-serif';
+  while(ctx.measureText(_acT).width>76 && _acF>10){ _acF-=0.4; ctx.font='700 '+_acF+'px "Douyin Sans","PingFang SC",sans-serif'; }
+  ctx.fillText(_acT,0,-57+(17.2-_acF)*0.3); ctx.textAlign='left';
   /* 屏幕：深色边框 + 对应游戏的画面 */
   ctx.fillStyle='#1E1930'; rrect(-36,-46,72,52,7,'#1E1930',null,0);
   var sg=ctx.createLinearGradient(0,-42,0,2); sg.addColorStop(0,col); sg.addColorStop(1,'#241F38');
@@ -36492,6 +36522,13 @@ function __pvL(z,e,j){ return LANG==='en'?e:(LANG==='jp'?j:z); }
   var jp={"邮局值班员": "郵便局の係員","邻居阿姨": "となりのおばさん","分拣室现在没开工，去打工板接“分快递”再来吧～": "仕分け室はまだ閉まってる。バイト板で「荷分け」を引き受けてから来てね～","来串门啦，家里有没有好吃的招待一下呀？": "遊びに来たよ、何かおいしいものある？","（背包里放一份食物就能招待邻居）": "（カバンに食べ物を入れておくとお客さんをもてなせるよ）","再不去上厕所，就要出奥利给啦！": "今トイレに行かないと、大変なことになる！","货架": "棚","请进": "どうぞ"};
   for(var k19 in en){ if(I18N_EN[k19]===undefined) I18N_EN[k19]=en[k19]; }
   for(var k19j in jp){ if(I18N_JP[k19j]===undefined) I18N_JP[k19j]=jp[k19j]; }
+})();
+/* v1021：店内招牌/铭牌/菜单板标题/机台名的英日文词条 */
+(function(){
+  var en={"健康小贴士":"Health tips","头盔":"Helmet","家居家电":"Furniture","绵绵的小熊":"Bear plush","今日烤串":"Today skewers","投篮":"Hoops","赛车":"Racing","抓娃娃":"Claw machine","接果子":"Fruit catch","打地鼠":"Whack-a-mole"};
+  var jp={"健康小贴士":"健康のヒント","头盔":"ヘルメット","家居家电":"家具と家電","绵绵的小熊":"クマのぬい","今日烤串":"本日の焼き鳥","投篮":"バスケ","赛车":"レース","抓娃娃":"クレーン","接果子":"フルーツ受け","打地鼠":"モグラ叩き"};
+  for(var k21 in en){ if(I18N_EN[k21]===undefined) I18N_EN[k21]=en[k21]; }
+  for(var k21j in jp){ if(I18N_JP[k21j]===undefined) I18N_JP[k21j]=jp[k21j]; }
 })();
 /* v1020：菜场招牌价签与早餐店黑板菜单的英日文词条 */
 (function(){
