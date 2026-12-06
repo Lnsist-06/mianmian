@@ -17750,7 +17750,7 @@ function drawCover(t){
   })();
   /* v805：封面右下角版本号角标，两边核对版本用（最后画，不被场景盖住） */
   try{ ctx.save(); ctx.textAlign='right'; ctx.font='700 34.3px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v1025',W-14,H-10); ctx.restore(); }catch(e){}
+    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v1026',W-14,H-10); ctx.restore(); }catch(e){}
 }
 
 function drawBigTree(t){
@@ -20926,11 +20926,11 @@ function drawShopInterior(room,t){
     ctx.fillStyle='rgba(255,255,255,0.72)'; rrect(884,412,28,44,10,'rgba(255,255,255,0.72)','#9FBFCB',1.6);
     ctx.fillStyle='rgba(191,227,242,0.80)'; rrect(888,430,20,26,6,'rgba(191,227,242,0.80)',null,0);
     ctx.strokeStyle='rgba(120,160,175,0.65)'; ctx.lineWidth=1.6; ctx.beginPath(); ctx.moveTo(898,456); ctx.lineTo(898,486); ctx.quadraticCurveTo(898,500,880,500); ctx.stroke();
-    /* 急救箱与陪伴小熊 */
-    ell(1040,620,64,9,'rgba(55,80,95,0.14)',null);
-    rrect(980,566,120,50,10,'#FFFDF6','#7FB3D5',2);
-    ctx.fillStyle='#EAF6FA'; rrect(980,566,120,9,5,'#EAF6FA','rgba(120,160,175,0.35)',1);
-    ctx.fillStyle='#E86A6A'; rrect(1030,578,18,26,4,'#E86A6A',null,0); rrect(1022,586,34,10,4,'#E86A6A',null,0);
+    /* 急救箱与陪伴小熊：v1026 左移 32px，箱体右端不再被右下「互动」圆钮压住 */
+    ell(1008,620,64,9,'rgba(55,80,95,0.14)',null);
+    rrect(948,566,120,50,10,'#FFFDF6','#7FB3D5',2);
+    ctx.fillStyle='#EAF6FA'; rrect(948,566,120,9,5,'#EAF6FA','rgba(120,160,175,0.35)',1);
+    ctx.fillStyle='#E86A6A'; rrect(998,578,18,26,4,'#E86A6A',null,0); rrect(990,586,34,10,4,'#E86A6A',null,0);
     ell(638,570,30,6,'rgba(120,80,95,0.16)',null);
     ctx.fillStyle='#E8D3A8'; circ(638,545,27,'#E8D3A8','#A8844E',2);
     circ(626,533,9,'#E8D3A8','#A8844E',1.6); circ(650,533,9,'#E8D3A8','#A8844E',1.6);
@@ -20952,7 +20952,7 @@ function drawShopInterior(room,t){
     ctx.strokeStyle='rgba(120,90,50,0.40)'; ctx.lineWidth=2.4;
     [450,640,820,1000].forEach(function(cx6){ rrect(cx6-88,578,176,12,5,'rgba(246,232,206,0.36)','rgba(120,90,50,0.40)',2); });
     /* 头盔挂到墙上，当展示墙，也不挡地上的车 */
-    var helmRows=[[420,'#7FB3D5','#5A8FB8'],[760,'#FBD3DE','#C76E92'],[860,'#8FD196','#4E8A58']];
+    var helmRows=[[450,'#7FB3D5','#5A8FB8'],[740,'#FBD3DE','#C76E92'],[1030,'#8FD196','#4E8A58']];   /* v1026：三顶头盔原来 420/760/860 挤在右边，和四台车对不齐；改成等分挂位 */
     helmRows.forEach(function(hr){
       var hx=hr[0],hy=330;
       ctx.strokeStyle='#8A6440'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(hx,hy-24); ctx.lineTo(hx,hy-16); ctx.stroke();
@@ -21367,7 +21367,7 @@ function drawShopInterior(room,t){
     /* 墙上宠物相框 + 高处小爬架 */
     var frameCols=['#E8D3A8','#BFD9F2','#FBD3DE'];
     for(var fi=0;fi<3;fi++){
-      var fx=220+fi*80, fy=190;
+      var fx=752+fi*72, fy=268;   /* v1026：三个相框原来贴在左上角，被 HUD 状态卡整块盖住；挪到右侧空墙（让开欢迎气泡 y193–235） */
       ctx.fillStyle='#8A6440'; rrect(fx,fy,64,54,8); ctx.fill();
       ctx.fillStyle=frameCols[fi]; rrect(fx+7,fy+7,50,40,6); ctx.fill();
       circ(fx+32,fy+30,9,'#FFF6E6',null); circ(fx+28,fy+27,2.4,'#3A2A1C',null); circ(fx+36,fy+27,2.4,'#3A2A1C',null);
@@ -21436,19 +21436,19 @@ function drawShopInterior(room,t){
     ctx.fillStyle='#C98A6A'; ctx.fillRect(504,604,12,38); ell(510,644,30,9,'#C98A6A',null);
     ell(510,604,58,13,'#FFF4E8','#D9A6B6',1.6);
     drawItemIcon({name:'热牛奶'},510,590,0.88);
-    /* 右侧玻璃冷柜：加宽加高，六个蛋糕和价签都看得清 */
-    ctx.fillStyle='#FFF9EE'; rrect(848,432,312,194,14,'#FFF9EE','#D9A6B6',2.6);
-    ctx.fillStyle='rgba(191,227,242,0.30)'; rrect(858,444,292,170,10,'rgba(191,227,242,0.30)',null,0);
-    ctx.strokeStyle='rgba(160,200,215,0.55)'; ctx.lineWidth=1.5; rrect(858,444,292,170,10); ctx.stroke();
-    ctx.fillStyle='#F2D9C4'; ctx.fillRect(858,514,292,6); ctx.fillRect(858,570,292,6);
-    ctx.fillStyle='rgba(255,255,255,0.45)'; ctx.fillRect(866,452,10,150);
-    var ckShelf=[[910,488,'草莓奶油蛋糕','18'],[1000,488,'焦糖布丁','12'],[1088,488,'巧克力小方','14'],
-                 [910,546,'蜂蜜纸杯蛋糕','10'],[1000,546,'热牛奶','6'],[1088,546,'焦糖布丁','12']];
+    /* 右侧玻璃冷柜：v1026 收窄到 848–1060，右列不再被右下「互动」圆钮盖住 */
+    ctx.fillStyle='#FFF9EE'; rrect(848,432,212,194,14,'#FFF9EE','#D9A6B6',2.6);
+    ctx.fillStyle='rgba(191,227,242,0.30)'; rrect(856,444,196,170,10,'rgba(191,227,242,0.30)',null,0);
+    ctx.strokeStyle='rgba(160,200,215,0.55)'; ctx.lineWidth=1.5; rrect(856,444,196,170,10); ctx.stroke();
+    ctx.fillStyle='#F2D9C4'; ctx.fillRect(856,514,196,6); ctx.fillRect(856,570,196,6);
+    ctx.fillStyle='rgba(255,255,255,0.45)'; ctx.fillRect(862,452,9,150);
+    var ckShelf=[[890,488,'草莓奶油蛋糕','18'],[954,488,'焦糖布丁','12'],[1018,488,'巧克力小方','14'],
+                 [890,546,'蜂蜜纸杯蛋糕','10'],[954,546,'热牛奶','6'],[1018,546,'焦糖布丁','12']];
     for(var ck2=0;ck2<ckShelf.length;ck2++){
       var cs=ckShelf[ck2];
-      drawItemIcon({name:cs[2]},cs[0],cs[1],0.82);
-      ctx.fillStyle='#FFF6E6'; rrect(cs[0]-25,cs[1]+30,50,18,7,'#FFF6E6','rgba(170,100,125,0.35)',1.2);
-      ctx.fillStyle='#A04466'; ctx.font='700 17.2px "Douyin Sans","PingFang SC",sans-serif'; ctx.textAlign='center';
+      drawItemIcon({name:cs[2]},cs[0],cs[1],0.78);
+      ctx.fillStyle='#FFF6E6'; rrect(cs[0]-23,cs[1]+30,46,18,7,'#FFF6E6','rgba(170,100,125,0.35)',1.2);
+      ctx.fillStyle='#A04466'; ctx.font='700 15.6px "Douyin Sans","PingFang SC",sans-serif'; ctx.textAlign='center';
       ctx.fillText(cs[3]+'¥',cs[0],cs[1]+43);
     }
     ctx.textAlign='left';
@@ -25118,7 +25118,12 @@ var SOUP_ART_LIST=[
   {n:'南瓜土豆汤',  soup:'#EFAE5E', a:'pumpkin',b:'potato'},
   {n:'白菜豆腐汤',  soup:'#EBF0D6', a:'cabbage',b:'tofu'},
   {n:'虾仁蔬菜汤',  soup:'#F0DCB6', a:'shrimp', b:'cabbage'},
-  {n:'苹果甜汤',    soup:'#F4CE96', a:'apple',  b:'apple'}
+  {n:'苹果甜汤',    soup:'#F4CE96', a:'apple',  b:'apple'},
+  /* v1026：四道汤面原来不在表里，菜谱图标被当成普通碗/鸡蛋画；补上专属面碗 */
+  {n:'热汤面',      soup:'#FBEFC8', a:'noodle', b:'noodle'},
+  {n:'鸡蛋面',      soup:'#FBEFC8', a:'egg',    b:'noodle'},
+  {n:'鱼汤面',      soup:'#F4EAD6', a:'fish',   b:'noodle'},
+  {n:'白菜汤面',    soup:'#EFF0D4', a:'noodle', b:'cabbage'}
 ];
 function soupArtOf(n){
   for(var i=0;i<SOUP_ART_LIST.length;i++){ if(SOUP_ART_LIST[i].n===n) return SOUP_ART_LIST[i]; }
@@ -25138,6 +25143,14 @@ function _soupTopping(k,px,py,rot){
   else if(k==='shrimp'){ ctx.strokeStyle='#F08B72'; ctx.lineWidth=1.9; ctx.beginPath(); ctx.arc(px,py,2.2,Math.PI*0.45,Math.PI*1.75); ctx.stroke(); circ(px-2.1,py-1.3,0.8,'#F9A992',null); }
   else if(k==='apple'){ ctx.save(); ctx.translate(px,py); ctx.rotate(rot||0.3); ell(0,0,2.4,1.6,'#F6E3A0','#D9B96A',0.7); ctx.restore(); }
   else if(k==='cream'){ ctx.strokeStyle='rgba(255,252,238,0.95)'; ctx.lineWidth=1.5; ctx.beginPath(); ctx.arc(px,py,2.8,0,Math.PI*1.9); ctx.stroke(); }
+  else if(k==='noodle'){   /* v1026：汤面配料——两根浅黄细面条 */
+    ctx.save(); ctx.translate(px,py); ctx.rotate(rot||-0.15);
+    ctx.strokeStyle='#F2D98C'; ctx.lineWidth=1.3; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(-3.6,0.9); ctx.quadraticCurveTo(-1.2,-1.5,1.2,0.3); ctx.quadraticCurveTo(2.6,1.4,3.8,0.1); ctx.stroke();
+    ctx.strokeStyle='#E8C86A';
+    ctx.beginPath(); ctx.moveTo(-3.2,-1.1); ctx.quadraticCurveTo(-0.8,-2.8,1.6,-1.4); ctx.stroke();
+    ctx.restore();
+  }
 }
 /* 画一只汤碗：碗身 + 汤面 + 两种配料 + 热气 */
 function drawSoupBowl(n,x,y,s){
@@ -28348,8 +28361,12 @@ function drawAuctionPreviewPanel(){
     /* 名称与描述 */
     ctx.fillStyle='#4A3826'; ctx.font='800 35.9px "Douyin Sans","PingFang SC",sans-serif';
     ctx.fillText(it.name,rx+128,ry+42);
-    ctx.fillStyle='#9A7B55'; ctx.font='600 23.4px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillText(fitPanelText(trText(it.desc||''),242),rx+128,ry+70);
+    /* v1026：描述原来固定 242px 一刀切，几十条全被截成半句（“…unknown f…”）；改成量宽缩字放整句 */
+    ctx.fillStyle='#9A7B55';
+    var _dTxt=trText(it.desc||''), _dMax=rw-140, _dF=23.4;
+    ctx.font='600 '+_dF+'px "Douyin Sans","PingFang SC",sans-serif';
+    while(_dF>14.5&&_dTxt&&ctx.measureText(_dTxt).width>_dMax){ _dF=Math.max(14.5,_dF-0.4); ctx.font='600 '+_dF+'px "Douyin Sans","PingFang SC",sans-serif'; }
+    ctx.fillText(_dTxt,rx+128,ry+70+(23.4-_dF)*0.45);
     ctx.fillStyle='#B85C72'; ctx.font='800 28.1px "Douyin Sans","PingFang SC",sans-serif';
     ctx.fillText(__pvL('起拍 '+base+' 金币','Starting bid '+base+' gold','スタート価格 '+base+' コイン'),rx+128,ry+101);
     /* 状态，不出现购买按钮 */
@@ -28789,6 +28806,7 @@ function drawAchPanel(){
   ctx.fillText('已达成 '+got+' / '+ACH_DEFS.length,c.x+c.w/2,c.y+84);
 
   var lx=c.x+40, ly=c.y+110, lw=c.w-80, lh=392, rh=98;   /* v1017：行高 104→98，四张卡收进面板内，底部提示不再压卡 */
+  var rw=lw-22;   /* v1026：卡片右侧让出 22px 给滚动条，别让滚条压在卡片边上 */
   var total=ACH_DEFS.length*rh;
   achMax=Math.max(0,total-lh);
   achScroll=Math.max(0,Math.min(achScroll,achMax));
@@ -28798,26 +28816,26 @@ function drawAchPanel(){
     var a=ACH_DEFS[j], on=!!achievements[a.id];
     var by=ly+j*rh-achScroll;
     if(by+rh<ly-10||by>ly+lh+10) continue;
-    ctx.fillStyle=on?'#FFF3D6':'#F0E4D0'; rrect(lx,by,lw,rh-14,16); ctx.fill();
+    ctx.fillStyle=on?'#FFF3D6':'#F0E4D0'; rrect(lx,by,rw,rh-14,16); ctx.fill();
     ctx.strokeStyle=on?'#F6B672':'rgba(176,146,110,0.5)'; ctx.lineWidth=2;
-    rrect(lx,by,lw,rh-14,16); ctx.stroke();
+    rrect(lx,by,rw,rh-14,16); ctx.stroke();
     ctx.textAlign='left';
     ctx.fillStyle=on?'#4A3826':'#9A8B76';
     /* v1010：成就名原来不给 maxWidth，译文缩不缩全看全站 12% 规则，四张卡字号忽大忽小（第4张明显更粗更大）；改成本地按卡宽统一缩字 */
     var _achN=trText(a.name);
     ctx.font='800 28px "Douyin Sans","PingFang SC",sans-serif';
-    var _achW=ctx.measureText(_achN).width||0, _achMax=lw-160;
+    var _achW=ctx.measureText(_achN).width||0, _achMax=rw-160;
     if(_achW>_achMax&&_achW>0){ ctx.font='800 '+Math.max(19,28*_achMax/_achW).toFixed(1)+'px "Douyin Sans","PingFang SC",sans-serif'; }
     ctx.fillText(_achN,lx+24,by+31);
     ctx.textAlign='right';
     ctx.fillStyle=on?'#E8933C':'#B7A98F';
     ctx.font='700 22px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillText(on?'已达成':'未达成',lx+lw-24,by+31);
+    ctx.fillText(on?'已达成':'未达成',lx+rw-24,by+31);
     ctx.textAlign='left';
     ctx.fillStyle=on?'#7A5230':'#A99E8C';
     ctx.font='600 28px "Douyin Sans","PingFang SC",sans-serif';
     ctx.fillText(a.desc,lx+24,by+64,lw-48);
-    achUI.list.push({x:lx,y:by,w:lw,h:rh-14,idx:j});
+    achUI.list.push({x:lx,y:by,w:rw,h:rh-14,idx:j});
   }
   ctx.restore();
   drawScrollbar(lx+lw-14,ly,lh,achScroll,achMax,total);
@@ -29432,10 +29450,13 @@ function drawMedBoxMenu(){
     ctx.restore();
   }
   drawScrollbar(lx+lw-14,ly,lh,medBoxScroll,medBoxMax,medBox.length*rh);
-  ctx.textAlign='center';
-  ctx.font='600 26.5px "Douyin Sans","PingFang SC",sans-serif'; ctx.fillStyle='#9A7B55';
-  ctx.fillText('左摇杆选择 · A 取出 · B 返回',c.x+c.w/2,c.y+c.h-18);
-  ctx.textAlign='left';
+  /* v1026：这句是手柄专属提示，没插手柄时不该出现（原来无条件画，鼠标玩家会一头雾水） */
+  if(gpActive){
+    ctx.textAlign='center';
+    ctx.font='600 26.5px "Douyin Sans","PingFang SC",sans-serif'; ctx.fillStyle='#9A7B55';
+    ctx.fillText('左摇杆选择 · A 取出 · B 返回',c.x+c.w/2,c.y+c.h-18);
+    ctx.textAlign='left';
+  }
 }
 function drawFridgeMenu(){
   ctx.fillStyle='rgba(46,32,20,0.5)'; ctx.fillRect(0,0,W,H);
@@ -36516,7 +36537,7 @@ var __TRC = {zh:{},en:{},jp:{}};
 /* v1002：户外场景名/木牌/小镇地图/商铺街招呼语/拍卖预告的中文文案之前没进词典，英文日文下还是中文 */
 function __pvL(z,e,j){ return LANG==='en'?e:(LANG==='jp'?j:z); }
 (function(){
-  var en={"院子": "Yard","小菜园": "Garden plot","商铺街": "Shop street","公园": "Park","池塘": "Pond","邮局小街": "Post street","小镇地图": "Town map","小菜地": "Veggie patch","小菜园 ↓": "Garden","↑ 回院子": "↑ Yard","绵 绵 小 镇 地 图": "MIANMIAN TOWN MAP","上：邮局小街　下：小菜园　左：商铺街 5 页（店门口翻页）　右：公园 → 池塘": "Up: Post street　Down: Garden　Left: Shop street 5 pages (flip at shop door)　Right: Park → Pond","院子（树屋）": "Yard (treehouse)","知道啦": "Got it","第1页：商店·烧烤·打工": "Page 1: Shop · BBQ · Jobs","第2页：零食·宠物·服装": "Page 2: Snacks · Pets · Clothes","第3页：车店·游戏厅·医院": "Page 3: Cars · Arcade · Clinic","第4页：家具·蛋糕·早餐": "Page 4: Furniture · Cake · Breakfast","第5页：菜场·拍卖·火锅": "Page 5: Market · Auction · Hotpot","服装店扩背包 · 夜里拍卖": "Clothes shop: bigger bags · auction at night","树屋：睡觉、洗漱": "Treehouse: sleep, wash up","往下：菜园（菜地/水井）": "Down: garden (plots / well)","往上：邮局小街（送信）": "Up: Post street (deliver mail)","院子边：码头·花店·伐木场": "Yard edge: dock · flowers · lumber","夜里：夜市小铺·摆地摊": "Night: night stalls · set up shop","地图牌：就是这块牌子": "This board: the map you are reading","散步：慢慢回心情": "Stroll: slowly restore mood","广场舞：跟着一起跳": "Square dance: join in","长椅边：可以乞讨": "By the bench: you can beg","苹果树：摘苹果": "Apple tree: pick apples","垃圾桶：翻点小东西": "Trash can: dig for bits","从公园再往右走到池塘": "Right from the park to the pond","钓鱼：要先去买钓竿": "Fishing: buy a rod first","橘子树：摘橘子": "Orange tree: pick oranges","冬天湖面会结冰": "The pond freezes in winter","冰上可以走两步": "You can walk on the ice","公园散步": "Park stroll","乞讨": "Beg","广场舞": "Square dance","采集浆果": "Pick berries","翻垃圾桶": "Dig in the trash","看地图": "Read the map","回树屋": "Back to treehouse","出门": "Go outside","进邮局": "Enter the post office","进拍卖现场": "Enter the auction","看拍品": "Check the lots","看车": "Look at the cars","浇水": "Water","收菜": "Harvest","砍树": "Chop wood","摘苹果": "Pick apples","摘橘子": "Pick oranges","钓鱼": "Fish","水井": "Well","农具架": "Tool rack","晾衣架": "Drying rack","信箱": "Mailbox","菜地": "Veggie patch","商店": "Shop","烧烤摊": "BBQ stall","打工": "Work","零食店": "Snack shop","宠物店": "Pet shop","服装店": "Clothes shop","家具城": "Furniture store","医院": "Clinic","游戏厅": "Arcade","车店": "Vehicle shop","蛋糕店": "Cake shop","早餐店": "Breakfast","火锅店": "Hotpot","菜场": "Market","拍卖场": "Auction","摆摊": "Set up a stall","摆货": "Stock the shelves","守店": "Mind the stall","店员": "Clerk","前台": "Front desk","拿包裹": "Pick up parcel","送信给": "Deliver to","邻居": "Neighbor","坐下吃": "Sit and eat","坐下竞拍": "Sit and bid","点菜": "Order","点单": "Order","点火锅": "Order hotpot","端早点": "Serve breakfast","翻串": "Flip skewers","接果子": "Catch fruit","接活": "Take a job","结账/试衣": "Pay / Try on","看窗外": "Look outside","开/关灯": "Light on/off","开关灯": "Light on/off","睡觉": "Sleep","洗漱": "Wash up","洗澡": "Bathe","上厕所": "Toilet","洗碗": "Wash dishes","手洗盆": "Wash basin","洗衣机": "Washing machine","冰箱": "Fridge","衣柜": "Wardrobe","床头柜": "Nightstand","碗碟架": "Dish rack","砧板": "Cutting board","空调": "AC","暖气": "Heater","看书": "Read","空展台": "Empty stand","毛线球": "Yarn ball","逗猫棒": "Cat wand","有人坐": "Someone sitting","喝茶": "Drink tea","分件": "Sort parcels","叉货箱": "Forklift box","偷看": "Peek","送给": "Give to","挑家具": "Pick furniture","挂号/买药": "Register / Buy meds","看看新鲜的小物件呀～": "Take a look at the fresh little things～","菜、小鱼、豆腐和种子都在这儿～": "Veggies, small fish, tofu and seeds are all here～","吃的都搬去菜场啦，空瓶拿来这儿卖～": "Food moved to the market, bring empty bottles here to sell～","刚出笼的包子，趁热吃呀～": "Fresh baozi out of the steamer, eat them hot～","刚出炉的小蛋糕，甜甜的来一块？": "Freshly baked cupcakes, want a sweet one?","锅底滚啦，快坐下涮两筷子～": "The broth is boiling, sit down and dip a bite～","欢迎光临，看看新鲜的小物件呀～": "Welcome! Have a look at the fresh little things～","家居家电都在这儿，挑几件把小屋布置得暖暖的～": "Furniture and appliances here, make your room cozy～","家居家电都在这儿，挑几件布置小屋～": "Furniture and appliances here, pick a few for your room～","今天想做点什么活计赚金币？": "What kind of work would you like today?","今天有几件稀罕物，来看看？": "A few rare pieces today, want a look?","今早刚到的菜，水灵灵的～": "Veggies arrived this morning, nice and crisp～","烤串香喷喷的，来两串尝尝？": "Skewers are sizzling, want a couple?","来玩一局小游戏放松一下呀～": "Play a mini game and relax～","来一锅热乎乎的？暖到心里头～": "A warm pot? Warms you right up～","哪里不舒服呀？先量个体温～": "Not feeling well? Let me check your temperature～","拍卖会晚上 10 点到 2 点开拍，往右边走就是现场～": "The auction runs 10pm to 2am, the hall is just to the right～","挑辆代步车，出门跑得更快～": "Pick a ride and get around faster～","挑一辆代步工具，出门跑得更快～": "Pick a ride and get around faster～","想吃点什么？薯片巧克力都管够～": "Want a snack? Chips and chocolate, plenty of both～","想做点什么吃的？食材够就能下锅～": "Want to cook something? If you have the ingredients, fire it up～","小动物都在等你，要挑一只吗？": "The little animals are waiting, pick one?","新到的小衣裳，随便试试呀～": "New clothes just arrived, try anything on～","整面货架都是零食，随便挑呀～": "The whole shelf is snacks, take your pick～","公园里风轻轻的，树叶沙沙响。": "The breeze is soft in the park, leaves rustling.","深吸一口气，心情一下子变好啦～": "Take a deep breath, mood lifted～","今晚拍品": "Tonight lots","今晚开拍": "Opens tonight","正在拍": "Live now","已结束": "Ended","即将上拍": "Coming up","关闭": "Close","青花纹的小花瓶，拍卖场一口价，摆着好看": "Blue-and-white vase, fixed auction price, pretty on a shelf","黄铜怀表，指针还在慢慢走": "Brass pocket watch, hands still ticking","装满小星星的玻璃罐，夜里会发光": "A jar of little stars that glows at night","上发条就会转的小熊音乐盒": "Wind it up and the bear spins","一只抱着胡萝卜的小兔子铜像": "A little bronze bunny hugging a carrot","旧相册，里面夹着陌生的森林照片": "An old album holding photos of an unknown forest","能进货、联系客人的小手机，拍卖会限定": "A tiny phone for restocking and chatting, auction only"};
+  var en={"院子": "Yard","小菜园": "Garden plot","商铺街": "Shop street","公园": "Park","池塘": "Pond","邮局小街": "Post street","小镇地图": "Town map","小菜地": "Veggie patch","小菜园 ↓": "Garden","↑ 回院子": "↑ Yard","绵 绵 小 镇 地 图": "MIANMIAN TOWN MAP","上：邮局小街　下：小菜园　左：商铺街 5 页（店门口翻页）　右：公园 → 池塘": "Up: Post street　Down: Garden　Left: Shop street 5 pages (flip at shop door)　Right: Park → Pond","院子（树屋）": "Yard (treehouse)","知道啦": "Got it","第1页：商店·烧烤·打工": "Page 1: Shop · BBQ · Jobs","第2页：零食·宠物·服装": "Page 2: Snacks · Pets · Clothes","第3页：车店·游戏厅·医院": "Page 3: Cars · Arcade · Clinic","第4页：家具·蛋糕·早餐": "Page 4: Furniture · Cake · Breakfast","第5页：菜场·拍卖·火锅": "Page 5: Market · Auction · Hotpot","服装店扩背包 · 夜里拍卖": "Clothes shop: bigger bags · auction at night","树屋：睡觉、洗漱": "Treehouse: sleep, wash up","往下：菜园（菜地/水井）": "Down: garden (plots / well)","往上：邮局小街（送信）": "Up: Post street (deliver mail)","院子边：码头·花店·伐木场": "Yard edge: dock · flowers · lumber","夜里：夜市小铺·摆地摊": "Night: night stalls · set up shop","地图牌：就是这块牌子": "This board: the map you are reading","散步：慢慢回心情": "Stroll: slowly restore mood","广场舞：跟着一起跳": "Square dance: join in","长椅边：可以乞讨": "By the bench: you can beg","苹果树：摘苹果": "Apple tree: pick apples","垃圾桶：翻点小东西": "Trash can: dig for bits","从公园再往右走到池塘": "Right from the park to the pond","钓鱼：要先去买钓竿": "Fishing: buy a rod first","橘子树：摘橘子": "Orange tree: pick oranges","冬天湖面会结冰": "The pond freezes in winter","冰上可以走两步": "You can walk on the ice","公园散步": "Park stroll","乞讨": "Beg","广场舞": "Square dance","采集浆果": "Pick berries","翻垃圾桶": "Dig in the trash","看地图": "Read the map","回树屋": "Back to treehouse","出门": "Go outside","进邮局": "Enter the post office","进拍卖现场": "Enter the auction","看拍品": "Check the lots","看车": "Look at the cars","浇水": "Water","收菜": "Harvest","砍树": "Chop wood","摘苹果": "Pick apples","摘橘子": "Pick oranges","钓鱼": "Fish","水井": "Well","农具架": "Tool rack","晾衣架": "Drying rack","信箱": "Mailbox","菜地": "Veggie patch","商店": "Shop","烧烤摊": "BBQ stall","打工": "Work","零食店": "Snack shop","宠物店": "Pet shop","服装店": "Clothes shop","家具城": "Furniture store","医院": "Clinic","游戏厅": "Arcade","车店": "Vehicle shop","蛋糕店": "Cake shop","早餐店": "Breakfast","火锅店": "Hotpot","菜场": "Market","拍卖场": "Auction","摆摊": "Set up a stall","摆货": "Stock the shelves","守店": "Mind the stall","店员": "Clerk","前台": "Front desk","拿包裹": "Pick up parcel","送信给": "Deliver to","邻居": "Neighbor","坐下吃": "Sit and eat","坐下竞拍": "Sit and bid","点菜": "Order","点单": "Order","点火锅": "Order hotpot","端早点": "Serve breakfast","翻串": "Flip skewers","接果子": "Catch fruit","接活": "Take a job","结账/试衣": "Pay / Try on","看窗外": "Look outside","开/关灯": "Light on/off","开关灯": "Light on/off","睡觉": "Sleep","洗漱": "Wash up","洗澡": "Bathe","上厕所": "Toilet","洗碗": "Wash dishes","手洗盆": "Wash basin","洗衣机": "Washing machine","冰箱": "Fridge","衣柜": "Wardrobe","床头柜": "Nightstand","碗碟架": "Dish rack","砧板": "Cutting board","空调": "AC","暖气": "Heater","看书": "Read","空展台": "Empty stand","毛线球": "Yarn ball","逗猫棒": "Cat wand","有人坐": "Someone sitting","喝茶": "Drink tea","分件": "Sort parcels","叉货箱": "Forklift box","偷看": "Peek","送给": "Give to","挑家具": "Pick furniture","挂号/买药": "Register / Buy meds","看看新鲜的小物件呀～": "Take a look at the fresh little things～","菜、小鱼、豆腐和种子都在这儿～": "Veggies, small fish, tofu and seeds are all here～","吃的都搬去菜场啦，空瓶拿来这儿卖～": "Food moved to the market, bring empty bottles here to sell～","刚出笼的包子，趁热吃呀～": "Fresh baozi out of the steamer, eat them hot～","刚出炉的小蛋糕，甜甜的来一块？": "Freshly baked cupcakes, want a sweet one?","锅底滚啦，快坐下涮两筷子～": "The broth is boiling, sit down and dip a bite～","欢迎光临，看看新鲜的小物件呀～": "Welcome! Have a look at the fresh little things～","家居家电都在这儿，挑几件把小屋布置得暖暖的～": "Furniture and appliances here, make your room cozy～","家居家电都在这儿，挑几件布置小屋～": "Furniture and appliances here, pick a few for your room～","今天想做点什么活计赚金币？": "What kind of work would you like today?","今天有几件稀罕物，来看看？": "A few rare pieces today, want a look?","今早刚到的菜，水灵灵的～": "Veggies arrived this morning, nice and crisp～","烤串香喷喷的，来两串尝尝？": "Skewers are sizzling, want a couple?","来玩一局小游戏放松一下呀～": "Play a mini game and relax～","来一锅热乎乎的？暖到心里头～": "A warm pot? Warms you right up～","哪里不舒服呀？先量个体温～": "Not feeling well? Let me check your temperature～","拍卖会晚上 10 点到 2 点开拍，往右边走就是现场～": "The auction runs 10pm to 2am, the hall is just to the right～","挑辆代步车，出门跑得更快～": "Pick a ride and get around faster～","挑一辆代步工具，出门跑得更快～": "Pick a ride and get around faster～","想吃点什么？薯片巧克力都管够～": "Want a snack? Chips and chocolate, plenty of both～","想做点什么吃的？食材够就能下锅～": "Want to cook something? If you have the ingredients, fire it up～","小动物都在等你，要挑一只吗？": "The little animals are waiting, pick one?","新到的小衣裳，随便试试呀～": "New clothes just arrived, try anything on～","整面货架都是零食，随便挑呀～": "The whole shelf is snacks, take your pick～","公园里风轻轻的，树叶沙沙响。": "The breeze is soft in the park, leaves rustling.","深吸一口气，心情一下子变好啦～": "Take a deep breath, mood lifted～","今晚拍品": "Tonight lots","今晚开拍": "Opens tonight","正在拍": "Live now","已结束": "Ended","即将上拍": "Coming up","关闭": "Close","青花纹的小花瓶，拍卖场一口价，摆着好看": "Blue-and-white vase, fixed auction price, pretty on a shelf","黄铜怀表，指针还在慢慢走": "Brass pocket watch, hands still ticking","装满小星星的玻璃罐，夜里会发光": "A jar of little stars that glows at night","上发条就会转的小熊音乐盒": "Wind it up and the bear spins","一只抱着胡萝卜的小兔子铜像": "A little bronze bunny hugging a carrot","旧相册，里面夹着陌生的森林照片": "An old album with photos of an unknown forest","能进货、联系客人的小手机，拍卖会限定": "Tiny phone for restocking and chat, auction only"};
   var jp={"院子": "にわ","小菜园": "ちいさな畑","商铺街": "おみせ通り","公园": "こうえん","池塘": "いけ","邮局小街": "ゆうびんきょく通り","小镇地图": "まちのマップ","小菜地": "はたけ","小菜园 ↓": "はたけ ↓","↑ 回院子": "↑ にわ","绵 绵 小 镇 地 图": "まめまめタウン マップ","上：邮局小街　下：小菜园　左：商铺街 5 页（店门口翻页）　右：公园 → 池塘": "上：郵便局通り　下：ちいさな畑　左：おみせ通り 5ページ（店先でめくる）　右：こうえん → いけ","院子（树屋）": "にわ（ツリーハウス）","知道啦": "わかった","第1页：商店·烧烤·打工": "1ページ：お店・焼き鳥・バイト","第2页：零食·宠物·服装": "2ページ：おかし・ペット・ふく","第3页：车店·游戏厅·医院": "3ページ：車・ゲーム・びょういん","第4页：家具·蛋糕·早餐": "4ページ：家具・ケーキ・朝ごはん","第5页：菜场·拍卖·火锅": "5ページ：いちば・オークション・なべ","服装店扩背包 · 夜里拍卖": "ふく屋でかばん拡張・夜はオークション","树屋：睡觉、洗漱": "ツリーハウス：ねる・洗面","往下：菜园（菜地/水井）": "下へ：畑（はたけ／井戸）","往上：邮局小街（送信）": "上へ：郵便局通り（配達）","院子边：码头·花店·伐木场": "にわの端：船着き場・花屋・木こり","夜里：夜市小铺·摆地摊": "夜：夜店・屋台を出す","地图牌：就是这块牌子": "マップ板：この板のこと","散步：慢慢回心情": "さんぽ：ゆっくり気分回復","广场舞：跟着一起跳": "広場ダンス：一緒に踊る","长椅边：可以乞讨": "ベンチのそば：おねだりできる","苹果树：摘苹果": "りんごの木：りんごを摘む","垃圾桶：翻点小东西": "ごみ箱：何か拾える","从公园再往右走到池塘": "こうえんから右へ行くと いけ","钓鱼：要先去买钓竿": "釣り：先に釣り竿を買う","橘子树：摘橘子": "みかんの木：みかんを摘む","冬天湖面会结冰": "冬は池が凍る","冰上可以走两步": "氷の上を歩ける","公园散步": "こうえんをさんぽ","乞讨": "おねだり","广场舞": "こうえんダンス","采集浆果": "きいちごを摘む","翻垃圾桶": "ごみ箱をあさる","看地图": "マップを見る","回树屋": "ツリーハウスへ","出门": "そとへ出る","进邮局": "郵便局に入る","进拍卖现场": "会場に入る","看拍品": "出品を見る","看车": "車を見る","浇水": "水をやる","收菜": "しゅうかく","砍树": "木を切る","摘苹果": "りんごを摘む","摘橘子": "みかんを摘む","钓鱼": "つり","水井": "井戸","农具架": "農具ラック","晾衣架": "物干し","信箱": "ポスト","菜地": "はたけ","商店": "お店","烧烤摊": "焼き鳥屋","打工": "バイト","零食店": "おかし屋","宠物店": "ペットショップ","服装店": "ふく屋","家具城": "家具屋","医院": "びょういん","游戏厅": "ゲームセンター","车店": "車屋","蛋糕店": "ケーキ屋","早餐店": "あさごはん屋","火锅店": "なべ屋","菜场": "いちば","拍卖场": "オークション","摆摊": "屋台を出す","摆货": "品出し","守店": "店番","店员": "店員","前台": "受付","拿包裹": "荷物を受け取る","送信给": "手紙を届ける","邻居": "おとなりさん","坐下吃": "座って食べる","坐下竞拍": "座って入札","点菜": "注文","点单": "注文","点火锅": "なべを注文","端早点": "朝ごはんを運ぶ","翻串": "串を返す","接果子": "果物を受ける","接活": "仕事を引き受ける","结账/试衣": "会計／試着","看窗外": "窓の外を見る","开/关灯": "電気のオン／オフ","开关灯": "電気のオン／オフ","睡觉": "ねる","洗漱": "洗面","洗澡": "おふろ","上厕所": "トイレ","洗碗": "食器洗い","手洗盆": "手洗い","洗衣机": "せんたくき","冰箱": "れいぞうこ","衣柜": "クローゼット","床头柜": "ナイトテーブル","碗碟架": "食器棚","砧板": "まな板","空调": "エアコン","暖气": "ヒーター","看书": "読書","空展台": "空の台","毛线球": "毛糸玉","逗猫棒": "ねこじゃらし","有人坐": "誰か座ってる","喝茶": "お茶","分件": "荷分け","叉货箱": "フォークリフト","偷看": "のぞく","送给": "あげる","挑家具": "家具えらび","挂号/买药": "受付／薬","看看新鲜的小物件呀～": "新しい小物、見ていってね～","菜、小鱼、豆腐和种子都在这儿～": "野菜、小魚、豆腐と種、そろってるよ～","吃的都搬去菜场啦，空瓶拿来这儿卖～": "食べ物は市場へ、空きびんはここで売れるよ～","刚出笼的包子，趁热吃呀～": "蒸したての肉まん、あったかいうちに～","刚出炉的小蛋糕，甜甜的来一块？": "焼きたてケーキ、甘いのいかが？","锅底滚啦，快坐下涮两筷子～": "スープが煮えたよ、座ってどうぞ～","欢迎光临，看看新鲜的小物件呀～": "いらっしゃい、新しい小物を見てね～","家居家电都在这儿，挑几件把小屋布置得暖暖的～": "家具も家電もここ、お部屋をあったかく～","家居家电都在这儿，挑几件布置小屋～": "家具も家電もここ、いくつかどうぞ～","今天想做点什么活计赚金币？": "今日はどんな仕事にする？","今天有几件稀罕物，来看看？": "今日は珍しい物があるよ、見る？","今早刚到的菜，水灵灵的～": "今朝届いた野菜、みずみずしいよ～","烤串香喷喷的，来两串尝尝？": "焼き鳥いい匂い、二本どう？","来玩一局小游戏放松一下呀～": "ミニゲームでひと休み～","来一锅热乎乎的？暖到心里头～": "熱々のなべ、どう？あったまるよ～","哪里不舒服呀？先量个体温～": "どこか具合わるい？まず体温から～","拍卖会晚上 10 点到 2 点开拍，往右边走就是现场～": "オークションは22時から2時、右へ行けば会場だよ～","挑辆代步车，出门跑得更快～": "乗り物を選んで、お出かけを速く～","挑一辆代步工具，出门跑得更快～": "乗り物を選んで、お出かけを速く～","想吃点什么？薯片巧克力都管够～": "何が食べたい？ポテチもチョコもたっぷり～","想做点什么吃的？食材够就能下锅～": "何か作る？材料があれば火にかけられるよ～","小动物都在等你，要挑一只吗？": "小動物が待ってるよ、一匹どう？","新到的小衣裳，随便试试呀～": "新しい服が入ったよ、試着してね～","整面货架都是零食，随便挑呀～": "棚じゅうおかしだよ、好きに選んで～","公园里风轻轻的，树叶沙沙响。": "公園の風はそっと、葉っぱがさらさら。","深吸一口气，心情一下子变好啦～": "深く息をすったら、気分がよくなった～","今晚拍品": "今夜の出品","今晚开拍": "今夜スタート","正在拍": "ライブ中","已结束": "終了","即将上拍": "まもなく","关闭": "とじる","青花纹的小花瓶，拍卖场一口价，摆着好看": "染付の小花びん、会場の定価、飾っても素敵","黄铜怀表，指针还在慢慢走": "真鍮の懐中時計、針はまだ動いてる","装满小星星的玻璃罐，夜里会发光": "小さな星を詰めたびん、夜に光る","上发条就会转的小熊音乐盒": "ぜんまいを巻くとクマが回るオルゴール","一只抱着胡萝卜的小兔子铜像": "にんじんを抱いたうさぎの銅像","旧相册，里面夹着陌生的森林照片": "古いアルバム、見知らぬ森の写真がはさまってる","能进货、联系客人的小手机，拍卖会限定": "仕入れも連絡もできる小さな携帯、オークション限定"};
   for(var k in en){ if(I18N_EN[k]===undefined) I18N_EN[k]=en[k]; }
   for(var k2 in jp){ if(I18N_JP[k2]===undefined) I18N_JP[k2]=jp[k2]; }
