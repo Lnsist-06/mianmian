@@ -17752,7 +17752,7 @@ function drawCover(t){
   })();
   /* v805：封面右下角版本号角标，两边核对版本用（最后画，不被场景盖住） */
   try{ ctx.save(); ctx.textAlign='right'; ctx.font='700 34.3px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v1028',W-14,H-10); ctx.restore(); }catch(e){}
+    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v1029',W-14,H-10); ctx.restore(); }catch(e){}
 }
 
 function drawBigTree(t){
@@ -26814,28 +26814,25 @@ function drawCarGraphic(x,y,dir,t,moving,withBunny,scale){
   /* 车门小把手 */
   ctx.fillStyle='#FFF4DA'; rrect(10,-29,8,3,1.5); ctx.fill();
 
-  /* 前挡风玻璃：v1028 原来 8×31 直立条高出车顶 22px，像根竖杆；
-     改成落在车身轮廓里的前侧窗，不再戳出车顶 */
-  ctx.save(); ctx.translate(36,-30); ctx.rotate(-0.45);
-  ctx.fillStyle='rgba(227,249,255,0.60)'; rrect(-3,-10,8,20,3); ctx.fill();
-  ctx.strokeStyle='#4E88A6'; ctx.lineWidth=2; rrect(-3,-10,8,20,3); ctx.stroke();
-  ctx.fillStyle='rgba(255,255,255,0.55)'; rrect(-1,-7,3,13,1.5); ctx.fill();
+  /* 前挡风玻璃：斜一点，别把兔子整个挡住 */
+  ctx.save(); ctx.translate(33,-37); ctx.rotate(-0.17);
+  ctx.fillStyle='rgba(227,249,255,0.60)'; rrect(-3,-29,8,31,3); ctx.fill();
+  ctx.strokeStyle='#4E88A6'; ctx.lineWidth=2; rrect(-3,-29,8,31,3); ctx.stroke();
+  ctx.fillStyle='rgba(255,255,255,0.55)'; rrect(-1,-25,3,18,1.5); ctx.fill();
   ctx.restore();
 
-  /* 方向盘：压在兔子身前；v1028 只有车里坐着兔子时才画，展示车不再有悬空方向盘 */
-  if(withBunny){
+  /* 方向盘：压在兔子身前 */
   ctx.save(); ctx.translate(19,-45); ctx.rotate(-0.28);
   ctx.strokeStyle='#4A4038'; ctx.lineWidth=2.2;
   ctx.beginPath(); ctx.ellipse(0,0,8,6.5,0,0,Math.PI*2); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(-8,0); ctx.lineTo(8,0); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(1,8); ctx.stroke();
   ctx.restore();
-  }
 
   /* 车灯、耳朵后视镜、爱心贴纸 */
   circ(55,-18,5,'#FFF3B0','#E0B64A',1.4);
   circ(-54,-18,4,'#FFB7B7','#D97777',1.2);
-  ell(47,-36,6,3,'#C2E8F3','#4E88A6',1.2);  // 后视镜（v1028：原来画在 x13,y-46 车顶正上方，浮空，挪到车门上沿）
+  ell(13,-46,6,3,'#C2E8F3','#4E88A6',1.2);  // 后视镜
   ctx.fillStyle='rgba(214,105,120,0.85)';
   ctx.beginPath();
   ctx.moveTo(-9,-15); ctx.quadraticCurveTo(-15,-21,-11,-23); ctx.quadraticCurveTo(-8,-24,-7,-20);
