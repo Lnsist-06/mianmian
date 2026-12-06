@@ -17752,7 +17752,7 @@ function drawCover(t){
   })();
   /* v805：封面右下角版本号角标，两边核对版本用（最后画，不被场景盖住） */
   try{ ctx.save(); ctx.textAlign='right'; ctx.font='700 34.3px "Douyin Sans","PingFang SC",sans-serif';
-    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v1029',W-14,H-10); ctx.restore(); }catch(e){}
+    ctx.fillStyle='rgba(90,52,28,0.55)'; ctx.fillText('v1030',W-14,H-10); ctx.restore(); }catch(e){}
 }
 
 function drawBigTree(t){
@@ -26828,6 +26828,24 @@ function drawCarGraphic(x,y,dir,t,moving,withBunny,scale){
   ctx.beginPath(); ctx.moveTo(-8,0); ctx.lineTo(8,0); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(1,8); ctx.stroke();
   ctx.restore();
+
+  /* v1030：兔子坐进车里时躯干被车身盖住，前爪一起被埋掉；在车身之上补画两条手臂 + 两只手，
+     左手扶车窗沿、右手搭到方向盘左下，随怠速轻轻起伏 */
+  if(withBunny){
+    var _carPawBob=Math.sin(t*2.2)*0.7;
+    /* 手臂从身体侧后方弯到窗沿，起点藏在头/身体后面，只露出带弧度的下半段 */
+    var _carArms=[[-24,-62,-28,-53,-20,-45+_carPawBob],[10,-62,15,-54,5,-47-_carPawBob]];
+    ctx.lineCap='round';
+    for(var _ai=0;_ai<_carArms.length;_ai++){
+      var _A=_carArms[_ai];
+      ctx.strokeStyle='#C6AC94'; ctx.lineWidth=11;
+      ctx.beginPath(); ctx.moveTo(_A[0],_A[1]); ctx.quadraticCurveTo(_A[2],_A[3],_A[4],_A[5]); ctx.stroke();
+      ctx.strokeStyle='#FFFDF6'; ctx.lineWidth=8;
+      ctx.beginPath(); ctx.moveTo(_A[0],_A[1]); ctx.quadraticCurveTo(_A[2],_A[3],_A[4],_A[5]); ctx.stroke();
+    }
+    circ(-20,-45+_carPawBob,7.6,'#FFFDF6','#C6AC94',1.45);
+    circ(5,-47-_carPawBob,7.6,'#FFFDF6','#C6AC94',1.45);
+  }
 
   /* 车灯、耳朵后视镜、爱心贴纸 */
   circ(55,-18,5,'#FFF3B0','#E0B64A',1.4);
